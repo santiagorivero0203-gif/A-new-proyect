@@ -31,3 +31,5 @@ dist-ssr
 # Clean review bundles for external agents
 cpe-clean-review-bundle/
 *.zip
+*.pdf
+

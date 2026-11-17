@@ -17,6 +17,7 @@ import {
 import {
   SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS,
   SANTIAGO_SEMESTER_1_DEFAULT_REMINDERS,
+  SANTIAGO_SEMESTER_1_CLASS_SCHEDULE,
 } from '../data/santiago_curriculum_hub';
 
 function getEventsKey(userId: string = 'default'): string {
@@ -268,6 +269,34 @@ export const plannerService = {
   getClassSchedule(userId: string = 'default'): ClassScheduleBlock[] {
     const key = getScheduleKey(userId);
     const data = localStorage.getItem(key);
+
+    // Inicialización automática canónica para el perfil oficial de Santiago Rivero (Ciencias UCV)
+    if (userId === 'santiago_fisica_ucv' || userId === 'santiago-003-uuid' || userId.includes('santiago')) {
+      if (data) {
+        try {
+          const parsed = JSON.parse(data);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Verificar si ya tiene el horario oficial de Ciencias UCV (3401, 2106, 8206)
+            const hasOfficialSchedule = parsed.some(
+              (b) =>
+                b.subject.includes('3401') ||
+                b.subject.includes('2106') ||
+                b.subject.includes('8206') ||
+                b.subject.includes('Principios de Química') ||
+                b.subject.includes('Física General')
+            );
+            if (hasOfficialSchedule) {
+              return parsed;
+            }
+          }
+        } catch {
+          // Fallback a inicialización canónica
+        }
+      }
+      this.saveClassSchedule(userId, SANTIAGO_SEMESTER_1_CLASS_SCHEDULE);
+      return SANTIAGO_SEMESTER_1_CLASS_SCHEDULE;
+    }
+
     if (data) {
       try {
         const parsed = JSON.parse(data);

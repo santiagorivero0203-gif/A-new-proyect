@@ -1,8 +1,8 @@
 /**
  * @file generate_santiago_matematica1.mjs
- * Genera el archivo src/data/guides/santiago_matematica1.ts con 7 guías completas,
- * fórmulas canónicas en KaTeX, problemas reales del 'Juego de Parciales' de Pedro Alson (UCV)
- * y 3 preguntas de examen rigurosas por guía (21 preguntas de examen interactivas).
+ * Genera el archivo src/data/guides/santiago_matematica1.ts con 9 guías completas
+ * cubriendo íntegramente Métodos de Graficación Parte 1 (Cap. 0–5) y Parte 2 (Cap. 6–10)
+ * de Pedro Alson (UCV Ciencias), con fórmulas KaTeX, problemas reales y reactivos de examen.
  */
 
 import fs from 'node:fs';
@@ -13,16 +13,168 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outputPath = path.resolve(__dirname, '../src/data/guides/santiago_matematica1.ts');
 
 const MATEMATICA1_GUIDES = [
+  // 0. CAPÍTULO 0: INTERVALOS, CUANTIFICADORES Y PLANO CARTESIANO
+  {
+    id: "santiago-mat1-intervalos-plano-guide",
+    evaluationEventId: "santiago-mat1-parcial-1",
+    guideMetadata: {
+      title: "Matemática I · Cap. 0 Alson: Intervalos Reales, Cuantificadores y Geometría del Plano Cartesiano",
+      area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+      summary: "Capítulo 0 de Métodos de Graficación (Parte 1, pp. 1–29): notación conjuntista con cuantificadores (∀, ∃), intervalos abiertos/cerrados/infinitos, escalas reales, parejas ordenadas, valor absoluto como distancia y producto cartesiano de intervalos."
+    },
+    phenomenonAndTheory: "### CAPÍTULO 0 (Alson Parte 1, pp. 1–29) · Conjuntos, Escalas e Intervalos en ℝ\n\n• **Cuantificadores Lógicos y Conjuntos:** Para leer enunciados analíticos en Matemática I UCV se emplean el cuantificador universal ($\\forall$: «para todo») y el existencial ($\\exists$: «existe al menos uno»). La negación de $\\forall x \\in A, P(x)$ equivale a $\\exists x \\in A$ tal que $\\neg P(x)$. *Ej.: Decir que una función no es acotada superiormente equivale a $\\forall M > 0,\\; \\exists x \\in \\operatorname{Dom}(f) : f(x) > M$.*\n\n• **Intervalos y Recta Real Graduada:** Todo subconjunto conexo de $\\mathbb{R}$ queda determinado por sus extremos: cerrado $[a,b] = \\{x : a \\le x \\le b\\}$, abierto $(a,b) = \\{x : a < x < b\\}$, semiabiertos $[a,b)$ y rayos al infinito $(a,+\\infty)$ o $(-\\infty,b]$. Las escalas en cada eje deben ser homogéneas dentro de un mismo eje (aunque eje $x$ y eje $y$ pueden usar escalas distintas).\n\n• **Distancia y Valor Absoluto en la Recta:** Geométricamente, $|x - a|$ mide la distancia sin signo entre $x$ y el centro $a$. Así, $|x - a| < r$ representa el entorno abierto $(a-r, a+r)$ y $|x - a| \\ge r$ las dos colas exteriores.\n\n### CAPÍTULO 0 (Parte 1) · Plano Cartesiano, Signos y Rectángulos\n\n• **Trampa Algebraica del Signo Menos:** Escribir $-a$ **no significa** que el número sea negativo: representa el opuesto aditivo de $a$. Si $a < 0$, entonces $-a > 0$ está a la derecha del cero y $|-a| = -a$. *Ej.: Si $x < 0$, entonces $|x| = -x > 0$ y $\\sqrt{x^2} = |x| = -x$, nunca $x$.*\n\n• **Producto Cartesiano de Intervalos:** El conjunto $[a,b] \\times [c,d] = \\{(x,y) \\in \\mathbb{R}^2 : a \\le x \\le b,\\; c \\le y \\le d\\}$ representa un rectángulo cerrado en el plano cuyos bordes verticales pueden ser sólidos (si incluye igualdad) o punteados (si el intervalo es abierto).\n\n> **Regla Clave de Pedro Alson:** Antes de graficar o resolver cualquier ejercicio sobre el plano, fija primero el origen $(0,0)$, la escala unitaria de ambos ejes y verifica si el intervalo de trabajo es abierto o cerrado en sus fronteras.",
+    glossary: [
+      {
+        term: "Cuantificador Universal y Existencial",
+        symbolOrUnit: "\\forall\\;(\\text{para todo}),\\; \\exists\\;(\\text{existe})",
+        definition: "Símbolos lógicos que precisan si una propiedad matemática rige en todo un conjunto o al menos en un elemento."
+      },
+      {
+        term: "Entorno Simétrico",
+        symbolOrUnit: "|x - a| < r \\iff (a - r,\\; a + r)",
+        definition: "Intervalo abierto centrado en el punto a con semiamplitud o radio r sobre la recta real."
+      },
+      {
+        term: "Producto Cartesiano de Intervalos",
+        symbolOrUnit: "A \\times B = \\{(x,y) : x \\in A,\\; y \\in B\\}",
+        definition: "Región rectangular del plano formada por todos los pares ordenados con abscisa en A y ordenada en B."
+      },
+      {
+        term: "Valor Absoluto Geométrico",
+        symbolOrUnit: "|a| = \\sqrt{a^2} = \\begin{cases} a & a \\ge 0 \\\\ -a & a < 0 \\end{cases}",
+        definition: "Distancia no negativa desde el número real a hasta el origen cero en la recta real."
+      }
+    ],
+    formulasAndStrategies: {
+      coreFormulas: [
+        {
+          name: "Equivalencia Distancia-Intervalo",
+          latex: "|x - x_0| \\le \\delta \\iff x_0 - \\delta \\le x \\le x_0 + \\delta",
+          application: "Traducción instantánea de cotas con valor absoluto a intervalos en la recta real."
+        },
+        {
+          name: "Distancia Euclidiana entre Pares Ordenados",
+          latex: "d(P_1, P_2) = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}",
+          application: "Longitud del segmento rectilíneo que une dos puntos en el plano cartesiano."
+        },
+        {
+          name: "Identidad Fundamental del Radical Cuadrático",
+          latex: "\\sqrt{u^2} = |u|",
+          application: "Evita la pérdida de signo cuando la expresión interna u toma valores negativos."
+        }
+      ],
+      mnemonicsAndPatterns: [
+        "Paso 1: Leer todo intervalo abierto (a, b) con paréntesis redondos (borde punteado en ℝ²) y cerrado [a, b] con corchetes (borde sólido).",
+        "Paso 2: Si el enunciado contiene parámetros simbólicos (ej. a < 0), probar mentalmente un valor concreto como a = -3 antes de decidir el signo de -a o 1/a.",
+        "Paso 3: Representar desigualdades |x - c| < r como un círculo abierto centrado en c de radio r en la recta real."
+      ]
+    },
+    stepByStepExamples: [
+      {
+        title: "Ejemplo Canónico Cap. 0 Alson: Rectángulo Cartesiano, Simetrías y Trampa de -a",
+        problemStatement: "Sea el conjunto R = [-2, 3) × (1, 4]. a) Trace geométricamente el conjunto R indicando sus fronteras incluidas y excluidas; b) Si el punto P(a, b) cumple a < 0 y b > 0, determine en qué cuadrante queda el punto Q(-a, -2b) y simplifique √(a²) + b.",
+        deductiveSteps: [
+          "Paso 1 (Fronteras en x): x ∈ [-2, 3) incluye la recta vertical izquierda x = -2 (trazo continuo) pero excluye la recta vertical derecha x = 3 (trazo punteado).",
+          "Paso 2 (Fronteras en y): y ∈ (1, 4] excluye la horizontal inferior y = 1 (punteada) e incluye la superior y = 4 (continua). Las esquinas (-2, 4) no tiene borde punteado solo en y=1; los vértices (-2,1), (3,1) y (3,4) quedan abiertos (círculo hueco).",
+          "Paso 3 (Signos de Q): Como a < 0, su opuesto -a es ESTRICTAMENTE POSITIVO (-a > 0). Como b > 0, entonces -2b < 0.",
+          "Paso 4 (Cuadrante de Q): Al tener abscisa positiva (+x) y ordenada negativa (-y), el punto Q(-a, -2b) pertenece al IV Cuadrante.",
+          "Paso 5 (Radical): √(a²) = |a| = -a (pues a < 0), por tanto √(a²) + b = b - a."
+        ],
+        finalResult: "R es un rectángulo semiabierto; Q(-a, -2b) yace en el IV Cuadrante y √(a²) + b = b - a."
+      }
+    ],
+    commonErrorsAlerts: [
+      {
+        trap: "Trampa clásica de Cap. 0 Alson: Asumir que -a siempre es un número negativo",
+        correction: "El signo menos indica 'opuesto de'. Si a = -5, entonces -a = +5 > 0. Nunca asumas signo sin conocer primero el signo de la letra."
+      },
+      {
+        trap: "Simplificar √(x²) = x de forma automática",
+        correction: "La igualdad real es √(x²) = |x|; si x < 0, resulta -x."
+      }
+    ],
+    studyTechniquesHub: {
+      activeRecallFlashcards: [
+        {
+          front: "Si a ∈ (-∞, 0), ¿dónde se ubica el punto (-a, 1/a) en el plano cartesiano?",
+          back: "Como a < 0, se cumple -a > 0 (abscisa positiva) y 1/a < 0 (ordenada negativa), por lo que cae en el Cuarto Cuadrante (IV)."
+        },
+        {
+          front: "¿Cuál es la diferencia gráfica entre [1, 3] × [2, 4] y [1, 3) × (2, 4]?",
+          back: "En [1, 3) × (2, 4] los bordes x = 3 e y = 1 se dibujan punteados (y tres vértices llevan círculo hueco) por no pertenecer al producto cartesiano."
+        }
+      ],
+      cornellSynthesis: {
+        cues: ["Cuantificadores ∀, ∃", "Intervalos y bordes", "Distancia |x - a|", "Signo de -a cuando a < 0"],
+        notes: [
+          "1. Negar ∀ pasa a ∃ y niega la tesis.",
+          "2. |x - a| < r equivale a (a - r, a + r).",
+          "3. En a < 0: |a| = -a > 0 y √(a²) = -a.",
+          "4. A × B forma rectángulos con fronteras sólidas o punteadas."
+        ],
+        summary: "Fundamentos conjuntistas, métricos y geométricos del Capítulo 0 de Pedro Alson antes de estudiar curvas y teclas."
+      },
+      conceptMapNodes: "Intervalos y Plano Cartesiano (Cap. 0 Alson)\n  ├── Recta Real: Cuantificadores ∀, ∃ | Intervalos [], (), [)\n  ├── Métrica: |x - a| < r | √(x²) = |x| (trampa si x < 0)\n  └── Plano ℝ²: Escalas por eje | Rectángulos A × B | Cuadrantes"
+    },
+    generatedQuestions: [
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Signos Algebraicos y Valor Absoluto (Cap. 0 Alson)",
+        tipo: "opcion_multiple",
+        pregunta: "Si el número real $a$ cumple $-3 < a < -1$, ¿a qué expresión equivale $\\sqrt{a^2} + |a + 4|$ sin barras de valor absoluto?",
+        opciones: [
+          "$4$ (constante)",
+          "$2a + 4$",
+          "$-2a - 4$",
+          "$4 - 2a$"
+        ],
+        correcta: "$4$ (constante)",
+        justificacion: "**Resolución (Cap. 0 Alson):** Como $a \\in (-3, -1)$, $a$ es negativo, luego $\\sqrt{a^2} = |a| = -a$. Por otra parte, $a + 4 \\in (1, 3) > 0$, por lo que $|a + 4| = a + 4$. Sumando ambos términos: $(-a) + (a + 4) = 4$."
+      },
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Entornos e Intervalos con Valor Absoluto",
+        tipo: "opcion_multiple",
+        pregunta: "¿Cuál es la representación como intervalo del conjunto solución de $|2x - 6| < 4$ en la recta real?",
+        opciones: [
+          "$(1, 5)$",
+          "$[1, 5]$",
+          "$(-1, 5)$",
+          "$(-\\infty, 1) \\cup (5, +\\infty)$"
+        ],
+        correcta: "$(1, 5)$",
+        justificacion: "**Resolución:** Dividiendo por $2$, $|x - 3| < 2$, que describe los puntos a distancia menor que $2$ del centro $x_0 = 3$: $(3 - 2,\\; 3 + 2) = (1, 5)$."
+      },
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Cuantificadores y Producto Cartesiano",
+        tipo: "opcion_multiple",
+        pregunta: "¿Cuál de los siguientes puntos pertenece al rectángulo semiabierto $R = (-2, 4] \\times [-1, 3)$?",
+        opciones: [
+          "$(4, -1)$",
+          "$(-2, 0)$",
+          "$(1, 3)$",
+          "$(4, 3)$"
+        ],
+        correcta: "$(4, -1)$",
+        justificacion: "**Resolución:** Se requiere $-2 < x \\le 4$ y $-1 \\le y < 3$. El punto $(4, -1)$ satisface ambos extremos cerrados ($4 \\in (-2,4]$ y $-1 \\in [-1,3)$). Los demás tocan al menos una frontera abierta excluida ($x=-2$ o $y=3$)."
+      }
+    ],
+    multimediaResources: null,
+    researchPrompts: null,
+    researchPrompt: null
+  },
+
   // 1. ESTUDIO DE CURVAS
   {
     id: "santiago-mat1-curvas-guide",
     evaluationEventId: "santiago-mat1-parcial-1",
     guideMetadata: {
-      title: "Matemática I: Estudio de Curvas, Monotonía y Caminos de Ida y Vuelta",
+      title: "Matemática I · Cap. 1 Alson: Estudio de Curvas, Monotonía y Caminos de Ida y Vuelta",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Lectura geométrica integral de funciones continuas, intervalos de crecimiento, cotas, ceros, puntos notables y determinación gráfica de soluciones mediante caminos directos e inversos."
+      summary: "Capítulo 1 de Métodos de Graficación (Parte 1, pp. 30–65): lectura geométrica de funciones continuas, cotas, intervalos de crecimiento, imagen única vs preimágenes múltiples mediante caminos de ida y vuelta."
     },
-    phenomenonAndTheory: "El estudio de curvas de Pedro Alson aborda las funciones reales no como fórmulas ciegas, sino como figuras geométricas continuas que comunican relaciones directas entre dos ejes ortogonales. Para graficar una curva sin calcular cientos de puntos aislados, leemos sus propiedades globales: dónde existe (dominio), entre qué valores se mantiene atrapada (cotas superiores e inferiores), dónde sube o baja (monotonía), y cómo conecta sus extremos. El camino de ida consiste en elegir un punto en el eje horizontal y seguir la línea vertical hasta tocar la curva para leer su altura. El camino de vuelta hace lo contrario: fijamos una altura en el eje vertical, trazamos una horizontal imaginaria y encontramos todas las preimágenes que caen en el eje horizontal.",
+    phenomenonAndTheory: "### CAPÍTULO 1 (Alson Parte 1, pp. 30–65) · Lectura de Curvas y Caminos Ortogonales\n\n• **Lenguaje Visual de Curvas:** Pedro Alson aborda las funciones reales no como fórmulas ciegas, sino como figuras geométricas cuyo comportamiento se lee globalmente: dominio, cotas superiores e inferiores, simetrías, monotonía (subida o bajada) y asíntotas de aproximación.\n\n• **Camino de Ida ($x \\to f(x)$):** Parte de una abscisa $x$ en el eje horizontal, sube o baja verticalmente hasta cortar la curva y proyecta horizontalmente la altura única $f(x)$ sobre el eje $y$. *Ej.: Para garantizar que la gráfica represente una función, toda recta vertical corta la curva a lo sumo en un punto.*\n\n• **Camino de Vuelta ($y = c \\to x$):** Fija una altura $c$ en el eje vertical, traza la recta horizontal $y = c$ y busca todas las abscisas de corte sobre el eje $x$. A diferencia del camino de ida, una misma altura puede tener cero, una, dos o infinitas preimágenes.\n\n> **Nota del Texto (Parte 1 Cap. 1):** Interpretar si una desigualdad o ecuación tiene solución mirando intersecciones de alturas horizontales ahorra manipulaciones algebraicas imposibles en exámenes parciales.",
     glossary: [
       {
         term: "Camino de Ida",
@@ -202,11 +354,11 @@ const MATEMATICA1_GUIDES = [
     id: "santiago-mat1-operaciones-guide",
     evaluationEventId: "santiago-mat1-taller-operaciones",
     guideMetadata: {
-      title: "Matemática I: Operaciones con Curvas, Curva Recíproca y Composición",
+      title: "Matemática I · Cap. 1–2 Alson: Operaciones con Curvas, Producto Gráfico, Curva Recíproca y Composición",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Suma y producto geométrico de ordenadas, determinación de ceros y polos en la curva recíproca 1/f(x), análisis asintótico y método de la bisectriz y = x para funciones compuestas."
+      summary: "Capítulo 1–2 de Métodos de Graficación (Parte 1, pp. 30–99): suma, producto gráfico ax² + bx + c = x(ax+b)+c, curva recíproca 1/f(x), asíntotas polares y composición vía bisectriz y = x."
     },
-    phenomenonAndTheory: "Las operaciones con curvas permiten sintetizar gráficas complejas sumando, multiplicando o invirtiendo visualmente dos curvas conocidas sin recurrir a tablas numéricas interminables. Para sumar f(x) + g(x), sumamos las alturas verticales punto a punto: donde una curva vale cero, la curva suma pasa exactamente por la otra; donde ambas curvas se cruzan, la suma alcanza el doble de esa altura. Para la curva recíproca 1/f(x), cada cero de f(x) se convierte en una asíntota vertical inquebrantable, las crestas se invierten en valles, y los valores muy grandes se comprimen cerca del eje horizontal. Para componer curvas g(f(x)), utilizamos la recta bisectriz y = x como un espejo a 45 grados que transforma la salida vertical de la primera curva en la entrada horizontal de la segunda.",
+    phenomenonAndTheory: "### CAPÍTULO 1–2 (Alson Parte 1, pp. 30–99) · ÁLGEBRA GRÁFICA DE CURVAS\n\n• **Suma y Producto Gráfico:** Para sumar $f(x)+g(x)$ se suman ordenadas punto a punto (donde una vale $0$ manda la otra; en un cruce la altura se duplica). En el producto gráfico $f(x)\\cdot g(x)$, todo cero de un factor anula el producto y los intervalos de signo coinciden cuando ambos tienen igual signo. *Ej.: Factorizar $ax^2 + bx + c = x(ax + b) + c$ permite trazar cualquier parábola multiplicando dos rectas $y = x$ y $y = ax+b$ y desplazando $+c$.*\n\n• **Curva Recíproca $1/f(x)$:** Todo cero de $f(x)$ genera una asíntota vertical ($|1/f|\\to \\infty$); los valores $f(x)=\\pm 1$ permanecen fijos; donde $|f|$ crece hacia $\\infty$, $1/f$ cae hacia $0$; y los máximos locales positivos se invierten en mínimos locales.\n\n• **Composición No Conmutativa mediante la Bisectriz $y = x$:** Para evaluar $g(f(x))$ sin álgebra, se lee la altura $u = f(x)$, se rebota horizontalmente sobre la recta espejo $y = x$ para bajar ese valor $u$ al eje horizontal, y se vuelve a entrar verticalmente en la curva $g$. En general $g(f(x)) \\neq f(g(x))$.\n\n> **Regla Clave de Pedro Alson:** Antes de trazar $1/f(x)$, marca primero todas las rectas verticales $x_i$ donde $f(x_i)=0$ y las líneas horizontales de referencia $y = \\pm 1$.",
     glossary: [
       {
         term: "Suma de Curvas f + g",
@@ -365,11 +517,11 @@ const MATEMATICA1_GUIDES = [
     id: "santiago-mat1-teclas-guide",
     evaluationEventId: "santiago-mat1-parcial-2",
     guideMetadata: {
-      title: "Matemática I: Teclas, Pantallas, Diagramas Lineales y Completación de Cuadrados",
+      title: "Matemática I · Cap. 3–4 Alson: Alfabeto Gráfico de Teclas, Inyectividad, Biyectividad e Inversas",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Modelado algorítmico de expresiones algebraicas mediante diagramas de flujo de cálculo, distinción entre esquemas lineales y ramificados, y técnica geométrica de linealización para despejes inequívocos."
+      summary: "Capítulos 3 y 4 de Métodos de Graficación (Parte 1, pp. 100–160): el Alfabeto Gráfico completo (incluyendo parte entera [x], a^x, log_a x y trigonométricas inversas), inyectividad/sobreyectividad y linealización."
     },
-    phenomenonAndTheory: "El modelo de Teclas y Fórmulas propuesto por Pedro Alson concibe el álgebra como una máquina calculadora pedagógica donde cada operación elemental (sumar una constante, multiplicar por un número, elevar al cuadrado, tomar inverso) es una tecla que transforma una pantalla de entrada en una pantalla de salida. Cuando una fórmula tiene la variable x en un solo lugar, el cálculo sigue un diagrama lineal secuencial fácil de despejar marchando en reversa tecla por tecla. Sin embargo, cuando la variable x aparece repetida en varios términos (como en ax^2 + bx + c), el diagrama se ramifica y no se puede despejar directamente. La técnica reina consiste en linealizar el diagrama mediante completación de cuadrados algebraicos, colapsando las múltiples apariciones en una sola pantalla lineal de la forma a(x - h)^2 + k.",
+    phenomenonAndTheory: "### CAPÍTULO 3–4 (Alson Parte 1, pp. 100–160) · El Alfabeto Gráfico de Teclas\n\n• **Catálogo Completo de Teclas Elementales:** Pedro Alson modela toda función como una cadena calculadora de teclas primitivas: identidad $x$, módulo $|x|$, potencias $x^2, x^3$, radical $\\sqrt{x}$, recíproco $1/x$, **parte entera** $[x]$ (donde $[-3.14]=-4$, escalón a la izquierda), exponencial/logaritmo en cualquier base $a^x = e^{\\ln(a)x}$ y $\\log_a x = \\ln x / \\ln a$, trigonométricas $(\\operatorname{sen}, \\cos, \\tan)$ y sus inversas restringidas $(\\operatorname{ArcSen}, \\operatorname{ArcCos}, \\operatorname{ArcTang})$.\n\n• **Linealización de Diagramas Ramificados:** Si $x$ aparece repetida (ej. $ax^2+bx+c$), el diagrama ramificado no puede invertirse directamente; completar cuadrados colapsa la fórmula a $a(x-h)^2+k$, dejando una única aparición de $x$.\n\n### CAPÍTULO 4 (Parte 1) · Clasificación Funcional e Inversión\n\n• **Inyectividad, Sobreyectividad y Biyectividad:** Una función es inyectiva si cada tecla de su cadena es biyectiva sobre su imagen (toda recta horizontal corta a lo sumo una vez), sobreyectiva si el rango cubre todo el codominio declarado, y biyectiva si admite inversa única invirtiendo el flujo de teclas de derecha a izquierda.\n\n> **Trampa Clásica del Libro (Cap. 4):** $\\operatorname{ArcTang}(\\tan(6)) \\neq 6$ en radianes, porque $6\\notin (-\\pi/2, \\pi/2)$ (restando $2\\pi$, resulta $6 - 2\\pi \\approx -0.283$ rad).",
     glossary: [
       {
         term: "Tecla Elemental",
@@ -534,11 +686,11 @@ const MATEMATICA1_GUIDES = [
     id: "santiago-mat1-soluciones-guide",
     evaluationEventId: "santiago-mat1-parcial-1",
     guideMetadata: {
-      title: "Matemática I: Soluciones Múltiples, Ecuaciones Trascendentes y Conteo Gráfico",
+      title: "Matemática I · Cap. 5 Alson: Soluciones Múltiples, Puntos Aislados, Extremos y Producto Gráfico",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Separación de ecuaciones no lineales en pares de curvas elementales f1(x) = f2(x), conteo visual de puntos de intersección, acotamiento de raíces y teoremas de existencia y unicidad."
+      summary: "Capítulo 5 de Métodos de Graficación (Parte 1, pp. 161–193): descomposición f1(x)=f2(x), extremos absolutos vs relativos, inexistencia de extremos en intervalos abiertos, puntos aislados y producto gráfico de factores."
     },
-    phenomenonAndTheory: "Muchas ecuaciones de la física y la ingeniería no admiten soluciones algebraicas exactas despejando la x con operaciones elementales (por ejemplo, e^(-x) = x o sen(x) = x/2). Pedro Alson enseña que para resolverlas no se requiere magia numérica, sino descomponer la ecuación en dos funciones conocidas y trazables f1(x) y f2(x) tales que f1(x) = f2(x). Las soluciones reales corresponden exactamente a las abscisas de los puntos donde ambas curvas se cruzan en el plano. Combinando el trazado cualitativo con el análisis de monotonía y el Teorema del Valor Intermedio (Bolzano), es posible certificar cuántas raíces existen en total y en qué intervalos cerrados viven.",
+    phenomenonAndTheory: "### CAPÍTULO 5 (Alson Parte 1, pp. 161–193) · Ecuaciones Trascendentes y Conteo Gráfico\n\n• **Separación Estratégica $f_1(x) = f_2(x)$:** Muchas ecuaciones ($e^{-x} = x$, $\\operatorname{sen} x = x/2$) no admiten despeje finito. Al separarlas en dos curvas conocidas, cada raíz real es la abscisa de un punto de corte; combinando monotonía y Teorema de Bolzano se certifica el número exacto de raíces.\n\n• **Producto Gráfico y Factorización:** Graficar $(x + d)(x + r)$ exige ubicar las raíces $-d$ y $-r$, trazar las rectas lineales y multiplicar signos por tramos. Al combinar con un desplazamiento $+c$ ($x(ax+b)+c$), los cruces se trasladan verticalmente.\n\n### CAPÍTULO 5 (Parte 1) · Extremos en Intervalos Abiertos y Puntos Aislados\n\n• **Máximos y Mínimos en Fronteras Abiertas:** Una función acotada sobre un intervalo abierto $(a, b)$ o con hueco no alcanza máximo ni mínimo si el valor extremo ocurre en un punto faltante de la frontera (*Ej.: $f(x) = x$ restringida a $(0, 1)$ tiene supremo $1$ pero **no tiene máximo** ni mínimo*).\n\n• **Puntos Aislados:** Un punto $(x_0, y_0)$ rodeado de un intervalo vacío del dominio es simultáneamente máximo local, mínimo local y punto de continuidad vacuamente (ningún otro punto cercano lo contradice).\n\n> **Aviso de Parcial UCV:** Distingue siempre entre cota superior / supremo y el valor máximo efectivamente alcanzado por la gráfica.",
     glossary: [
       {
         term: "Ecuación Trascendente",
@@ -690,11 +842,11 @@ const MATEMATICA1_GUIDES = [
     id: "santiago-mat1-rectas-hiperbolas-guide",
     evaluationEventId: "santiago-mat1-parcial-2",
     guideMetadata: {
-      title: "Matemática I: Rectas, Parábolas, Hipérbolas Homográficas y Áreas Geométricas",
+      title: "Matemática I · Cap. 6 Alson: Rectas, Cónicas, Hipérbolas Homográficas y Áreas",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Descomposición canónica de hipérbolas v + k/(x - h), asíntotas ortogonales, familias de rectas secantes y cálculo de áreas geométricas de triángulos bajo curvas."
+      summary: "Capítulo 6 de Métodos de Graficación (Parte 2, pp. 1–35): pendiente m = Δy/Δx, haces de rectas, ortogonalidad m1·m2 = -1, hipérbola equilátera desplazada v + k/(x - h) y áreas geométricas."
     },
-    phenomenonAndTheory: "Las hipérbolas homográficas f(x) = (ax + b)/(cx + d) constituyen una de las piezas angulares de los exámenes de Pedro Alson. Mediante la división de polinomios o artificios algebraicos, toda función homográfica se descompone en la forma canónica v + k/(x - h), donde x = h es su asíntota vertical, y = v es su asíntota horizontal y k es el parámetro de curvatura. El signo de k define en qué cuadrantes viven las dos ramas respecto al centro de las asíntotas (si k > 0, en los cuadrantes I y III; si k < 0, en el II y IV). En los parciales de la UCV, estas hipérbolas se combinan con rectas tangentes o secantes para delimitar triángulos y trapecios cuyas áreas geométricas deben deducirse mediante integración elemental o geometría analítica euclidiana.",
+    phenomenonAndTheory: "### CAPÍTULO 6 (Alson Parte 2, pp. 1–35) · Rectas y Haces Lineales\n\n• **Pendiente y Rectas Ortogonales:** Toda recta no vertical queda fijada por un punto $(x_0, y_0)$ y su pendiente $m = (y_2 - y_1)/(x_2 - x_1)$: $y = y_0 + m(x - x_0)$. Un haz de rectas $y - y_0 = m(x - x_0)$ pivotea alrededor de $(x_0, y_0)$ al variar $m$; dos rectas no verticales son perpendiculares si y solo si $m_1 \\cdot m_2 = -1$.\n\n• **Descomposición Homográfica $v + k/(x - h)$:** Toda hipérbola $f(x) = (ax + b)/(cx + d)$ se lleva por división algebraica a $v + \\frac{k}{x - h}$, donde $x = h$ es la asíntota vertical, $y = v$ la horizontal y el signo de $k$ ubica sus ramas (I y III respecto al cruce $(h,v)$ si $k>0$; II y IV si $k<0$).\n\n### CAPÍTULO 6 (Parte 2) · Lectura por Teclas y Áreas bajo Curvas\n\n• **Cadena de Teclas de la Hipérbola:** $-h \\to 1/() \\to \\cdot k \\to +v$. En parciales de la UCV Ciencias se combina la hipérbola con rectas secantes o tangentes para calcular vértices y áreas exactas de triángulos.",
     glossary: [
       {
         term: "Función Homográfica",
@@ -846,11 +998,11 @@ const MATEMATICA1_GUIDES = [
     id: "santiago-mat1-inecuaciones-guide",
     evaluationEventId: "santiago-mat1-parcial-2",
     guideMetadata: {
-      title: "Matemática I: Inecuaciones Gráficas, Alfabeto de Transformadas y Módulo",
+      title: "Matemática I · Cap. 7 Alson: Inecuaciones en 1 y 2 Variables, Sombreado y Bisección",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Resolución visual de inecuaciones racionales f(x) < g(x), proyección de regiones sobre el eje real y transformadas con valor absoluto exterior |f(x)| e interior f(|x|)."
+      summary: "Capítulo 7 de Métodos de Graficación (Parte 2, pp. 36–74): resolución visual f(x) < g(x), regiones sombreadas en ℝ² (discos, rombo |x|+|y|≤1), valor absoluto |f(x)|<|g(x)| y método numérico de bisección."
     },
-    phenomenonAndTheory: "El enfoque de Pedro Alson para inecuaciones rechaza la 'tabla del cementerio' o regla de signos ciega. En su lugar, resolver f(x) < g(x) significa responder a la pregunta visual: ¿en qué tramos del eje x la curva f(x) flota por debajo de la curva g(x)? Para inecuaciones racionales como (3x+1)/(x-2) < x, graficamos simultáneamente la hipérbola y la recta diagonal y = x; los puntos de cruce y las asíntotas verticales dividen el eje en intervalos donde la respuesta se lee con certeza absoluta. Asimismo, el alfabeto de transformadas explica cómo el módulo exterior |f(x)| refleja las partes negativas hacia arriba, mientras que el módulo interior f(|x|) borra la mitad izquierda y duplica la derecha de forma par simétrica respecto al eje y.",
+    phenomenonAndTheory: "### CAPÍTULO 7 (Alson Parte 2, pp. 36–74) · Inecuaciones en ℝ y en ℝ²\n\n• **Comparación Directa de Alturas:** Alson sustituye el estudio ciego de signos por la lectura directa de curvas: resolver $f(x) < g(x)$ equivale a proyectar al eje $x$ los intervalos donde la gráfica de $f$ yace debajo de $g$. Con $|f(x)| < |g(x)|$ se resuelven los cruces de $f(x) = \\pm g(x)$.\n\n• **Inecuaciones en Dos Variables (Regiones Sombreadas en $\\mathbb{R}^2$):** Una desigualdad $y > f(x)$ selecciona todos los puntos por encima de la frontera $y = f(x)$. Sistemas combinados trazan regiones clásicas de parcial UCV como círculos $x^2 + y^2 \\le 1$ o el rombo unitario $|x| + |y| \\le 1$.\n\n### CAPÍTULO 7 (Parte 2) · Bisección Numérica\n\n• **Método de Bisección con Calculadora:** Cuando una ecuación trascendente ($e^x = -x$) tiene raíz única acotada en $[a, b]$ con cambio de signo en $h(x) = e^x + x$, dividir repetidamente por el punto medio $m = (a+b)/2$ reduce el error a la mitad en cada iteración.",
     glossary: [
       {
         term: "Inecuación Gráfica",
@@ -997,16 +1149,168 @@ const MATEMATICA1_GUIDES = [
     researchPrompt: null
   },
 
-  // 7. LÍMITES Y DERIVADAS
+  // 6B. CAPÍTULO 8: TRANSFORMACIONES HORIZONTALES/VERTICALES Y MODELOS CIENTÍFICOS
+  {
+    id: "santiago-mat1-transformaciones-guide",
+    evaluationEventId: "santiago-mat1-parcial-2",
+    guideMetadata: {
+      title: "Matemática I · Cap. 8 Alson: Transformaciones T^H / T^V, Regla de Sustitución y Modelos",
+      area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+      summary: "Capítulo 8 de Métodos de Graficación (Parte 2, pp. 75–116): transformaciones horizontales T^H (orden inverso), verticales T^V, valor absoluto T^H_{||}/T^V_{||}, recíproca T^V_{1/()} y aplicaciones con ondas, radiactividad y logística."
+    },
+    phenomenonAndTheory: "### CAPÍTULO 8 (Alson Parte 2, pp. 75–116) · Álgebra de Transformaciones $T^H$ y $T^V$\n\n• **Transformaciones Verticales $T^V$ (Efecto Directo en $y$):** Actúan externamente sobre la salida $f(x)$ manteniendo fija la abscisa $x$: $T^V_{()+d}$ traslada $+d$ verticalmente; $T^V_{k()}$ estira o contrae verticalmente por factor $k$; $T^V_{-()}$ refleja respecto al eje $x$; $T^V_{||}$ refleja las ramas negativas hacia arriba; y $T^V_{1/()}$ invierte polos y ceros.\n\n• **Transformaciones Horizontales $T^H$ (Efecto Inverso en $x$):** Al modificar internamente el argumento $f(u)$ (Regla de Sustitución), la transformación geométrica opera de manera **opuesta e inversa** al signo o factor algebraico: $T^H_{()+c}$ ($f(x+c)$) traslada $c$ unidades a la **izquierda**; $T^H_{b()}$ ($f(bx)$) comprime horizontalmente por $1/b$; $T^H_{-()}$ ($f(-x)$) refleja respecto al eje $y$; y $T^H_{||}$ ($f(|x|)$) borra $x < 0$ y duplica simétricamente $x \\ge 0$.\n\n### MODELADO DE FENÓMENOS FÍSICOS Y BIOLÓGICOS\n\n• **Composición Completa $a\\,f(bx + c) + d$:** Primero factoriza el argumento interno $b(x + c/b)$ para no confundir el desplazamiento horizontal real ($-c/b$).\n\n• **Modelos de Ciencias UCV en Parte 2:** (1) Ondas armónicas $y(t) = A\\operatorname{sen}(2\\pi\\omega t + \\phi)$ con amplitud $A$, frecuencia $\\omega$ y fase $\\phi$; (2) Decaimiento radiactivo $M(t) = M_0 e^{-Kt}$ con vida media $t_{1/2} = \\ln(2)/K$; (3) Crecimiento logístico acotado $P(t) = \\frac{B}{1 + C e^{-\\lambda B t}}$.\n\n> **Trampa Mortal de Examen (Cap. 8):** En $\\operatorname{sen}(2x - 6)$, el desplazamiento horizontal hacia la derecha es $6/2 = 3$ unidades, NO $6$; debes reescribir $\\operatorname{sen}(2(x - 3))$.",
+    glossary: [
+      {
+        term: "Transformación Horizontal T^H",
+        symbolOrUnit: "T^H_{b()+c}[f](x) = f(bx + c)",
+        definition: "Operador interno sobre la variable x cuyo desplazamiento real es -c/b y su escala horizontal es 1/b."
+      },
+      {
+        term: "Transformación Vertical T^V",
+        symbolOrUnit: "T^V_{a()+d}[f](x) = a f(x) + d",
+        definition: "Operador externo sobre la ordenada f(x) con dilatación directa de factor a y traslación vertical +d."
+      },
+      {
+        term: "Transformada T^H_{||} vs T^V_{||}",
+        symbolOrUnit: "f(|x|) \\;\\text{ vs }\\; |f(x)|",
+        definition: "T^H_{||} impone simetría par respecto al eje y; T^V_{||} refleja por encima del eje x toda ordenada negativa."
+      },
+      {
+        term: "Modelo Logístico (Alson Cap. 8)",
+        symbolOrUnit: "f(t) = \\frac{B}{1 + C e^{-\\lambda B t}}",
+        definition: "Curva sigmoidea acotada entre 0 y la capacidad de carga asintótica B empleada en biología y química de poblaciones."
+      }
+    ],
+    formulasAndStrategies: {
+      coreFormulas: [
+        {
+          name: "Descomposición Escalar-Traslación Estándar",
+          latex: "y = a\\,f\\!\\left(b\\left(x + \\frac{c}{b}\\right)\\right) + d",
+          application: "Factorizar b del argumento antes de leer el corrimiento horizontal -c/b y evitar errores de fase."
+        },
+        {
+          name: "Onda Armónica Sinusoidal (Parte 2 Cap. 8)",
+          latex: "y(t) = A\\operatorname{sen}(2\\pi\\omega t + \\phi), \\qquad T = \\frac{1}{\\omega}",
+          application: "Determina amplitud A, período T y desplazamiento temporal de fase -φ/(2πω)."
+        },
+        {
+          name: "Decaimiento Radiactivo y Vida Media",
+          latex: "M(t) = M_0 e^{-Kt}, \\qquad t_{1/2} = \\frac{\\ln 2}{K}",
+          application: "Transformación horizontal/vertical de e^x que modela desintegración nuclear o cinética de primer orden."
+        }
+      ],
+      mnemonicsAndPatterns: [
+        "Paso 1: Factorizar el coeficiente b dentro del argumento: f(bx + c) = f(b(x + c/b)).",
+        "Paso 2 (Vertical vs Horizontal): Lo vertical obedece exactamente al signo algebraico; lo horizontal hace lo contrario (multiplicar x por 2 divide el ancho entre 2).",
+        "Paso 3 (Orden de Transformaciones): En T^H conviene trasladar primero si no factorizas, o escalar primero 1/b y luego trasladar -c/b si ya factorizaste b."
+      ]
+    },
+    stepByStepExamples: [
+      {
+        title: "Problema Canónico Cap. 8 Alson: Factorización de Fase en Onda Armónica y Sustitución",
+        problemStatement: "Dada la señal física y(t) = -3 sen(2t - π/2) + 1 para t ∈ [0, 2π], determine: a) Amplitud, período y desplazamiento temporal respecto a sen(t); b) El rango exacto de la señal y el instante de su primer máximo absoluto.",
+        deductiveSteps: [
+          "Paso 1 (Factorizar coeficiente temporal b = 2): y(t) = -3 sen(2(t - π/4)) + 1.",
+          "Paso 2 (Lectura de transformaciones): Horizontalmente se comprime a la mitad (período T = 2π / 2 = π) y se desplaza π/4 hacia la derecha (t_0 = +π/4).",
+          "Paso 3 (Verticales): Multiplicación por -3 (invierte signo verticalmente y estira a amplitud |A| = 3) seguida de traslación +1 hacia arriba.",
+          "Paso 4 (Rango): Como sen ∈ [-1, 1], -3 sen ∈ [-3, 3], y al sumar +1 el rango cerrado es [-2, 4].",
+          "Paso 5 (Primer máximo y = 4): Se requiere sen(2t - π/2) = -1 => 2t - π/2 = 3π/2 (o -π/2 => t = 0). En efecto en t = 0: -3 sen(-π/2) + 1 = -3(-1) + 1 = 4."
+        ],
+        finalResult: "Amplitud = 3, período T = π, corrimiento = +π/4, rango [-2, 4], primer máximo en t = 0 y t = π."
+      }
+    ],
+    commonErrorsAlerts: [
+      {
+        trap: "Trampa de Cap. 8 Alson: Leer el corrimiento horizontal de f(2x - 6) como +6 unidades",
+        correction: "Al despejar 2x - 6 = 0 resulta x = +3; sin factorizar el 2 primero, se duplica erróneamente la traslación."
+      },
+      {
+        trap: "Confundir T^H_{||} (f(|x|)) con T^V_{||} (|f(x)|)",
+        correction: "f(|x|) borra el semiplano izquierdo x < 0 y refleja el derecho sobre él; |f(x)| deja intacto x < 0 y refleja hacia arriba solo las alturas y < 0."
+      }
+    ],
+    studyTechniquesHub: {
+      activeRecallFlashcards: [
+        {
+          front: "¿Cuál es la regla de oro diferencial entre T^H (horizontal) y T^V (vertical) en Pedro Alson Cap. 8?",
+          back: "T^V opera directamente sobre las alturas y según lo escrito (+ sube, ·k estira); T^H opera inversamente sobre x (+ corre a izquierda, ·b comprime por 1/b)."
+        },
+        {
+          front: "¿Qué representan B y t_1/2 en los modelos exponenciales/logísticos del Capítulo 8?",
+          back: "B es la capacidad de carga asintótica cuando t -> +∞ en P(t) = B/(1 + C e^{-λBt}), y t_{1/2} = ln(2)/K es el tiempo en que M(t) cae a la mitad."
+        }
+      ],
+      cornellSynthesis: {
+        cues: ["T^V directo en y", "T^H inverso en x", "Factorización b(x+c/b)", "Ondas y Logística"],
+        notes: [
+          "1. f(x+c) desplaza c a la izquierda; f(bx) comprime 1/b.",
+          "2. Siempre factorizar b en f(bx + c) antes de leer traslación.",
+          "3. T^H_{||} simetriza parmente; T^V_{||} positiviza alturas.",
+          "4. M_0 e^{-Kt} pasa a la mitad cada t_{1/2} = ln(2)/K."
+        ],
+        summary: "Álgebra visual completa de transformaciones geométricas T^H y T^V aplicada a modelos de física, química y biología."
+      },
+      conceptMapNodes: "Transformaciones T^H y T^V (Cap. 8 Alson)\n  ├── Verticales T^V: a f(x) + d | Reflejo eje x | Módulo |f(x)|\n  ├── Horizontales T^H (Inversas): f(b(x + c/b)) | Reflejo eje y | f(|x|)\n  └── Modelos: Ondas A sen(2πωt+φ) | Radiactivo M₀ e^{-Kt} | Logístico"
+    },
+    generatedQuestions: [
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Transformaciones Horizontales T^H (Cap. 8 Alson)",
+        tipo: "opcion_multiple",
+        pregunta: "Si la gráfica de $y = f(x)$ tiene un máximo único en el punto $(4, 6)$, ¿en qué coordenadas queda ese máximo tras aplicar $g(x) = -2\\,f(3x - 6) + 5$?",
+        opciones: [
+          "Se convierte en un mínimo en $(10/3,\\; -7)$",
+          "Permanece como máximo en $(10,\\; -7)$",
+          "Se convierte en un mínimo en $(2/3,\\; 17)$",
+          "Se convierte en un mínimo en $(10/3,\\; 17)$"
+        ],
+        correcta: "Se convierte en un mínimo en $(10/3,\\; -7)$",
+        justificacion: "**Resolución (Cap. 8 Alson):** Para evaluar $f$ en su argumento $4$, imponemos $3x - 6 = 4 \\implies 3x = 10 \\implies x = 10/3$. Verticalmente, $y = -2(6) + 5 = -7$; como el factor $-2$ es negativo, invierte la curva transformando el máximo en mínimo."
+      },
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Ondas Armónicas y Desfase (Cap. 8 Alson)",
+        tipo: "opcion_multiple",
+        pregunta: "¿Cuáles son el período $T$ y el primer instante positivo $t > 0$ donde anula la onda $y(t) = 5\\operatorname{sen}(4\\pi t - \\pi)$?",
+        opciones: [
+          "Período $T = 0.50\\,\\mathrm{s}$ y primer cero en $t = 0.25\\,\\mathrm{s}$",
+          "Período $T = 2\\pi$ y primer cero en $t = \\pi$",
+          "Período $T = 0.25\\,\\mathrm{s}$ y primer cero en $t = 0.50\\,\\mathrm{s}$",
+          "Período $T = 1.0\\,\\mathrm{s}$ y primer cero en $t = 0.125\\,\\mathrm{s}$"
+        ],
+        correcta: "Período $T = 0.50\\,\\mathrm{s}$ y primer cero en $t = 0.25\\,\\mathrm{s}$",
+        justificacion: "**Resolución:** Reescribimos $y(t) = 5\\operatorname{sen}(4\\pi(t - 1/4))$. El período es $T = 2\\pi / (4\\pi) = 0.50\\,\\mathrm{s}$ y la traslación derecha sitúa el origen de fase en $t = 1/4 = 0.25\\,\\mathrm{s}$."
+      },
+      {
+        area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        tema: "Decaimiento Exponencial y Logística (Cap. 8 Alson)",
+        tipo: "opcion_multiple",
+        pregunta: "Una población sigue el modelo logístico $P(t) = \\frac{1200}{1 + 5e^{-0.4t}}$ ($t \\ge 0$). ¿Cuál es la población inicial $P(0)$ y el límite asintótico cuando $t \\to +\\infty$?",
+        opciones: [
+          "$P(0) = 200$ y $\\lim_{t\\to+\\infty} P(t) = 1200$",
+          "$P(0) = 1200$ y $\\lim_{t\\to+\\infty} P(t) = 200$",
+          "$P(0) = 240$ y $\\lim_{t\\to+\\infty} P(t) = +\\infty$",
+          "$P(0) = 0$ y $\\lim_{t\\to+\\infty} P(t) = 1200$"
+        ],
+        correcta: "$P(0) = 200$ y $\\lim_{t\\to+\\infty} P(t) = 1200$",
+        justificacion: "**Resolución:** Para $t = 0$, $e^0 = 1 \\implies P(0) = 1200/(1+5) = 200$. Cuando $t \\to +\\infty$, $e^{-0.4t} \\to 0$, de modo que el denominador tiende a $1$ y $P(t) \\to 1200$."
+      }
+    ],
+    multimediaResources: null,
+    researchPrompts: null,
+    researchPrompt: null
+  },
+
+  // 7. LÍMITES Y DERIVADAS (CAP. 9 Y 10 PARTE 2)
   {
     id: "santiago-mat1-limites-derivadas-guide",
     evaluationEventId: "santiago-mat1-parcial-3",
     guideMetadata: {
-      title: "Matemática I: Límites Visuales, Continuidad, Recta Tangente y Graficación de f prime (x)",
+      title: "Matemática I · Cap. 9–10 Alson: Límites por Teclas, Continuidad, Derivadas y Diferenciales",
       area: "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
-      summary: "Definición geométrica de límites, estudio de discontinuidades, cálculo de pendientes de rectas tangentes, no derivabilidad en puntos angulosos y trazado cualitativo de la función derivada f'(x)."
+      summary: "Capítulos 9 y 10 de Métodos de Graficación (Parte 2, pp. 117–182): aritmética lateral a+, a-, ∞ en teclas, 7 indeterminaciones, ruptura vs discontinuidad evitable, Sandwich, derivadas inversas, linealización y paso Δx -> dx."
     },
-    phenomenonAndTheory: "El cálculo diferencial de Pedro Alson culmina uniendo la geometría analítica con el concepto dinámico de derivada. Un límite no es una operación algebraica ciega, sino el comportamiento hacia el cual convergen las alturas de la curva cuando x se acerca a un punto de acumulación. La derivada f'(x) en un punto mide exactamente la pendiente m de la recta tangente a la curva en dicho punto. Donde la curva sube, la tangente tiene pendiente positiva y f'(x) flota arriba del eje; donde la curva alcanza un pico o valle suave, la tangente es horizontal y f'(x) corta al eje valiendo cero; y donde la curva baja, f'(x) es negativa. Además, en puntos angulosos o cúspides (como en |x-2| en x = 2), las rectas secantes por la izquierda y la derecha divergen a valores distintos, demostrando formalmente que la función no es derivable a pesar de ser continua.",
+    phenomenonAndTheory: "### CAPÍTULO 9 (Alson Parte 2, pp. 117–150) · Límites por Diagramas de Teclas y Continuidad\n\n• **Aritmética Lateral en Teclas ($a^+, a^-, 0^+, 0^-, \\infty$):** Evaluar un límite en Alson consiste en alimentar el diagrama de teclas con entradas laterales infinitesimales ($0^+ \\xrightarrow{1/()} +\\infty$, $0^- \\xrightarrow{1/()} -\\infty$) detectando las 7 indeterminaciones ($\\infty - \\infty$, $0\\cdot\\infty$, $\\frac{0}{0}$, $\\frac{\\infty}{\\infty}$, $1^\\infty$, $0^0$, $\\infty^0$), levantándolas por conjugados, $|x|=-x$ al $-\\infty$, $(1+f)^g \\to e^{\\lim fg}$, escala $\\ln x \\ll x^p \\ll e^x$, Sandwich oscilante y el límite trigonométrico $\\lim_{x\\to 0}\\frac{\\operatorname{sen} x}{x}=1$.\n\n• **Ruptura Evitable vs Discontinuidad Evitable:** Si $\\lim_{x\\to a} f(x) = L$ existe pero $a \\notin \\operatorname{Dom}(f)$ (hueco sin imagen) es una **ruptura evitable**; si $a \\in \\operatorname{Dom}(f)$ con $f(a) \\neq L$ es una **discontinuidad evitable**. Los puntos aislados son continuos.\n\n### CAPÍTULO 10 (Alson Parte 2, pp. 151–182) · Derivadas, Inversas, Linealización y Diferenciales\n\n• **Pendiente Instantánea, Inversas y $f^g$:** La derivada $f'(x)$ da la pendiente tangente, permite trazar curvas combinando extremos $f'(x)=0$ con asíntotas, derivar inversas $(f^{-1})'(x) = 1/f'(f^{-1}(x))$ y derivar potencias funcionales reescribiendo $f(x)^{g(x)} = e^{g(x)\\ln f(x)}$.\n\n• **Aproximación Lineal y Diferenciales ($\\Delta x \\to dx$):** Cerca de $x_1$, $f(x_0) \\approx f(x_1) + f'(x_1)(x_0 - x_1)$ (*ej. $\\sqrt{1.01} \\approx 1.005$*). El diferencial geométrico $dV = S\\,dh + h\\,dS$ conecta directamente las tasas de cambio con cinemática física ($v = dx/dt$, $a = dv/dt$).",
     glossary: [
       {
         term: "Límite Geométrico",
@@ -1158,8 +1462,7 @@ const MATEMATICA1_GUIDES = [
 let content = `/**
  * @file santiago_matematica1.ts
  * @description Guías Académicas Deconstruidas Oficiales (7 Pilares) para SANTIAGO_MATEMATICA1_GUIDES.
- * Formato canónico riguroso compatible con DeconstructedAcademicGuide.
- * Cátedra canónica de Métodos de Graficación · Prof. Pedro Alson (Editorial ERRO · UCV Ciencias).
+ * Basado en Métodos de Graficación Parte 1 (Cap. 0–5) y Parte 2 (Cap. 6–10) · Prof. Pedro Alson (UCV Ciencias).
  */
 
 import type { DeconstructedAcademicGuide } from '../../types/deconstruction.types';
@@ -1184,8 +1487,10 @@ MATEMATICA1_GUIDES.forEach((guide, idx) => {
     "commonErrorsAlerts": ${JSON.stringify(guide.commonErrorsAlerts, null, 6).trim()},
     "studyTechniquesHub": ${JSON.stringify(guide.studyTechniquesHub, null, 6).trim()},
     "generatedQuestions": ${JSON.stringify(guide.generatedQuestions, null, 6).trim()},
-    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG[${JSON.stringify(mediaKey)}],
-    researchPrompts: [SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG[${JSON.stringify(mediaKey)}] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]
+      ? [SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]]
+      : [],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}],
   }${idx < MATEMATICA1_GUIDES.length - 1 ? ',' : ''}
 `;

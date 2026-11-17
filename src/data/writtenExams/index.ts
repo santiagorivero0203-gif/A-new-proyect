@@ -99,6 +99,17 @@ export function getWrittenExamForGuide(
     const direct = ALL_WRITTEN_EXAM_DOCUMENTS.find((doc) => doc.linkedGuideId === guideId);
     if (direct) return direct;
 
+    // Enrutamiento dinámico por prefijo para las guías de Semestre I Ciencias UCV (Santiago)
+    if (guideId.startsWith('santiago-mat1-')) {
+      return getWrittenExamById('written-santiago-mat1-alson');
+    }
+    if (guideId.startsWith('santiago-qgi-')) {
+      return getWrittenExamById('written-santiago-quim1-general');
+    }
+    if (guideId.startsWith('santiago-fis1-') || guideId.startsWith('santiago-lab1-')) {
+      return getWrittenExamById('written-santiago-fis1-mecanica');
+    }
+
     const guideMap: Record<string, string> = {
       'guide-andres-math-z': 'written-andres-math-z',
       'guide-andres-math-potencias': 'written-andres-math-powers',

@@ -192,14 +192,12 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
         questions = [...NOTION_COLOR_QUESTIONS];
       } else if (guide.id === 'mafe-math-design-ucab') {
         questions = [...NOTION_MATH_QUESTIONS];
-      } else if (guide.id === 'santiago-calc1-limits-guide') {
-        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.topic.includes('Límites') || q.topic.includes('Derivadas') || q.subject === 'Matemática');
-      } else if (guide.id === 'santiago-fis1-mechanics-guide') {
-        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.subject === 'Física' && (q.topic.includes('Cinemática') || q.topic.includes('Dinámica') || q.topic.includes('Energía')));
-      } else if (guide.id === 'santiago-alg1-vectors-guide') {
-        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.topic.includes('Plano') || q.topic.includes('Determinantes'));
-      } else if (guide.id === 'santiago-lab1-errors-guide') {
-        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.topic.includes('Incertidumbre'));
+      } else if (guide.id?.startsWith('santiago-mat1-')) {
+        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.subject === 'Matemática');
+      } else if (guide.id?.startsWith('santiago-qgi-')) {
+        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.subject === 'Química');
+      } else if (guide.id?.startsWith('santiago-fis1-') || guide.id?.startsWith('santiago-lab1-')) {
+        questions = SANTIAGO_SEMESTER_1_QUESTIONS.filter((q) => q.subject === 'Física');
       } else {
         questions = isSantiago
           ? SANTIAGO_SEMESTER_1_QUESTIONS.slice(0, 10)
@@ -287,7 +285,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                     : 'text-[#0F52BA] bg-blue-50/80 hover:bg-blue-100 border border-blue-200/80'
                 }`}
               >
-                <span>⚛️ Semestre I Ciencias UCV (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Guías)</span>
+                <span>{`⚛️ Semestre I Ciencias UCV (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Guías)`}</span>
               </button>
             )}
 
@@ -385,7 +383,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                 Mi Centro Académico · Primer Semestre UCV
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
-                Temario oficial con guías de estudio deconstruidas en 7 pilares, recursos de video, audios de síntesis y prompts de investigación con arquitectura Santiago para cada evaluación y tema.
+                Temario oficial con guías de estudio deconstruidas en 7 pilares, recursos de video, audios, prompts de investigación y respaldo bibliográfico de Pedro Alson (P. 1–2), Petrucci (10ª Ed.), Chang (12ª Ed.) y Tipler-Mosca (6ª Ed. Vol. 1A + Solutions Manual).
               </p>
             </div>
 
@@ -394,7 +392,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                 onClick={() =>
                   onStartExamWithQuestions?.(
                     SANTIAGO_SEMESTER_1_QUESTIONS,
-                    'Primer Semestre UCV · Simulacro Integral (Física I + Cálculo I + Álgebra Lineal)'
+                    'Primer Semestre UCV · Simulacro Integral (Matemática I + Química I + Física I)'
                   )
                 }
                 className="bg-[#0F52BA] hover:bg-[#0c4194] active:scale-[0.97] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-[0_0_20px_rgba(15,82,186,0.5)] flex items-center gap-1.5 transition-all cursor-pointer border border-blue-400/30"
@@ -410,9 +408,30 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
             <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 w-fit">
               {[
                 { id: 'TODAS', label: `Todas (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length})` },
-                { id: 'Matemática I', label: 'Matemática I · Pedro Alson (7)' },
-                { id: 'Principios de Química I', label: 'Principios de Química I (10)' },
-                { id: 'Física I', label: 'Física I (3)' },
+                {
+                  id: 'Matemática I',
+                  label: `Matemática I · Pedro Alson (${
+                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+                      g.guideMetadata.area.toLowerCase().includes('matemática i')
+                    ).length
+                  })`,
+                },
+                {
+                  id: 'Principios de Química I',
+                  label: `Principios de Química I (${
+                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+                      g.guideMetadata.area.toLowerCase().includes('principios de química i')
+                    ).length
+                  })`,
+                },
+                {
+                  id: 'Física I',
+                  label: `Física I (${
+                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+                      g.guideMetadata.area.toLowerCase().includes('física i')
+                    ).length
+                  })`,
+                },
               ].map((f) => (
                 <button
                   key={f.id}

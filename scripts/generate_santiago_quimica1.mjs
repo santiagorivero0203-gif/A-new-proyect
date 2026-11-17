@@ -1,7 +1,8 @@
 /**
  * @file generate_santiago_quimica1.mjs
- * Genera src/data/guides/santiago_quimica1.ts con las 10 guías canónicas de Principios de Química I (Código 3401 UCV),
- * fórmulas KaTeX rigurosas, problemas resueltos paso a paso y 3 preguntas de examen reales por guía (30 preguntas de examen).
+ * Genera src/data/guides/santiago_quimica1.ts con las 12 guías canónicas de Principios de Química I (Código 3401 UCV),
+ * alineadas integralmente con Ralph H. Petrucci (10ª Ed., Cap. 1–13) y Raymond Chang (12ª Ed., Cap. 1–12),
+ * incluyendo Termoquímica, Fuerzas Intermoleculares/Diagramas de Fases, fórmulas KaTeX y problemas resueltos.
  */
 
 import fs from 'node:fs';
@@ -17,11 +18,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-propiedades-guide",
     evaluationEventId: "santiago-qgi-parcial-1",
     guideMetadata: {
-      title: "Principios de Química I: Materia, Medidas, Cifras Significativas y Densidad",
+      title: "Principios de Química I · Petrucci Cap. 1 / Chang Cap. 1: Materia, Unidades SI, Cifras y Densidad",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Clasificación sistemática de la materia, transformaciones físicas y químicas, análisis dimensional en cadena por factores unitarios, metrología de laboratorio y propagación estricta de cifras significativas."
+      summary: "Capítulo 1 de Petrucci (10ª Ed., pp. 1–33) y Chang (12ª Ed., pp. 1–37): método científico, sustancias puras vs mezclas, escala Kelvin/SI, análisis dimensional, densidad por desplazamiento y cifras significativas."
     },
-    phenomenonAndTheory: "La química estudia la materia mediante la observación de sus transformaciones y la medición cuantitativa de sus magnitudes físicas. La materia se presenta como sustancias puras (elementos formados por un solo tipo de átomo, o compuestos con proporciones fijas e invariables de elementos) o como mezclas (homogéneas o disoluciones con composición uniforme en una sola fase, y heterogéneas con fases físicamente distinguibles). En el laboratorio de la UCV, toda medición experimental conlleva una apreciación instrumental e incertidumbre. Para no inventar exactitud artificial, las cifras significativas dictan cuántos dígitos son físicamente válidos: en sumas y restas manda el menor número de decimales, mientras que en multiplicaciones y divisiones manda el menor número de cifras significativas totales.",
+    phenomenonAndTheory: "### CAPÍTULO 1 (Petrucci 10ª Ed. pp. 1–33 · Chang 12ª Ed. pp. 1–37) · Materia, Método Científico y Propiedades\n\n• **Clasificación de la Materia (Secc. 1.3 Petrucci / 1.4 Chang):** La materia se divide en **sustancias puras** (elementos indivisibles químicamente como $\\mathrm{Co}$ o compuestos de composición fija como $\\mathrm{CO}$) y **mezclas** (homogéneas/disoluciones de una sola fase vs heterogéneas). Las propiedades intensivas ($d, T_{\\mathrm{eb}}, T_f$) no dependen de la cantidad de materia; las extensivas ($m, V, H$) sí.\n\n• **Mediciones SI, Temperatura y Densidad (Secc. 1.4–1.5):** Unidades base SI: $\\mathrm{kg}, \\mathrm{m}, \\mathrm{s}, \\mathrm{K}, \\mathrm{mol}, \\mathrm{A}, \\mathrm{cd}$, con $T(\\mathrm{K}) = t(^\\circ\\mathrm{C}) + 273.15$. La densidad $d = m/V$ se determina experimentalmente en sólidos irregulares por desplazamiento de líquido (*Ej. 1.3 Petrucci: un sólido sumergido desaloja un volumen exacto de agua cuya masa pesada dividida por $d_{\\mathrm{agua}}$ entrega $V$*).\n\n### INCERTIDUMBRE, PRECISIÓN Y CIFRAS SIGNIFICATIVAS\n\n• **Exactitud vs Precisión y Reglas de Redondeo (Secc. 1.6–1.7 Petrucci / 1.8 Chang):** Exactitud mide cercanía al valor verdadero; precisión mide reproducibilidad entre réplicas. En multiplicación/división manda el menor número de cifras significativas totales; en suma/resta manda el menor número de posiciones decimales (ej. error absoluto mayor en $(2.06 \\pm 0.01)\\times 10^2 + (1.32 \\pm 0.01)\\times 10^4$, Petrucci p. 23).\n\n> **Regla Práctica (Petrucci p. 23 & Chang p. 24):** Nunca redondees resultados intermedios en calculadora; conserva todas las cifras durante la cadena de factores unitarios y redondea únicamente el valor final reportado.",
     glossary: [
       {
         term: "Sustancia Pura",
@@ -174,11 +175,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-atomos-guide",
     evaluationEventId: "santiago-qgi-parcial-1",
     guideMetadata: {
-      title: "Principios de Química I: Leyes Ponderales, Modelos Atómicos e Isótopos",
+      title: "Principios de Química I · Petrucci Cap. 2–3 / Chang Cap. 2: Átomos, Isótopos, Mol y Nomenclatura",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Leyes clásicas de la química (Lavoisier, Proust, Dalton), modelos atómicos históricos, número atómico Z, número másico A y cálculo de masa atómica promedio por abundancia isotópica."
+      summary: "Capítulos 2–3 de Petrucci (10ª Ed., pp. 34–110) y Cap. 2 de Chang (12ª Ed., pp. 38–74): leyes ponderales, espectrómetro de masas, número atómico Z, isótopos, constante de Avogadro, estados de oxidación y nomenclatura."
     },
-    phenomenonAndTheory: "La química moderna descansa sobre las leyes ponderales de combinación química. Lavoisier demostró la conservación de la masa en sistemas cerrados; Proust formuló la Ley de las Proporciones Definidas (un compuesto siempre contiene exactamente la misma proporción en masa de sus elementos); y Dalton formuló la Ley de las Proporciones Múltiples (cuando dos elementos forman más de un compuesto, las masas de uno que se combinan con una masa fija del otro guardan relaciones de números enteros sencillos como 1:2, 1:3). El átomo contiene un núcleo denso con protones (Z) y neutrones (N), rodeado por electrones. Los isótopos son átomos del mismo elemento con idéntico Z pero distinto número másico A; la masa atómica que aparece en la tabla periódica es el promedio ponderado de las masas isotópicas multiplicado por sus abundancias naturales relativas.",
+    phenomenonAndTheory: "### CAPÍTULO 2 (Petrucci pp. 34–67 · Chang pp. 38–74) · Leyes Ponderales, Átomo Nuclear e Isótopos\n\n• **Teoría Atómica y Experimentos Históricos:** Lavoisier (conservación de masa), Proust (proporciones definidas) y Dalton (proporciones múltiples) fundamentan la combinación química. Thomson ($e/m_e$), Millikan (carga del electrón) y Rutherford (dispersión $\\alpha$ en lámina de oro) establecieron el modelo del núcleo denso positivo ($p^+$ de número $Z$ y neutrones $N$) rodeado de electrones.\n\n• **Isótopos y Espectrómetro de Masas (Secc. 2.5 Petrucci / 3.4 Chang):** Átomos de igual $Z$ y distinto número másico $A = Z + N$ difieren en neutrones. La masa atómica tabulada pondera cada isótopo por su abundancia fraccionaria medida por espectrometría de masas sobre el patrón $^{12}\\mathrm{C} = 12\\,\\mathrm{u}$.\n\n### CAPÍTULO 3 (Petrucci pp. 68–110 · Chang pp. 50–66) · Compuestos, Mol y Nomenclatura\n\n• **Mol y Estados de Oxidación:** Un mol equivale a $6.02214\\times 10^{23}$ entidades elementales (constante de Avogadro). Asignar números de oxidación permite formular oxoácidos, oxianiones, hidratos y sales inorgánicas y distinguir grupos funcionales orgánicos básicos (alcanos, alcoholes `-ol`, ácidos carboxílicos `-oico`, *Ej. 3.15 Petrucci*).",
     glossary: [
       {
         term: "Número Atómico (Z)",
@@ -313,11 +314,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-cuantica-guide",
     evaluationEventId: "santiago-qgi-parcial-1",
     guideMetadata: {
-      title: "Principios de Química I: Mecánica Cuántica, Números Cuánticos y Configuraciones Electrónicas",
+      title: "Principios de Química I · Petrucci Cap. 8 / Chang Cap. 7: Cuántica, Orbitales y Configuraciones",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Cuantización energética de Planck, modelo atómico de Bohr, números cuánticos (n, l, ml, ms), principios de Aufbau, exclusión de Pauli, regla de Hund y anomalías de estabilidad del Cr y Cu."
+      summary: "Capítulo 8 de Petrucci (10ª Ed., pp. 294–359) y Cap. 7 de Chang (12ª Ed., pp. 274–325): Planck, efecto fotoeléctrico, Bohr/Rydberg, de Broglie, Schrödinger, 4 números cuánticos, Aufbau, Hund y anomalías Cr/Cu."
     },
-    phenomenonAndTheory: "La física clásica falló al explicar por qué los electrones acelerados no colapsaban en el núcleo. Planck y Einstein demostraron que la radiación electromagnética se intercambia en paquetes discretos de energía llamados fotones (E = h*nu). La mecánica ondulatoria de Schrödinger describe los electrones no como partículas con órbitas fijas, sino como funciones de onda de probabilidad en orbitales atómicos. Cuatro números cuánticos especifican unívocamente el estado de cada electrón: n (nivel principal), l (forma del subnivel: s, p, d, f), ml (orientación espacial) y ms (espín intrínseco). Para construir la configuración electrónica en el estado fundamental se aplican tres reglas inviolables: el principio de Aufbau (menor energía primero), el principio de exclusión de Pauli (no puede haber dos electrones con los 4 números cuánticos idénticos) y la regla de Hund (máxima multiplicidad de espín en orbitales degenerados). Además, existen anomalías termodinámicas de subcapa semillena o llena en el Cromo ([Ar] 4s1 3d5) y Cobre ([Ar] 4s1 3d10).",
+    phenomenonAndTheory: "### CAPÍTULO 8 (Petrucci pp. 294–359 · Chang pp. 274–325) · Teoría Cuántica y Dualidad Onda-Partícula\n\n• **Cuantización y Espectros:** Planck ($E = h\\nu = hc/\\lambda$) y Einstein (efecto fotoeléctrico $h\\nu = \\Phi + E_c$) mostraron la naturaleza fotónica de la luz. El átomo de Bohr cuantizó los niveles del hidrógeno ($E_n = -R_H / n^2$, $R_H = 2.179\\times 10^{-18}\\,\\mathrm{J}$); de Broglie propuso $\\lambda = h/(mv)$ y Heisenberg limitó la precisión simultánea posición-momento.\n\n### MECÁNICA ONDULATORIA Y CONFIGURACIONES ELECTRÓNICAS\n\n• **Números Cuánticos y Principio de Construcción:** La ecuación de Schrödinger genera orbitales caracterizados por $(n, \\ell, m_\\ell, m_s)$. Para átomos multielectrónicos rigen Aufbau (orden de energía $n + \\ell$), Exclusión de Pauli (máximo 2 $e^-$ por orbital con espines opuestos) y Regla de Hund (máxima multiplicidad paralela en subniveles degenerados).\n\n> **Anomalías Clásicas (Petrucci Secc. 8.11 / Chang Secc. 7.9):** Los orbitales semillenos o llenos otorgan estabilidad extra: $\\mathrm{Cr}\\,(Z=24): [\\mathrm{Ar}]4s^1 3d^5$ y $\\mathrm{Cu}\\,(Z=29): [\\mathrm{Ar}]4s^1 3d^{10}$; al ionizarse pierden primero los electrones $4s$.",
     glossary: [
       {
         term: "Número Cuántico Principal (n)",
@@ -468,11 +469,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-tabla-guide",
     evaluationEventId: "santiago-qgi-parcial-1",
     guideMetadata: {
-      title: "Principios de Química I: Tabla Periódica, Carga Nuclear Efectiva y Tendencias",
+      title: "Principios de Química I · Petrucci Cap. 9 / Chang Cap. 8: Tabla Periódica, Z_ef y Tendencias",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Ley periódica moderna, carga nuclear efectiva Z_ef y reglas de Slater, variación de radios atómicos e iónicos en series isoelectrónicas, energías de ionización sucesivas y afinidad electrónica."
+      summary: "Capítulo 9 de Petrucci (10ª Ed., pp. 360–394) y Cap. 8 de Chang (12ª Ed., pp. 326–367): carga nuclear efectiva Z_ef, radios atómicos e isoelectrónicos, energías de ionización, afinidad electrónica y carácter de óxidos."
     },
-    phenomenonAndTheory: "La tabla periódica moderna organiza los elementos químicos en orden creciente de su número atómico Z, agrupando en columnas verticales (grupos o familias) aquellos con idéntica configuración electrónica de valencia y propiedades análogas. Las variaciones periódicas de tamaño y reactividad no son arbitrarias; responden al balance entre la atracción nuclear de los protones y la repulsión de los electrones internos, cuantificado por la Carga Nuclear Efectiva (Z_ef = Z - S), donde S es la constante de apantallamiento de Slater. A lo largo de un período (de izquierda a derecha), Z aumenta pero los electrones se añaden a la misma capa, por lo que el apantallamiento es imperfecto; Z_ef aumenta drásticamente y contrae la nube electrónica hacia el núcleo. Por ello, el radio atómico disminuye de izquierda a derecha y la primera energía de ionización aumenta sostenidamente, con caídas en subniveles llenos o semillenos.",
+    phenomenonAndTheory: "### CAPÍTULO 9 (Petrucci pp. 360–394 · Chang pp. 326–367) · Carga Nuclear Efectiva y Radios\n\n• **Carga Nuclear Efectiva ($Z_{\\mathrm{ef}} = Z - S$):** Los electrones internos apantallan al núcleo de forma imperfecta ($S$), de modo que al avanzar de izquierda a derecha en un período $Z_{\\mathrm{ef}}$ aumenta sostenidamente contrayendo la nube electrónica (menor radio atómico).\n\n• **Series Isoelectrónicas de Iones:** Cationes como $\\mathrm{Mg^{2+}}$ y $\\mathrm{Na^+}$ tienen el mismo número de electrones que $\\mathrm{F^-}$ y $\\mathrm{O^{2-}}$ ($10\\,e^-$), pero mayor carga nuclear $Z$, por lo que a mayor $Z$ menor radio iónico.\n\n### IONIZACIÓN, AFINIDAD ELECTRÓNICA Y ÓXIDOS PERIÓDICOS\n\n• **Energías de Ionización Sucesivas y Afinidad Electrónica:** Arrancar un electrón de capa interna (core) dispara $EI$ en un orden de magnitud; pequeñas caídas ocurren entre grupos $2\\to 13$ ($ns^2$ vs $np^1$) y $15\\to 16$ (repulsión de apareamiento $p$). Además, el carácter de los óxidos del tercer período transita progresivamente de **básico** ($\\mathrm{Na_2O}, \\mathrm{MgO}$) a **anfótero** ($\\mathrm{Al_2O_3}, \\mathrm{BeO}$) y a **ácido** ($\\mathrm{SO_3}, \\mathrm{Cl_2O_7}$, *Ej. 8.6 Chang*).",
     glossary: [
       {
         term: "Carga Nuclear Efectiva (Z_ef)",
@@ -614,11 +615,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-enlaces-guide",
     evaluationEventId: "santiago-qgi-parcial-2",
     guideMetadata: {
-      title: "Principios de Química I: Enlace Iónico, Born-Haber, Estructuras de Lewis y Nomenclatura IUPAC",
+      title: "Principios de Química I · Petrucci Cap. 10 / Chang Cap. 9: Born-Haber, Lewis, Resonancia y Enlaces",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Termodinámica del enlace iónico y ciclo de Born-Haber, enlace covalente, reglas de Lewis, cargas formales, resonancia, octetos expandidos y nomenclatura IUPAC sistemática estricta."
+      summary: "Capítulo 10 de Petrucci (10ª Ed., pp. 395–448) y Cap. 9 de Chang (12ª Ed., pp. 368–411): energía reticular y ciclo de Born-Haber, electronegatividad, Lewis, carga formal, resonancia, octetos expandidos y entalpías de enlace."
     },
-    phenomenonAndTheory: "El enlace químico es la fuerza electrostática neta que mantiene unidos a los átomos para formar agregados estables de menor energía libre. Los enlaces iónicos se forman por transferencia de electrones entre metales y no metales; la estabilidad del cristal iónico depende de la Energía Reticular (U_0), deducida mediante el ciclo termodinámico de Born-Haber. Los enlaces covalentes se forman compartiendo pares de electrones. Para dibujar la estructura de Lewis más representativa, calculamos la Carga Formal (CF = V - N - B/2); la estructura más estable es aquella con cargas formales mínimas y cargas negativas en los átomos más electronegativos. Los elementos del tercer período en adelante (P, S, Cl, Xe) pueden expandir su octeto alojando 10 o 12 electrones gracias a sus orbitales 3d vacíos. La Escuela de Química de la UCV exige además el dominio absoluto de la Nomenclatura Sistemática IUPAC, utilizando prefijos multiplicativos (bis, tris, tetraquis) para sales con radicales poliatómicos.",
+    phenomenonAndTheory: "### CAPÍTULO 10 (Petrucci pp. 395–448 · Chang pp. 368–411) · Enlace Iónico y Estructuras de Lewis\n\n• **Enlace Iónico y Ciclo de Born-Haber:** La energía reticular ($U_0$) mide la estabilidad del sólido cristalino gobernada por la Ley de Coulomb (mayor carga iónica y menor radio $\\implies$ mayor punto de fusión, *ej. $\\mathrm{CaO}\\;2590^\\circ\\mathrm{C}$ vs $\\mathrm{KI}\\;677^\\circ\\mathrm{C}$, Petrucci Ej. 12.8*). Se calcula indirectamente sumando etapas termoquímicas mediante Ley de Hess.\n\n• **Covalencia, Carga Formal y Resonancia:** Para discriminar estructuras de Lewis alternativas se minimizan las cargas formales ($\\mathrm{CF} = V - N - B/2$) dejando las negativas sobre el átomo más electronegativo. En híbridos de resonancia reales ($\\mathrm{O_3}, \\mathrm{SO_4^{2-}}, \\mathrm{CO_3^{2-}}$) todos los enlaces equivalentes tienen idéntico orden fraccionario y longitud.\n\n### EXCEPCIONES AL OCTETO Y ENERGÍAS DE ENLACE\n\n• **Octetos Incompletos, Radicales y Capa Expandida:** B y Be forman octetos incompletos ($\\mathrm{BF_3}$); especies impares como $\\mathrm{NO}$ quedan como radicales libres; elementos del período 3+ ($\\mathrm{P}, \\mathrm{S}, \\mathrm{Cl}, \\mathrm{Xe}$) expanden el octeto a 10–12 $e^-$. Además, $\\Delta H^\\circ_{\\mathrm{reac}} \\approx \\sum BE(\\mathrm{reactivos}) - \\sum BE(\\mathrm{productos})$ (*Ec. 9.3 Chang*).",
     glossary: [
       {
         term: "Ciclo de Born-Haber",
@@ -765,11 +766,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-geometria-guide",
     evaluationEventId: "santiago-qgi-parcial-2",
     guideMetadata: {
-      title: "Principios de Química I: Modelo TRPEV, Geometría Molecular, Polaridad e Hibridación",
+      title: "Principios de Química I · Petrucci Cap. 11 / Chang Cap. 10: RPECV, Hibridación y OM",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Teoría de Repulsión de Pares de Electrones de la Capa de Valencia (TRPEV/VSEPR), distinción entre geometría electrónica y molecular, ángulos de enlace distorsionados, momento dipolar neto e hibridación."
+      summary: "Capítulo 11 de Petrucci (10ª Ed., pp. 449–497) y Cap. 10 de Chang (12ª Ed., pp. 412–464): geometría molecular RPECV, momento dipolar, hibridación sp–sp³d², enlaces σ/π, Orbitales Moleculares (OM) y deslocalización en benceno."
     },
-    phenomenonAndTheory: "La forma tridimensional de una molécula no es plana como se dibuja en el papel de Lewis; está gobernada por la repulsión electrostática de las nubes electrónicas de valencia que rodean al átomo central. El modelo TRPEV establece que los pares de electrones se ubican lo más lejos posible entre sí en el espacio para minimizar la energía potencial de repulsión. Existe una jerarquía estricta de repulsión: los pares libres ocupan un volumen angular mayor y repelen más fuertemente que los pares enlazantes (Par Libre - Par Libre > Par Libre - Enlace > Enlace - Enlace). Por ello, comprimen los ángulos de enlace ideales. Es vital distinguir entre Geometría de Pares de Electrones (que incluye enlaces y pares libres) y la Geometría Molecular (la disposición espacial real de los núcleos atómicos). La suma vectorial de los momentos dipolares individuales determina si la molécula es polar o no polar.",
+    phenomenonAndTheory: "### CAPÍTULO 11 (Petrucci pp. 449–497 · Chang pp. 412–464) · Modelo RPECV y Polaridad\n\n• **Repulsión de Pares de Valencia y Momento Dipolar:** Los pares electrónicos de valencia se disponen minimizando repulsiones bajo la jerarquía Par Libre–Par Libre > Par Libre–Enlace > Enlace–Enlace. Distinguimos la geometría electrónica (todas las nubes) de la geometría molecular (núcleos atómicos), cuya asimetría suma vectorialmente un momento dipolar neto $\\mu \\neq 0$.\n\n### TEORÍA DE ENLACE DE VALENCIA Y ORBITALES MOLECULARES (OM)\n\n• **Hibridación y Enlaces Múltiples:** Combinando orbitales atómicos s, p y d surgen híbridos $sp$ (lineal), $sp^2$ (trigonal plana), $sp^3$ (tetraédrica), $sp^3d$ y $sp^3d^2$. Todo enlace sencillo es $\\sigma$; un doble enlace posee $1\\sigma + 1\\pi$ y un triple $1\\sigma + 2\\pi$. En el benceno $\\mathrm{C_6H_6}$, 6 orbitales $2p$ forman una nube $\\pi$ deslocalizada uniforme.\n\n• **Teoría de Orbitales Moleculares (OM):** Explica el paramagnetismo experimental de $\\mathrm{O_2}$ (dos electrones desapareados en $\\pi^*_{2p}$) y el orden de enlace $\\mathrm{OE} = \\frac{1}{2}(n_{\\mathrm{enl}} - n_{\\mathrm{antienl}})$, recordando la inversión $\\sigma_{2p}/\\pi_{2p}$ en diatómicas ligeras hasta $\\mathrm{N_2}$.",
     glossary: [
       {
         term: "Número Estérico (SN)",
@@ -911,11 +912,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-estequiometria-guide",
     evaluationEventId: "santiago-qgi-parcial-2",
     guideMetadata: {
-      title: "Principios de Química I: Estequiometría, Reactivo Limitante, Pureza y Rendimiento",
+      title: "Principios de Química I · Petrucci Cap. 4 / Chang Cap. 3: Estequiometría, Combustión y Pureza",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Concepto de mol y número de Avogadro, balanceo de reacciones químicas, cuadro ICF de balance de masas, cálculo analítico de reactivo limitante, impurezas minerales y porcentaje de rendimiento."
+      summary: "Capítulo 4 de Petrucci (10ª Ed., pp. 111–150) y Cap. 3 de Chang (12ª Ed., pp. 75–117): fórmulas empíricas por análisis de combustión, reactivo limitante, pureza mineral, rendimiento y reacciones consecutivas vs simultáneas."
     },
-    phenomenonAndTheory: "La estequiometría es el corazón cuantitativo de la química general. Traduce las relaciones microscópicas de átomos y moléculas expresadas en una ecuación química balanceada a magnitudes macroscópicas medibles en el laboratorio (gramos, moles, litros). Un mol equivale exactamente a 6.022 x 10²³ partículas (Número de Avogadro). En la práctica industrial y de laboratorio, los reactivos rara vez se mezclan en proporciones estequiométricas exactas. Aquel reactivo cuya relación molar entre moles disponibles y su coeficiente estequiométrico sea mínima es el Reactivo Limitante: se agota por completo y determina la cantidad máxima teórica de producto que puede sintetizarse. Además, los minerales reales contienen impurezas inertes que deben descontarse antes de realizar cualquier cálculo estequiométrico, y las pérdidas experimentales reducen el rendimiento real por debajo del 100%.",
+    phenomenonAndTheory: "### CAPÍTULO 4 (Petrucci pp. 111–150 · Chang pp. 75–117) · Composición, Combustión y Reactivo Limitante\n\n• **Fórmula Empírica, Molecular y Análisis de Combustión:** A partir de porcentajes en masa o de las masas de $\\mathrm{CO_2}$ y $\\mathrm{H_2O}$ recolectadas en combustión orgánica (Chang Secc. 3.6 / Petrucci Ej. Práctico p. 491), convertimos cada elemento a moles y dividimos entre el menor para obtener la fórmula empírica.\n\n• **Cuadros ICF, Pureza y Rendimiento:** Los minerales impuros requieren descontar masa inerte ($m_{\\mathrm{pura}} = m_{\\mathrm{bruta}}\\cdot \\%\\text{pureza}$) antes de dividir por masa molar. El **reactivo limitante** es el de menor razón $n_i / \\nu_i$, dictando el rendimiento teórico; el rendimiento porcentual compara masa experimental real frente a la teórica.\n\n• **Reacciones Consecutivas vs Simultáneas (Petrucci p. 138):** Solo se pueden sumar ecuaciones secuenciales eliminando **intermedios de reacción** producidos en una etapa y consumidos en la siguiente; las reacciones simultáneas independientes no se suman en una ecuación neta ficticia.",
     glossary: [
       {
         term: "Mol",
@@ -1067,11 +1068,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-disoluciones-reacciones-guide",
     evaluationEventId: "santiago-qgi-parcial-3",
     guideMetadata: {
-      title: "Principios de Química I: Reacciones Acuosas, Solubilidad, Neutralización y Redox Ion-Electrón",
+      title: "Principios de Química I · Petrucci Cap. 5 / Chang Cap. 4: Acuosas, Valoraciones y Redox",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Electrolitos fuertes y débiles, reglas de solubilidad y ecuaciones iónicas netas, neutralización ácido-base, preparación de disoluciones de laboratorio y balanceo redox por ion-electrón en medio ácido y básico."
+      summary: "Capítulo 5 de Petrucci (10ª Ed., pp. 151–191) y Cap. 4 de Chang (12ª Ed., pp. 118–171): electrolitos, precipitación y gravimetría, neutralización, dilución M_i V_i = M_f V_f, valoraciones KMnO4 y balanceo redox por ion-electrón."
     },
-    phenomenonAndTheory: "La gran mayoría de los procesos químicos tienen lugar en disolución acuosa donde el agua actúa como disolvente polar solvatando iones. Las sustancias se clasifican en electrolitos fuertes (se disocian completamente al 100%), electrolitos débiles y no electrolitos. En las reacciones de precipitación, las reglas de solubilidad permiten predecir qué pares de iones formarán un sólido insoluble, resumiéndose en la Ecuación Iónica Neta eliminando a los iones espectadores. En las reacciones redox (óxido-reducción), hay transferencia de electrones entre especies; para balancearlas rigurosamente en la UCV no se utiliza el tanteo simple, sino el método del Ion-Electrón: se separan las semirreacciones de oxidación y reducción, se balancean los elementos principales, luego el oxígeno con H2O, el hidrógeno con H+ (o OH- en medio básico), y finalmente las cargas eléctricas agregando electrones antes de sumar.",
+    phenomenonAndTheory: "### CAPÍTULO 5 (Petrucci pp. 151–191 · Chang pp. 118–171) · Disoluciones Acuosas y Gravimetría\n\n• **Electrolitos, Precipitación y Análisis Gravimétrico:** Los electrolitos fuertes se disocian al 100%. Aplicando reglas de solubilidad se eliminan los iones espectadores para escribir la ecuación iónica neta y cuantificar precipitados insolubles por gravimetría (Chang Secc. 4.6).\n\n• **Diluciones y Valoraciones Cuantitativas:** Al diluir se conservan los moles de soluto ($M_i V_i = M_f V_f$). En valoraciones ácido-base y redox (*ej. $\\mathrm{MnO_4^-}$ valorando $\\mathrm{Fe^{2+}}$ o $\\mathrm{C_2O_4^{2-}}$, Petrucci p. 181 & Chang p. 157*), la estequiometría en moles relaciona el volumen gastado de agente valorante con la masa del analito.\n\n### AJUSTE REDOX POR ION-ELECTRÓN\n\n• **Medio Ácido vs Medio Básico:** Se dividen semirreacciones de oxidación (pérdida $e^-$) y reducción (ganancia $e^-$): primero átomos distintos de O/H, luego O con $\\mathrm{H_2O}$, luego H con $\\mathrm{H^+}$ (en medio básico se neutralizan cada $\\mathrm{H^+}$ añadiendo $\\mathrm{OH^-}$ a ambos lados para formar $\\mathrm{H_2O}$), se igualan cargas con $e^-$ y se multiplican cruzadamente.",
     glossary: [
       {
         term: "Ecuación Iónica Neta",
@@ -1220,11 +1221,11 @@ const QUIMICA1_GUIDES = [
     id: "santiago-qgi-gases-guide",
     evaluationEventId: "santiago-qgi-parcial-3",
     guideMetadata: {
-      title: "Principios de Química I: Gases Ideales, Presiones Parciales de Dalton y Ecuación de Van der Waals",
+      title: "Principios de Química I · Petrucci Cap. 6 / Chang Cap. 5: Gases, Dalton, TCM y Van der Waals",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Ecuación de estado del gas ideal PV = nRT, cálculo de densidad y masa molar de gases, ley de presiones parciales de Dalton para gases recolectados sobre agua, ley de efusión de Graham y desviaciones reales por Van der Waals."
+      summary: "Capítulo 6 de Petrucci (10ª Ed., pp. 192–240) y Cap. 5 de Chang (12ª Ed., pp. 172–229): gases ideales, densidad d = PM/RT, presiones parciales de Dalton sobre agua, Teoría Cinético-Molecular (v_rms), efusión de Graham y gases reales."
     },
-    phenomenonAndTheory: "El estado gaseoso se caracteriza por moléculas en movimiento caótico continuo separadas por distancias enormes comparadas con sus diámetros atómicos. El modelo del gas ideal asume dos postulados esenciales: las moléculas no tienen volumen propio (puntos materiales) y no existen fuerzas intermoleculares de atracción o repulsión entre ellas. La ecuación general de estado PV = nRT unifica las leyes empíricas de Boyle, Charles y Avogadro. En mezclas gaseosas, la Ley de Dalton establece que la presión total es la suma de las presiones parciales que ejercería cada gas si ocupara solo el volumen; esto es crucial al recolectar gases sobre agua en laboratorio, donde debe restarse la presión de vapor saturado del agua a esa temperatura. A altas presiones o bajas temperaturas, los gases reales se desvían del comportamiento ideal, requiriendo la ecuación de Van der Waals con correcciones para el volumen molecular propio (b) y las atracciones electrostáticas (a).",
+    phenomenonAndTheory: "### CAPÍTULO 6 (Petrucci pp. 192–240 · Chang pp. 172–229) · Gases Ideales y Mezclas de Dalton\n\n• **Ecuación de Estado y Estequiometría Gaseosa:** Unificando Boyle, Charles y Avogadro resulta $PV = nRT$ ($R = 0.08206\\,\\mathrm{atm\\cdot L/(mol\\cdot K)} = 8.3145\\,\\mathrm{J/(mol\\cdot K)}$), permitiendo calcular densidad $d = PM/(RT)$ y masa molar experimental.\n\n• **Ley de Dalton y Gases sobre Agua:** La presión total suma las presiones parciales ($P_i = X_i P_T$). Al recoger un gas sobre agua en el laboratorio, se resta obligatoriamente la presión de vapor saturado del agua: $P_{\\mathrm{gas\\,seco}} = P_{\\mathrm{total}} - P_{\\mathrm{H_2O}}(T)$.\n\n### TEORÍA CINÉTICO-MOLECULAR Y GASES REALES DE VAN DER WAALS\n\n• **TCM y Efusión de Graham:** La energía cinética molar media solo depende de $T$ ($E_c = \\frac{3}{2}RT$), de modo que la rapidez cuadrática media $v_{\\mathrm{rms}} = \\sqrt{3RT/M}$ es mayor para gases ligeros; las tasas de efusión cumplen $r_1/r_2 = \\sqrt{M_2/M_1}$.\n\n• **Desviaciones de la Idealidad (Van der Waals):** A alta presión y baja temperatura fallan volumen despreciable y ausencia de atracciones; $(P + a n^2/V^2)(V - nb) = nRT$ corrige atracciones intermoleculares ($a$, dominante a baja $T$) y volumen excluido ($b$).",
     glossary: [
       {
         term: "Ecuación del Gas Ideal",
@@ -1370,16 +1371,329 @@ const QUIMICA1_GUIDES = [
     researchPrompt: null
   },
 
-  // 10. DISOLUCIONES IDEALES, CONCENTRACIÓN Y PROPIEDADES COLIGATIVAS
+  // 9B. TERMOQUÍMICA, CALORIMETRÍA Y LEY DE HESS (PETRUCCI CAP. 7 / CHANG CAP. 6)
+  {
+    id: "santiago-qgi-termoquimica-guide",
+    evaluationEventId: "santiago-qgi-parcial-2",
+    guideMetadata: {
+      title: "Principios de Química I · Petrucci Cap. 7 / Chang Cap. 6: Termoquímica, Calorimetría y Hess",
+      area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+      summary: "Capítulo 7 de Petrucci (10ª Ed., pp. 241–293) y Cap. 6 de Chang (12ª Ed., pp. 230–273): primer principio ΔU = q + w, bombas calorimétricas vs presión constante (ΔH), relación ΔH = ΔU + RTΔn_g, Ley de Hess y entalpías de formación ΔH°_f."
+    },
+    phenomenonAndTheory: "### CAPÍTULO 7 (Petrucci pp. 241–293 · Chang pp. 230–273) · Primer Principio y Calorimetría\n\n• **Sistemas, Calor y Trabajo $P$-$V$:** Todo estudio termoquímico divide el universo en **sistema** (abierto, cerrado o aislado) y alrededores. El Primer Principio establece $\\Delta U = q + w$: calor absorbido por el sistema ($q > 0$, endotérmico) o trabajo realizado sobre el sistema ($w = -P_{\\mathrm{ext}}\\Delta V > 0$) elevan la energía interna.\n\n• **Bomba Calorimétrica ($q_v = \\Delta U$) vs Presión Constante ($q_p = \\Delta H$):** En una bomba calorimétrica rígida $\\Delta V = 0 \\implies q_v = \\Delta U$. En reacciones en matraz abierto a presión constante, la función de estado entalpía ($H = U + PV$) satisface $q_p = \\Delta H$. Para reacciones con gases ideales se relacionan mediante $\\Delta H = \\Delta U + RT\\,\\Delta n_g$, donde $\\Delta n_g = n_{\\mathrm{prod,g}} - n_{\\mathrm{react,g}}$ (*Chang Ej. 6.4*).\n\n### LEY DE HESS Y ENTALPÍAS ESTÁNDAR DE FORMACIÓN\n\n• **Propiedad Extensiva y Ley de Hess (Secc. 7.7 Petrucci / 6.6 Chang):** Como $H$ es función de estado, $\\Delta H$ es proporcional a los moles, cambia de signo al invertir la ecuación y se suma etapa por etapa independientemente del camino (*diagramas entálpicos de $\\mathrm{NO/NO_2}$, Fig. 7.17 Petrucci*).\n\n• **Cero Estándar de Referencia ($\\Delta H^\\circ_f$):** Todo elemento en su forma alotrópica más estable a $1\\,\\mathrm{atm}$ y $25^\\circ\\mathrm{C}$ tiene $\\Delta H^\\circ_f = 0$ (*ej. $\\mathrm{O_2(g)}=0$, $\\mathrm{C(grafito)}=0$, pero $\\mathrm{O_3(g)}=+142.2\\,\\mathrm{kJ/mol}$, Chang p. 253*). Así: $\\Delta H^\\circ_{\\mathrm{reac}} = \\sum n\\,\\Delta H^\\circ_f(\\mathrm{prod}) - \\sum m\\,\\Delta H^\\circ_f(\\mathrm{react})$.",
+    glossary: [
+      {
+        term: "Primer Principio de la Termodinámica",
+        symbolOrUnit: "\\Delta U = q + w",
+        definition: "La variación de energía interna (función de estado) iguala la suma del calor y el trabajo transferidos (funciones de trayectoria)."
+      },
+      {
+        term: "Variación de Entalpía (ΔH)",
+        symbolOrUnit: "\\Delta H = \\Delta U + P\\Delta V = \\Delta U + RT\\Delta n_g",
+        definition: "Calor intercambiado a presión constante (q_p); negativa en procesos exotérmicos y positiva en endotérmicos."
+      },
+      {
+        term: "Calorimetría a Presión/Volumen Constante",
+        symbolOrUnit: "q = m\\,c_s\\,\\Delta T = C_{\\mathrm{cal}}\\,\\Delta T",
+        definition: "Cuantificación del calor de reacción midiendo ΔT en calorímetro de vasos o bomba calorimétrica aislada."
+      },
+      {
+        term: "Entalpía Estándar de Formación (ΔH°_f)",
+        symbolOrUnit: "\\Delta H^\\circ_f(\\text{elemento estable}) = 0",
+        definition: "Cambio entálpico al sintetizar 1 mol de sustancia a 1 atm y 25 °C a partir de sus elementos en su forma más estable."
+      }
+    ],
+    formulasAndStrategies: {
+      coreFormulas: [
+        {
+          name: "Relación Entalpía–Energía Interna en Gases (Chang 6.10)",
+          latex: "\\Delta H = \\Delta U + RT\\,\\Delta n_g \\iff \\Delta U = \\Delta H - RT\\,\\Delta n_g",
+          application: "Convertir entre q_v de bomba calorimétrica y q_p con R = 8.3145 J/(mol·K) = 8.3145×10⁻³ kJ/(mol·K)."
+        },
+        {
+          name: "Ley de Sumatoria Entálpica (Chang 6.18)",
+          latex: "\\Delta H^\\circ_{\\mathrm{reac}} = \\sum n\\,\\Delta H^\\circ_f(\\mathrm{productos}) - \\sum m\\,\\Delta H^\\circ_f(\\mathrm{reactivos})",
+          application: "Cálculo directo de calores de reacción desde tablas estándar de apéndices."
+        },
+        {
+          name: "Balance Calorimétrico en Sistema Aislado",
+          latex: "q_{\\mathrm{sistema}} + q_{\\mathrm{reacción}} = 0 \\implies q_{\\mathrm{reacción}} = -(m_{\\mathrm{agua}} c_s + C_{\\mathrm{cal}})\\Delta T",
+          application: "Hallar ΔH o ΔU experimental en prácticas de laboratorio de calorimetría."
+        }
+      ],
+      mnemonicsAndPatterns: [
+        "Paso 1: Recordar el convenio IUPAC universal: todo lo que ENTRA al sistema es (+), todo lo que SALE es (-).",
+        "Paso 2: Al usar R en ΔU = ΔH - RTΔn_g, pasar SIEMPRE R a kJ/(mol·K) (0.0083145) para no sumar kJ con J.",
+        "Paso 3 (Ley de Hess): Identificar dónde aparecen reactivos/productos buscados, multiplicar/invertir las etapas dadas y tachar intermedios antes de sumar ΔH."
+      ]
+    },
+    stepByStepExamples: [
+      {
+        title: "Ejemplo 6.4 Chang (12ª Ed., p. 246): Conversión entre ΔH y ΔU para Combustión de CO",
+        problemStatement: "Calcule la variación de energía interna ΔU cuando 2 moles de CO(g) reaccionan con 1 mol de O₂(g) para formar 2 moles de CO₂(g) a 1 atm y 25 °C: 2 CO(g) + O₂(g) -> 2 CO₂(g), ΔH = -566.0 kJ/mol.",
+        deductiveSteps: [
+          "Paso 1 (Conteo estequiométrico de gases): Reactivos gaseosos = 2 + 1 = 3 mol; productos gaseosos = 2 mol => Δn_g = 2 - 3 = -1 mol.",
+          "Paso 2 (Conversión de R a kJ): R = 8.3145×10⁻³ kJ/(mol·K); T = 298.15 K ≈ 298 K.",
+          "Paso 3 (Sustitución en ΔU = ΔH - RTΔn_g): RTΔn_g = (8.3145×10⁻³)(298)(-1) = -2.48 kJ/mol.",
+          "Paso 4 (Resultado): ΔU = -566.0 - (-2.48) = -563.5 kJ/mol."
+        ],
+        finalResult: "ΔU = -563.5 kJ/mol (ligeramente menos exotérmico que ΔH porque los alrededores comprimen el gas realizando trabajo sobre él)."
+      },
+      {
+        title: "Ejemplo Cap. 7.7 Petrucci (p. 268): Ley de Hess con Calores de Combustión de Hidrocarburos",
+        problemStatement: "Las entalpías estándar de combustión de acetileno C₂H₂(g), eteno C₂H₄(g) y etano C₂H₆(g) o reacciones de formación desde C(grafito)+H₂ son respectivamente +226.7, +52.3 y -84.7 kJ/mol. Calcule ΔH° de la hidrogenación C₂H₂(g) + 2 H₂(g) -> C₂H₆(g).",
+        deductiveSteps: [
+          "Paso 1: Escribimos las reacciones dadas: (1) 2C + H₂ -> C₂H₂ (ΔH₁ = +226.7 kJ); (2) 2C + 3H₂ -> C₂H₆ (ΔH₂ = -84.7 kJ).",
+          "Paso 2: Invertimos la reacción (1) para tener C₂H₂ como reactivo: C₂H₂ -> 2C + H₂ (ΔH = -226.7 kJ).",
+          "Paso 3: Sumamos con la ecuación (2) cancelando 2C y 1 H₂: C₂H₂ + 2 H₂ -> C₂H₆.",
+          "Paso 4: ΔH°_reac = -84.7 - 226.7 = -311.4 kJ/mol."
+        ],
+        finalResult: "ΔH° = -311.4 kJ/mol (hidrogenación fuertemente exotérmica)."
+      }
+    ],
+    commonErrorsAlerts: [
+      {
+        trap: "Sumar J de RTΔn_g directamente con kJ de ΔH",
+        correction: "Dividir siempre 8.314 J/(mol·K) entre 1000 antes de sumarlo o restarlo a ΔH en kJ."
+      },
+      {
+        trap: "Asumir que ΔH°_f vale cero para formas inestables u átomos aislados (ej. H(g) o O₃(g))",
+        correction: "Solo vale cero en la forma elemental más estable a 1 atm y 25 °C (H₂(g), O₂(g), C(grafito), Br₂(l), I₂(s))."
+      }
+    ],
+    studyTechniquesHub: {
+      activeRecallFlashcards: [
+        {
+          front: "¿Cuándo coincide exactamente el calor experimental medido en bomba calorimétrica con ΔH o ΔU?",
+          back: "En bomba rígida a volumen constante q_v = ΔU; en calorímetro abierto a presión constante q_p = ΔH."
+        },
+        {
+          front: "Según Chang Cap. 6, entre H₂O(l)->H₂O(g), H₂O(l)->H₂O(s) y H₂O(s)->H₂O(g), ¿cuál tiene la MENOR diferencia |ΔH - ΔU|?",
+          back: "H₂O(l) -> H₂O(s), porque solo involucra fases condensadas donde Δn_g = 0 y el cambio de volumen PΔV es casi nulo."
+        }
+      ],
+      cornellSynthesis: {
+        cues: ["ΔU = q + w", "ΔH vs ΔU", "Calorimetría q = -mcΔT", "Ley de Hess y ΔH°_f"],
+        notes: [
+          "1. Trabajo de expansión w = -P_ext ΔV.",
+          "2. ΔH = ΔU + RTΔn_g (solo contar moles gaseosos).",
+          "3. Calorimetría: q_reac = -(q_agua + q_calorímetro).",
+          "4. Hess: ΔH°_reac = Σn ΔH°_f(prod) - Σm ΔH°_f(react)."
+        ],
+        summary: "Fundamentos de termoquímica, calorimetría y Ley de Hess del Cap. 7 Petrucci y Cap. 6 Chang."
+      },
+      conceptMapNodes: "Termoquímica (Petrucci Cap. 7 / Chang Cap. 6)\n  ├── 1ª Ley: ΔU = q + w | Bomba q_v = ΔU | Abierto q_p = ΔH\n  ├── Gases: ΔH = ΔU + RTΔn_g | Calorimetría q_reac = -C_tot ΔT\n  └── Hess y Estándar: ΔH° = Σn ΔH°_f(prod) - Σm ΔH°_f(react)"
+    },
+    generatedQuestions: [
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Relación ΔH y ΔU en Gases (Chang Ej. 6.4)",
+        tipo: "opcion_multiple",
+        pregunta: "Para la combustión $2\\,\\mathrm{CO}(g) + \\mathrm{O}_2(g) \\to 2\\,\\mathrm{CO}_2(g)$ a $25^\\circ\\mathrm{C}$ ($298\\,\\mathrm{K}$) con $\\Delta H = -566.0\\,\\mathrm{kJ/mol}$, ¿cuánto vale $\\Delta U$?",
+        opciones: [
+          "$-563.5\\,\\mathrm{kJ/mol}$",
+          "$-568.5\\,\\mathrm{kJ/mol}$",
+          "$-566.0\\,\\mathrm{kJ/mol}$",
+          "$-571.0\\,\\mathrm{kJ/mol}$"
+        ],
+        correcta: "$-563.5\\,\\mathrm{kJ/mol}$",
+        justificacion: "**Resolución:** $\\Delta n_g = 2 - 3 = -1$. Luego $\\Delta U = \\Delta H - RT\\Delta n_g = -566.0 - (0.008314)(298)(-1) = -566.0 + 2.48 = -563.5\\,\\mathrm{kJ/mol}$."
+      },
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Calorimetría de Bombas vs Presión Constante",
+        tipo: "opcion_multiple",
+        pregunta: "Cuando una reacción de combustión ocurre dentro de una bomba calorimétrica de acero cerrada y rígida de volumen fijo, ¿qué magnitud termodinámica mide directamente el calor liberado?",
+        opciones: [
+          "La variación de energía interna ($q_v = \\Delta U$)",
+          "La variación de entalpía estándar ($q_v = \\Delta H$)",
+          "Exclusivamente el trabajo de expansión $P\\Delta V$",
+          "La entropía absoluta de combustión"
+        ],
+        correcta: "La variación de energía interna ($q_v = \\Delta U$)",
+        justificacion: "**Resolución (Petrucci Secc. 7.6):** A volumen constante $\\Delta V = 0 \\implies w = -P\\Delta V = 0$, luego $\\Delta U = q_v + 0 = q_v$."
+      },
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Entalpías Estándar de Formación (Chang Cap. 6)",
+        tipo: "opcion_multiple",
+        pregunta: "¿Cuál de las siguientes especies posee una entalpía estándar de formación $\\Delta H^\\circ_f$ ESTRICTAMENTE distinta de cero a $1\\,\\mathrm{atm}$ y $25^\\circ\\mathrm{C}$?",
+        opciones: [
+          "$\\mathrm{O_3}(g)$ (ozono) y $\\mathrm{C}(\\mathrm{diamante})$",
+          "$\\mathrm{O_2}(g)$ (oxígeno molecular)",
+          "$\\mathrm{C}(\\mathrm{grafito})$",
+          "$\\mathrm{Br_2}(l)$ y $\\mathrm{N_2}(g)$"
+        ],
+        correcta: "$\\mathrm{O_3}(g)$ (ozono) y $\\mathrm{C}(\\mathrm{diamante})$",
+        justificacion: "**Resolución (Chang p. 253):** Por convención, $\\Delta H^\\circ_f = 0$ aplica solo a la forma alotrópica más estable a $1\\,\\mathrm{atm}$ y $25^\\circ\\mathrm{C}$ ($\\mathrm{O_2}$, $\\mathrm{C_{grafito}}$, $\\mathrm{Br_2}(l)$); el ozono ($+142.2\\,\\mathrm{kJ/mol}$) y el diamante ($+1.9\\,\\mathrm{kJ/mol}$) tienen valores positivos."
+      }
+    ],
+    multimediaResources: null,
+    researchPrompts: null,
+    researchPrompt: null
+  },
+
+  // 9C. FUERZAS INTERMOLECULARES, LÍQUIDOS, SÓLIDOS Y DIAGRAMAS DE FASES (PETRUCCI CAP. 12 / CHANG CAP. 11)
+  {
+    id: "santiago-qgi-intermoleculares-fases-guide",
+    evaluationEventId: "santiago-qgi-parcial-3",
+    guideMetadata: {
+      title: "Principios de Química I · Petrucci Cap. 12 / Chang Cap. 11: Intermoleculares, Cristales y Fases",
+      area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+      summary: "Capítulo 12 de Petrucci (10ª Ed., pp. 498–556) y Cap. 11 de Chang (12ª Ed., pp. 465–517): Van der Waals, puente de hidrógeno, Clausius-Clapeyron, tipos de cristales, Ley de Bragg y diagramas de fases H₂O/CO₂."
+    },
+    phenomenonAndTheory: "### CAPÍTULO 12 (Petrucci pp. 498–556 · Chang pp. 465–517) · Fuerzas Intermoleculares y Líquidos\n\n• **Fuerzas de Van der Waals y Enlace de Hidrógeno:** Las atracciones entre moléculas incluyen dipolo-dipolo, dipolo-dipolo inducido y fuerzas de dispersión de London (presentes en todas las moléculas y crecientes con la masa molar y polarizabilidad). El **enlace de hidrógeno** (H unido a $\\mathrm{F, O}$ o $\\mathrm{N}$) explica el elevado punto de ebullición del $\\mathrm{H_2O}$ ($100^\\circ\\mathrm{C}$ vs $-61^\\circ\\mathrm{C}$ en $\\mathrm{H_2S}$) y su densidad máxima a $3.98^\\circ\\mathrm{C}$ al colapsar la red abierta hexagonal del hielo.\n\n• **Presión de Vapor y Ecuación de Clausius-Clapeyron:** Un líquido hierve cuando su presión de vapor iguala la presión externa ($760\\,\\mathrm{mmHg}$ en punto de ebullición normal). La dependencia con temperatura obedece $\\ln(P_2/P_1) = -\\frac{\\Delta H_{\\mathrm{vap}}}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)$ (*Ej. Recapitulación Petrucci p. 546*).\n\n### CRISTALES, DIFRACCIÓN DE BRAGG Y DIAGRAMAS DE FASES\n\n• **Clasificación de Sólidos Cristalinos (Tabla 12.8 Petrucci):** (1) **Iónicos** ($\\mathrm{NaCl, CaO}$: duros, altos $T_f$, conductores fundidos); (2) **Red Covalente** (diamante, cuarzo $\\mathrm{SiO_2}$, grafito: enlaces covalentes extendidos, muy duros/refractarios); (3) **Metálicos** (ductilidad, electrones deslocalizados); (4) **Moleculares** ($\\mathrm{CO_2, I_2, H_2O}$: blandos, bajos $T_f$). Sus espaciados interplanares $d$ se miden por difracción de rayos X de Bragg ($n\\lambda = 2d\\operatorname{sen}\\theta$).\n\n• **Diagramas de Fases ($P$ vs $T$):** Muestran regiones sólido-líquido-vapor, **punto triple** (coexisten las tres fases: en agua $0.01^\\circ\\mathrm{C}$ y $0.006\\,\\mathrm{atm}$; en $\\mathrm{CO_2}$ a $5.2\\,\\mathrm{atm}$, por lo que sublima a $1\\,\\mathrm{atm}$) y **punto crítico**. En el agua la curva sólido-líquido tiene **pendiente negativa**: aumentar la presión funde el hielo.",
+    glossary: [
+      {
+        term: "Fuerzas de Dispersión de London",
+        symbolOrUnit: "\\text{Dipolo instantáneo–inducido}",
+        definition: "Atracción universal debida a fluctuaciones de la nube electrónica; crece con el tamaño y polarizabilidad molecular."
+      },
+      {
+        term: "Ecuación de Clausius-Clapeyron",
+        symbolOrUnit: "\\ln\\frac{P_2}{P_1} = -\\frac{\\Delta H_{\\mathrm{vap}}}{R}\\left(\\frac{1}{T_2}-\\frac{1}{T_1}\\right)",
+        definition: "Relaciona la variación exponencial de la presión de vapor de equilibrio con la temperatura y la entalpía molar de vaporización."
+      },
+      {
+        term: "Ley de Difracción de Bragg",
+        symbolOrUnit: "n\\lambda = 2d\\operatorname{sen}\\theta",
+        definition: "Condición de interferencia constructiva de rayos X para medir la distancia d entre planos cristalinos."
+      },
+      {
+        term: "Punto Triple y Punto Crítico",
+        symbolOrUnit: "P_3, T_3 \\;\\text{ y }\\; P_c, T_c",
+        definition: "En el punto triple coexisten sólido, líquido y gas; sobre el punto crítico desaparece el menisco formando un fluido supercrítico."
+      }
+    ],
+    formulasAndStrategies: {
+      coreFormulas: [
+        {
+          name: "Clausius-Clapeyron (Forma Dos Puntos, Petrucci 12.2 / Chang 11.5)",
+          latex: "\\ln\\!\\left(\\frac{P_2}{P_1}\\right) = -\\frac{\\Delta H_{\\mathrm{vap}}}{R}\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right)",
+          application: "Permite hallar ΔH_vap en J/mol (con R = 8.3145 J/mol·K) o predecir el punto de ebullición a otra presión."
+        },
+        {
+          name: "Difracción de Rayos X de Bragg (Chang 11.1)",
+          latex: "2d\\operatorname{sen}\\theta = n\\lambda",
+          application: "Determinar parámetros de red cristalina cúbica simple (1 átomo/celda), bcc (2) y fcc (4)."
+        },
+        {
+          name: "Calor Total en Curvas de Calentamiento Multietapa",
+          latex: "q_{\\mathrm{tot}} = \\sum m\\,c_s\\,\\Delta T + \\sum n\\,\\Delta H_{\\mathrm{fusión/vap}}",
+          application: "Sumar calores sensibles sin cambio de fase con mesetas isotérmicas latentes."
+        }
+      ],
+      mnemonicsAndPatterns: [
+        "Paso 1: Comparando sustancias para punto de ebullición, identificar primero red covalente/iónico >> puente de H > dipolo-dipolo > solo dispersión de London.",
+        "Paso 2: En Clausius-Clapeyron, transformar temperaturas a Kelvin y recordar que ΔH_vap es siempre POSITIVO y debe estar en J/mol si usas R = 8.3145 J/(mol·K).",
+        "Paso 3 (Diagramas P-T): Si P_triple > 1 atm (ej. CO₂ a 5.2 atm), a presión atmosférica ordinaria el sólido sublima directo a gas sin pasar por líquido."
+      ]
+    },
+    stepByStepExamples: [
+      {
+        title: "Ejemplo de Recapitulación Cap. 12 Petrucci (p. 546): Clausius-Clapeyron en Hidracina N₂H₄",
+        problemStatement: "La hidracina (N₂H₄) tiene presión de vapor P₁ = 14.4 Torr a T₁ = 25.0 °C (298.2 K) y ebulle normalmente a T₂ = 113.5 °C (386.7 K, donde P₂ = 760 Torr). Calcule su entalpía molar de vaporización ΔH_vap.",
+        deductiveSteps: [
+          "Paso 1: Convertimos ambas temperaturas a Kelvin: T₁ = 298.2 K y T₂ = 386.7 K.",
+          "Paso 2: Aplicamos Clausius-Clapeyron: ln(760 / 14.4) = -(ΔH_vap / 8.3145) · (1/386.7 - 1/298.2).",
+          "Paso 3: ln(52.78) = 3.966 = -(ΔH_vap / 8.3145) · (-7.674×10⁻⁴ K⁻¹).",
+          "Paso 4: Despejamos ΔH_vap = (3.966 · 8.3145) / (7.674×10⁻⁴) = 4.30×10⁴ J/mol = 43.0 kJ/mol."
+        ],
+        finalResult: "ΔH_vap(N₂H₄) = 43.0 kJ/mol."
+      }
+    ],
+    commonErrorsAlerts: [
+      {
+        trap: "Usar grados Celsius (°C) o kJ mezclados con R = 8.314 J/(mol·K) en Clausius-Clapeyron",
+        correction: "Un error clásico: 1/T debe ir siempre en Kelvin inversos K⁻¹ y ΔH_vap en Joules/mol si R = 8.3145 J/(mol·K)."
+      },
+      {
+        trap: "Suponer pendiente positiva sólido-líquido en todos los diagramas de fases",
+        correction: "En la mayoría de sustancias (CO₂, I₂) la pendiente sólido-líquido es positiva, pero en H₂O es NEGATIVA porque el hielo es menos denso que el agua líquida."
+      }
+    ],
+    studyTechniquesHub: {
+      activeRecallFlashcards: [
+        {
+          front: "¿Por qué a temperatura ambiente el agua líquida es más densa que el hielo y alcanza su densidad máxima a 3.98 °C?",
+          back: "En el hielo los enlaces de hidrógeno forman cavidades hexagonales abiertas; al fundirse colapsan permitiendo empaquetamiento más compacto hasta ~4 °C (Petrucci p. 504, Chang p. 477)."
+        },
+        {
+          front: "¿Por qué el hielo seco (CO₂ sólido) sublima a 1 atm sin fundirse jamás en líquido?",
+          back: "Porque el punto triple del CO₂ está a ~5.2 atm (> 1 atm), de modo que la isobara de 1 atm solo cruza la frontera sólido-gas."
+        }
+      ],
+      cornellSynthesis: {
+        cues: ["Van der Waals vs Puente H", "Clausius-Clapeyron", "Cristales y Bragg", "Diagramas de Fases P-T"],
+        notes: [
+          "1. Puentes H exigen H unido a F, O o N.",
+          "2. Punto de ebullición normal: P_vapor = 760 mmHg.",
+          "3. Red covalente (C diamante, SiO₂) tiene mayores puntos de fusión que moleculares.",
+          "4. Curva S-L del H₂O tiene pendiente negativa; en CO₂ positiva."
+        ],
+        summary: "Interacciones intermoleculares, estado sólido cristalino y diagramas de fases según Petrucci Cap. 12 y Chang Cap. 11."
+      },
+      conceptMapNodes: "Intermoleculares, Cristales y Fases (Petrucci 12 / Chang 11)\n  ├── Fuerzas: London < Dipolo-Dipolo < Puente H (H-F/O/N)\n  ├── Equilibrio Líquido-Vapor: Clausius-Clapeyron ln(P₂/P₁)\n  └── Sólidos & Fases: Iónico | Covalente | Metálico | Molecular | Diagrama P-T"
+    },
+    generatedQuestions: [
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Fuerzas Intermoleculares y Puentes de H (Chang Cap. 11)",
+        tipo: "opcion_multiple",
+        pregunta: "¿Cuál es la razón estructural de que el agua ($\\mathrm{H_2O}$, $T_{\\mathrm{eb}} = 100^\\circ\\mathrm{C}$) hierva a temperatura mucho mayor que el $\\mathrm{HF}$ ($19.5^\\circ\\mathrm{C}$) pese a ser el flúor más electronegativo?",
+        opciones: [
+          "Cada molécula de $\\mathrm{H_2O}$ participa en promedio hasta en $4$ puentes de hidrógeno tridimensionales mientras el $\\mathrm{HF}$ forma cadenas lineales",
+          "El enlace covalente $\\mathrm{O-H}$ es intermolecular y no intramolecular",
+          "La masa molar del agua es muy superior a la del fluoruro de hidrógeno",
+          "El $\\mathrm{HF}$ es una molécula completamente apolar"
+        ],
+        correcta: "Cada molécula de $\\mathrm{H_2O}$ participa en promedio hasta en $4$ puentes de hidrógeno tridimensionales mientras el $\\mathrm{HF}$ forma cadenas lineales",
+        justificacion: "**Resolución (Chang p. 472):** Al contar con 2 átomos H y 2 pares libres en el O, el agua forma una red tridimensional tetraédrica de 4 enlaces de hidrógeno promedio por molécula."
+      },
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Tipos de Sólidos Cristalinos (Petrucci Tabla 12.8)",
+        tipo: "opcion_multiple",
+        pregunta: "Un sólido cristalino extremadamente duro, aislante eléctrico tanto en sólido como fundido y con punto de fusión superior a $1700^\\circ\\mathrm{C}$ (como el cuarzo $\\mathrm{SiO_2}$ o diamante) pertenece al tipo:",
+        opciones: [
+          "Sólido de red covalente",
+          "Sólido iónico",
+          "Sólido molecular polar",
+          "Sólido metálico"
+        ],
+        correcta: "Sólido de red covalente",
+        justificacion: "**Resolución (Petrucci Tabla 12.8):** Los sólidos de red covalente están unidos en todo el cristal mediante enlaces covalentes continuos (sin iones móviles ni aun fundidos, a diferencia de los iónicos)."
+      },
+      {
+        area: "Principios de Química I · Código 3401 (UCV Ciencias)",
+        tema: "Diagramas de Fases H₂O vs CO₂ (Chang 11.9 / Petrucci 12.4)",
+        tipo: "opcion_multiple",
+        pregunta: "En el diagrama de fases $P$ vs $T$ del agua, ¿qué provoca un aumento isotérmico de presión sobre el hielo cerca de $0^\\circ\\mathrm{C}$ y por qué?",
+        opciones: [
+          "Provoca la fusión del hielo en agua líquida debido a la pendiente negativa de la curva sólido-líquido (el líquido es más denso)",
+          "Solidifica el líquido porque todo aumento de presión favorece siempre la fase sólida",
+          "Produce sublimación directa al punto triple",
+          "No tiene ningún efecto porque el hielo es incompresible"
+        ],
+        correcta: "Provoca la fusión del hielo en agua líquida debido a la pendiente negativa de la curva sólido-líquido (el líquido es más denso)",
+        justificacion: "**Resolución:** Como el agua líquida ocupa menor volumen por mol que el hielo, comprimir el hielo a temperatura constante cerca de $0^\\circ\\mathrm{C}$ desplaza el equilibrio hacia el estado líquido más compacto."
+      }
+    ],
+    multimediaResources: null,
+    researchPrompts: null,
+    researchPrompt: null
+  },
+
+  // 10. DISOLUCIONES IDEALES, CONCENTRACIÓN Y PROPIEDADES COLIGATIVAS (PETRUCCI CAP. 13 / CHANG CAP. 12)
   {
     id: "santiago-qgi-disoluciones-coligativas-guide",
     evaluationEventId: "santiago-qgi-parcial-3",
     guideMetadata: {
-      title: "Principios de Química I: Disoluciones Ideales, Concentración y Propiedades Coligativas",
+      title: "Principios de Química I · Petrucci Cap. 13 / Chang Cap. 12: Disoluciones, Henry, Raoult y Coligativas",
       area: "Principios de Química I · Código 3401 (UCV Ciencias)",
-      summary: "Unidades de concentración física y química (M, m, X, %m/m, %m/v), Ley de Raoult para presión de vapor, aumento ebulloscópico, descenso crioscópico, presión osmótica y factor de van 't Hoff i."
+      summary: "Capítulo 13 de Petrucci (10ª Ed., pp. 557–601) y Cap. 12 de Chang (12ª Ed., pp. 518–561): concentraciones dependientes vs independientes de T, ΔH_disol, Ley de Henry, Raoult, ebulloscopía, crioscopía, ósmosis y van 't Hoff."
     },
-    phenomenonAndTheory: "Las propiedades coligativas son aquellas propiedades físicas de las disoluciones que dependen exclusivamente del número total de partículas de soluto presentes en una masa o volumen dado de disolvente, y no de la naturaleza química de dichas partículas. Existen cuatro propiedades coligativas fundamentales: la disminución de la presión de vapor (Ley de Raoult), la elevación del punto de ebullición (ebulloscopía), el descenso del punto de congelación (crioscopía) y la presión osmótica. Cuando un soluto no volátil se disuelve en agua, estabiliza la fase líquida reduciendo su potencial químico; por tanto, el agua hierve a mayor temperatura y congela a menor temperatura bajo cero. Si el soluto es un electrolito que se disocia en iones libres (como NaCl o CaCl2), cada mol de sal genera múltiples moles de partículas, amplificando el efecto coligativo según el factor de van 't Hoff (i).",
+    phenomenonAndTheory: "### CAPÍTULO 13 (Petrucci pp. 557–601 · Chang pp. 518–561) · Concentración, Solubilidad y Henry\n\n• **Escalas de Concentración y Temperatura (Secc. 13.2 Petrucci):** La **molaridad** ($M = n_{\\mathrm{sto}}/V_{\\mathrm{sol}}$) varía con la temperatura al dilatarse el volumen líquido, mientras la **molalidad** ($m = n_{\\mathrm{sto}}/m_{\\mathrm{svte\\,kg}}$) y la **fracción molar** ($X$) permanecen invariantes frente a cambios térmicos. En la solubilidad de gases, la **Ley de Henry** ($S_g = k_H P_g$) muestra que disolver más gas exige elevar su presión parcial y bajar la temperatura.\n\n### PROPIEDADES COLIGATIVAS Y FACTOR DE VAN 'T HOFF\n\n• **Efecto de Partículas Disueltas (Secc. 13.6–13.9):** Las cuatro propiedades coligativas dependen del número total de partículas de soluto, ampliadas en electrolitos por el factor $i$: (1) Descenso de presión de vapor (**Raoult**: $P_1 = X_1 P_1^\\circ$); (2) Aumento ebulloscópico $\\Delta T_b = i K_b m$; (3) Descenso crioscópico $\\Delta T_f = i K_f m$; (4) Presión osmótica $\\Pi = i M R T$, herramienta de máxima precisión para determinar masas molares de macromoléculas.",
     glossary: [
       {
         term: "Molaridad (M)",
@@ -1528,9 +1842,8 @@ const QUIMICA1_GUIDES = [
 let content = `/**
  * @file santiago_quimica1.ts
  * @description Guías Académicas Deconstruidas Oficiales (7 Pilares) para SANTIAGO_QUIMICA1_GUIDES.
- * Formato canónico riguroso compatible con DeconstructedAcademicGuide.
- * Basado directamente en la Guía Oficial de Principios de Química I (Código 3401 · UCV Ciencias)
- * y Guías de Problemas de la Escuela de Química (UCV).
+ * Basado integralmente en Ralph H. Petrucci (Química General 10ª Ed., Cap. 1–13)
+ * y Raymond Chang & Kenneth A. Goldsby (Química 12ª Ed., Cap. 1–12) · Código 3401 UCV Ciencias.
  */
 
 import type { DeconstructedAcademicGuide } from '../../types/deconstruction.types';
@@ -1555,8 +1868,10 @@ QUIMICA1_GUIDES.forEach((guide, idx) => {
     "commonErrorsAlerts": ${JSON.stringify(guide.commonErrorsAlerts, null, 6).trim()},
     "studyTechniquesHub": ${JSON.stringify(guide.studyTechniquesHub, null, 6).trim()},
     "generatedQuestions": ${JSON.stringify(guide.generatedQuestions, null, 6).trim()},
-    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG[${JSON.stringify(mediaKey)}],
-    researchPrompts: [SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG[${JSON.stringify(mediaKey)}] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]
+      ? [SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}]]
+      : [],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS[${JSON.stringify(promptKey)}],
   }${idx < QUIMICA1_GUIDES.length - 1 ? ',' : ''}
 `;
@@ -1566,4 +1881,4 @@ content += `];
 `;
 
 fs.writeFileSync(outputPath, content, 'utf8');
-console.log(`✅ Archivo santiago_quimica1.ts generado con éxito en ${outputPath}`);
+console.log(`✅ Archivo santiago_quimica1.ts generado con éxito (${QUIMICA1_GUIDES.length} guías) en ${outputPath}`);

@@ -695,6 +695,192 @@ export const SANTIAGO_MULTIMEDIA_CATALOG: Record<string, MultimediaResource[]> =
       description: 'Cómo formular E_inicial + W_no_conservativo = E_final para resolver cualquier problema de pistas curvas, resortes y rozamiento.',
     },
   ],
+
+  // 0B. MATEMÁTICA I (CAP. 0: INTERVALOS Y PLANO CARTESIANO)
+  'santiago-mat1-intervalos-plano': [
+    {
+      id: 'med-mat1-int-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Graficando Rectas, Pares Ordenados y Regiones Cartesianas',
+      url: 'https://phet.colorado.edu/es/simulations/graphing-lines',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations (CU Boulder)',
+      description: 'Explorador visual de pares ordenados, pendientes e intersecciones para afianzar escalas y productos cartesianos del Cap. 0 de Pedro Alson.',
+    },
+    {
+      id: 'med-mat1-int-02',
+      type: 'audio',
+      title: 'Audio-Guía: Cuantificadores, Entornos |x - a| < r y la Trampa de -a',
+      url: '#audio-mat1-intervalos-plano',
+      durationOrSize: 'Audio 4:50 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Repaso rápido sobre cómo negar proposiciones lógicas y simplificar raíces cuadráticas √(a²) = |a| sin perder signos.',
+    },
+  ],
+
+  // 6B. MATEMÁTICA I (CAP. 8: TRANSFORMACIONES T^H / T^V Y MODELOS)
+  'santiago-mat1-transformaciones': [
+    {
+      id: 'med-mat1-tr-01',
+      type: 'video',
+      title: 'Transformaciones Geométricas de Funciones, Desfases Sinusoidales y Crecimiento Exponencial',
+      url: 'https://www.youtube.com/watch?v=WUvTyaaNkzM',
+      embedUrl: 'https://www.youtube-nocookie.com/embed/WUvTyaaNkzM',
+      durationOrSize: '18:15 min',
+      authorOrSource: '3Blue1Brown (Español)',
+      description: 'Intuición visual sobre escalamientos, traslaciones y tasas exponenciales/logísticas conectadas con física y biología.',
+    },
+    {
+      id: 'med-mat1-tr-02',
+      type: 'simulation',
+      title: 'Simulador PhET: Onda en una Cuerda y Parámetros Armónicos (A, ω, φ)',
+      url: 'https://phet.colorado.edu/es/simulations/wave-on-a-string',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Permite visualizar el efecto inmediato de variar amplitud vertical y frecuencia horizontal sobre y(t) = A sen(2πωt + φ).',
+    },
+    {
+      id: 'med-mat1-tr-03',
+      type: 'audio',
+      title: 'Audio-Guía: Por Qué T^H Opera al Revés que T^V según Pedro Alson',
+      url: '#audio-mat1-transformaciones',
+      durationOrSize: 'Audio 5:35 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Regla nemotécnica definitiva para factorizar b(x + c/b) y dominar |f(x)| vs f(|x|).',
+    },
+  ],
+
+  // QGI TERMOQUÍMICA (CAP. 7 PETRUCCI / CAP. 6 CHANG)
+  'santiago-qgi-termoquimica': [
+    {
+      id: 'med-qgi-termo-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Formas y Cambios de Energía y Transferencia Térmica',
+      url: 'https://phet.colorado.edu/es/simulations/energy-forms-and-changes',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Visualización interactiva de calor específico, conservación de energía térmica y transferencia calorimétrica entre sustancias.',
+    },
+    {
+      id: 'med-qgi-termo-02',
+      type: 'audio',
+      title: 'Audio-Guía: Bombas Calorimétricas (q_v = ΔU) vs Calorímetros a Presión Constante (q_p = ΔH)',
+      url: '#audio-qgi-termoquimica',
+      durationOrSize: 'Audio 5:45 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Síntesis del Cap. 7 de Petrucci y Cap. 6 de Chang: convención de signos IUPAC y Ley de Hess paso a paso.',
+    },
+  ],
+
+  // QGI FUERZAS INTERMOLECULARES, CRISTALES Y DIAGRAMAS DE FASES (CAP. 12 PETRUCCI / CAP. 11 CHANG)
+  'santiago-qgi-intermoleculares-fases': [
+    {
+      id: 'med-qgi-inter-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Estados de la Materia, Diagramas de Fases y Cambios de Estado',
+      url: 'https://phet.colorado.edu/es/simulations/states-of-matter',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Laboratorio interactivo molecular para observar atracciones de Van der Waals, presión de vapor, punto triple y sublimación.',
+    },
+    {
+      id: 'med-qgi-inter-02',
+      type: 'audio',
+      title: 'Audio-Guía: Fuerzas de London, Puente de Hidrógeno y Clausius-Clapeyron',
+      url: '#audio-qgi-intermoleculares',
+      durationOrSize: 'Audio 6:05 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Por qué el hielo flota sobre el agua líquida y cómo interpretar la pendiente negativa del diagrama de fases del agua.',
+    },
+  ],
+
+  // FÍSICA I & LAB I: MEDIDA Y VECTORES (CAP. 1 TIPLER)
+  'santiago-fis1-medida-vectores': [
+    {
+      id: 'med-fis1-mv-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Adición Vectorial Gráfica y Descomposición en Componentes',
+      url: 'https://phet.colorado.edu/es/simulations/vector-addition',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Herramienta visual para comprobar sumas, restas y proyecciones ortogonales A_x, A_y antes de resolver problemas del Cap. 1 de Tipler.',
+    },
+    {
+      id: 'med-fis1-mv-02',
+      type: 'audio',
+      title: 'Audio-Guía: Reglas de Cifras Significativas, Análisis Dimensional y Errores en Lab I',
+      url: '#audio-fis1-medida-vectores',
+      durationOrSize: 'Audio 5:15 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Manual auditivo del protocolo Planteamiento-Solución-Comprobación de Tipler y propagación gaussiana de incertidumbres.',
+    },
+  ],
+
+  // FÍSICA I: MOMENTO LINEAL Y COLISIONES (CAP. 8 TIPLER)
+  'santiago-fis1-momentum-colisiones': [
+    {
+      id: 'med-fis1-mom-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Laboratorio de Colisiones Elásticas e Inelásticas en 1D y 2D',
+      url: 'https://phet.colorado.edu/es/simulations/collision-lab',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Permite variar el coeficiente de restitución e y verificar en tiempo real que P_total y v_cm se conservan aunque cambie K.',
+    },
+    {
+      id: 'med-fis1-mom-02',
+      type: 'audio',
+      title: 'Audio-Guía: Péndulo Balístico, Marco Centro de Masas y Empuje de Cohetes',
+      url: '#audio-fis1-momentum',
+      durationOrSize: 'Audio 5:40 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Cómo dividir problemas compuestos de Tipler Cap. 8 en etapa de choque y etapa energética post-impacto.',
+    },
+  ],
+
+  // FÍSICA I: ROTACIÓN, INERCIA Y MOMENTO ANGULAR (CAP. 9–10 TIPLER)
+  'santiago-fis1-rotacion-torque': [
+    {
+      id: 'med-fis1-rot-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Torque, Momento de Inercia y Conservación Angular',
+      url: 'https://phet.colorado.edu/es/simulations/torque',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Visualización dinámica de τ = r × F = Iα y cambio de velocidad angular cuando se modifica la distribución radial de masa.',
+    },
+    {
+      id: 'med-fis1-rot-02',
+      type: 'audio',
+      title: 'Audio-Guía: Carrera de Rodadura en Plano Inclinado y Teorema de Steiner',
+      url: '#audio-fis1-rotacion',
+      durationOrSize: 'Audio 5:55 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Por qué una esfera maciza siempre gana a un cilindro y a un aro sin deslizar y por qué se conserva L aunque no P en pivotes.',
+    },
+  ],
+
+  // FÍSICA I & LAB I: GRAVEDAD, ESTÁTICA, ELASTICIDAD Y FLUIDOS (CAP. 11–13 TIPLER)
+  'santiago-fis1-gravedad-estatica-fluidos': [
+    {
+      id: 'med-fis1-flu-01',
+      type: 'simulation',
+      title: 'Simulador PhET: Presión de Fluidos, Flujo Continuo y Efecto Venturi (Bernoulli)',
+      url: 'https://phet.colorado.edu/es/simulations/fluid-pressure-and-flow',
+      durationOrSize: 'Simulación HTML5',
+      authorOrSource: 'PhET Interactive Simulations',
+      description: 'Experimento interactivo de hidrostática P = P₀ + ρgh, densimetría y conservación de flujo laminar A₁v₁ = A₂v₂.',
+    },
+    {
+      id: 'med-fis1-flu-02',
+      type: 'audio',
+      title: 'Audio-Guía: De Órbitas de Kepler y Estática Στ=0 a Arquímedes y Bernoulli',
+      url: '#audio-fis1-fluidos',
+      durationOrSize: 'Audio 6:10 min',
+      authorOrSource: 'Locución Académica CPE',
+      description: 'Integración de los Capítulos 11–13 de Tipler Vol. 1A para exámenes parciales y laboratorio de densidad.',
+    },
+  ],
 };
 
 // =========================================================================
@@ -708,7 +894,7 @@ export const SANTIAGO_SUBJECT_PLAYLISTS: Record<'matematica1' | 'quimica1' | 'fi
     subjectTitle: 'Matemática I · Métodos de Graficación',
     title: 'Lista de Reproducción Oficial: Métodos de Graficación (Pedro Alson)',
     description:
-      'Serie audiovisual secuencial completa que cubre los 7 temas canónicos del texto de Pedro Alson: lectura de curvas, operaciones y curva recíproca, modelo de pantallas y linealización cuadrática, soluciones múltiples, hipérbolas canónicas, inecuaciones visuales y la función derivada f prime.',
+      'Serie audiovisual secuencial que cubre Métodos de Graficación Parte 1 y 2 (Cap. 0–10) de Pedro Alson: intervalos/plano, curvas, operaciones y recíproca, alfabeto completo de teclas, soluciones múltiples, hipérbolas, inecuaciones, transformaciones T^H/T^V, límites y derivadas.',
     curator: 'Cátedra Pedro Alson & El Traductor de Ingeniería',
     playlistUrl: 'https://www.youtube.com/playlist?list=PLD231EAA6E96E14B8',
     videos: [
@@ -797,9 +983,9 @@ export const SANTIAGO_SUBJECT_PLAYLISTS: Record<'matematica1' | 'quimica1' | 'fi
     id: 'playlist-qgi-3401',
     subjectKey: 'quimica1',
     subjectTitle: 'Principios de Química I (Código 3401)',
-    title: 'Lista de Reproducción Oficial: Principios de Química General I',
+    title: 'Lista de Reproducción Oficial: Principios de Química General I (Petrucci & Chang)',
     description:
-      'Curso audiovisual integral que cubre los 10 temas de Química Universitaria: propiedades de la materia, modelos atómicos e isótopos, mecánica cuántica y configuraciones de Cr/Cu, tendencias periódicas, enlaces y Lewis expandido, geometría molecular TRPEV, estequiometría de masas con reactivo limitante, reacciones acuosas y redox ion-electrón, gases ideales/reales y disoluciones con propiedades coligativas.',
+      'Curso audiovisual completo para los 12 temas de Principios de Química I (Cap. 1–13 Petrucci / Cap. 1–12 Chang): propiedades SI, estructura atómica e isótopos, cuántica y Cr/Cu, tendencias Z_ef, enlaces y Born-Haber, RPECV/hibridación/OM, estequiometría, redox ion-electrón, gases/Van der Waals, termoquímica/Ley de Hess, fuerzas intermoleculares/diagramas de fases y propiedades coligativas.',
     curator: 'Amigos de la Química & CrashCourse Química',
     playlistUrl: 'https://www.youtube.com/playlist?list=PL8dPuuaLjXtPHzzYuWy6fYEaX9mQQ8oGr',
     videos: [
@@ -921,9 +1107,9 @@ export const SANTIAGO_SUBJECT_PLAYLISTS: Record<'matematica1' | 'quimica1' | 'fi
     id: 'playlist-fis1-ucv',
     subjectKey: 'fisica1',
     subjectTitle: 'Física I · Mecánica Clásica',
-    title: 'Lista de Reproducción Oficial: Mecánica Clásica Universitaria',
+    title: 'Lista de Reproducción Oficial: Mecánica Clásica Universitaria (Tipler & Mosca Vol. 1A)',
     description:
-      'Clases magistrales de nivel universitario con experimentos reales del MIT y rigor matemático: cinemática vectorial en ℝ³ y triedro intrínseco, dinámica newtoniana con DCL y fricción, y teoremas de trabajo y conservación de la energía mecánica.',
+      'Clases magistrales y laboratorios virtuales para los 7 módulos de Física I & Lab I (Tipler 6ª Ed. Cap. 1–13): metrología SI, dimensiones y vectores en ℝ³; cinemática diferencial y triedro intrínseco; dinámica newtoniana y fricción; trabajo y conservación energética; momento lineal y colisiones; rotación, Steiner y momento angular; gravitación, estática, Arquímedes y Bernoulli.',
     curator: 'Prof. Walter Lewin (MIT 8.01) & El Traductor de Ingeniería',
     playlistUrl: 'https://www.youtube.com/playlist?list=PLyQSN7X0g32CoW25q_uD93N3X_E4aGz4p',
     videos: [

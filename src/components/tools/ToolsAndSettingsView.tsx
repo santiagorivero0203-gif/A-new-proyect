@@ -14,7 +14,7 @@
  * ==============================================================================
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { BackupRestoreModal } from './BackupRestoreModal';
 import { AdminTelemetryPanel } from './AdminTelemetryPanel';
@@ -22,6 +22,8 @@ import { FocusSoundscapeMixer } from '../productivity/FocusSoundscapeMixer';
 import { NotionWorkspaceExporterModal } from '../planner/NotionWorkspaceExporterModal';
 import { SidebarCustomizerModal } from '../layout/SidebarCustomizerModal';
 import { cacheCleaner } from '../../services/cacheCleaner';
+import { plannerService } from '../../services/plannerService';
+import { exportAndDownloadIcs } from '../../utils/calendarExport';
 import {
   Settings,
   Sliders,
@@ -35,6 +37,8 @@ import {
   FileSpreadsheet,
   Activity,
   Layers,
+  Calendar,
+  Smartphone,
 } from 'lucide-react';
 
 type SettingsTab = 'PREFERENCES' | 'SOUNDSCAPES' | 'DATA_BACKUP' | 'TELEMETRY';
@@ -45,6 +49,55 @@ export const ToolsAndSettingsView: React.FC = () => {
   const [isNotionModalOpen, setIsNotionModalOpen] = useState(false);
   const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [isSidebarCustomizerOpen, setIsSidebarCustomizerOpen] = useState(false);
+
+  // Estado para la exportación al Calendario Nativo (.ics para iPhone / Apple Calendar)
+  const [includeClasses, setIncludeClasses] = useState(true);
+  const [includeEvaluations, setIncludeEvaluations] = useState(true);
+  const [includeReminders, setIncludeReminders] = useState(true);
+  const [calendarFeedback, setCalendarFeedback] = useState<string | null>(null);
+
+  const userId = user?.id || 'default';
+  const calendarStats = useMemo(() => {
+    const classes = plannerService.getClassSchedule(userId);
+    const events = plannerService.getEvents(userId);
+    const pendingReminders = plannerService.getReminders(userId).filter((r) => !r.completed);
+    return { classes, events, pendingReminders };
+  }, [userId, activeTab]);
+
+  const handleExportNativeCalendar = async () => {
+    const totalSelected =
+      (includeClasses ? calendarStats.classes.length : 0) +
+      (includeEvaluations ? calendarStats.events.length : 0) +
+      (includeReminders ? calendarStats.pendingReminders.length : 0);
+
+    if (totalSelected === 0) {
+      setCalendarFeedback('No hay clases, evaluaciones o tareas seleccionadas para exportar.');
+      setTimeout(() => setCalendarFeedback(null), 4000);
+      return;
+    }
+
+    const res = await exportAndDownloadIcs(
+      {
+        classes: calendarStats.classes,
+        evaluations: calendarStats.events,
+        reminders: calendarStats.pendingReminders,
+        calendarName: `CPE - ${user?.full_name || 'Mi Horario'}`,
+        includeClasses,
+        includeEvaluations,
+        includeReminders,
+      },
+      `horario-cpe-${user?.academic_profile || 'estudiante'}.ics`
+    );
+
+    if (res.exported) {
+      setCalendarFeedback(
+        res.method === 'share'
+          ? 'Archivo listo. Selecciona "Calendario" para añadir tus eventos al iPhone.'
+          : 'Archivo .ics descargado. Ábrelo en tu iPhone o Mac para importarlo en Apple Calendar.'
+      );
+      setTimeout(() => setCalendarFeedback(null), 5000);
+    }
+  };
 
   const [appTheme, setAppTheme] = useState<'light' | 'dark' | 'rose_pastel'>(() => {
     if (typeof document !== 'undefined') {
@@ -310,6 +363,83 @@ export const ToolsAndSettingsView: React.FC = () => {
 
       {activeTab === 'DATA_BACKUP' && (
         <div className="space-y-6">
+          {/* Tarjeta de Sincronización con Calendario Nativo (iPhone / Apple Calendar .ics) */}
+          <div className="app-card p-6 bg-white border border-slate-200/80 shadow-soft rounded-2xl space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#0F52BA]" />
+                <h3 className="text-sm font-bold text-slate-900 font-display">
+                  Calendario Nativo & Widget de iPhone (.ics)
+                </h3>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-[#0F52BA] text-[10px] font-bold">
+                <Smartphone className="w-3 h-3" />
+                Apple Calendar · Google · Outlook
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Exporta tu horario semanal recurrente, evaluaciones y tareas pendientes en un archivo estándar <code className="px-1 py-0.5 bg-slate-100 rounded text-[11px]">.ics</code>. Al abrirlo en tu iPhone se integrará con la app <strong>Calendario</strong> para que uses el widget semanal nativo en tu pantalla de inicio.
+            </p>
+
+            {/* Selectores de contenido a incluir */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 cursor-pointer hover:bg-slate-100/70 transition-colors">
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Clases Semanales</p>
+                  <p className="text-[11px] text-slate-500">{calendarStats.classes.length} bloques</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeClasses}
+                  onChange={(e) => setIncludeClasses(e.target.checked)}
+                  className="w-4 h-4 accent-[#0F52BA] rounded"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 cursor-pointer hover:bg-slate-100/70 transition-colors">
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Evaluaciones</p>
+                  <p className="text-[11px] text-slate-500">{calendarStats.events.length} fechas</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeEvaluations}
+                  onChange={(e) => setIncludeEvaluations(e.target.checked)}
+                  className="w-4 h-4 accent-[#0F52BA] rounded"
+                />
+              </label>
+
+              <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200/90 bg-slate-50/70 cursor-pointer hover:bg-slate-100/70 transition-colors">
+                <div>
+                  <p className="text-xs font-bold text-slate-800">Tareas Pendientes</p>
+                  <p className="text-[11px] text-slate-500">{calendarStats.pendingReminders.length} activas</p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={includeReminders}
+                  onChange={(e) => setIncludeReminders(e.target.checked)}
+                  className="w-4 h-4 accent-[#0F52BA] rounded"
+                />
+              </label>
+            </div>
+
+            {calendarFeedback && (
+              <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-medium text-[#0F52BA] flex items-center gap-2">
+                <Check className="w-4 h-4 shrink-0" />
+                <span>{calendarFeedback}</span>
+              </div>
+            )}
+
+            <button
+              onClick={handleExportNativeCalendar}
+              className="w-full py-2.5 px-4 rounded-xl btn-brand text-white text-xs font-bold transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Exportar Horario y Tareas al Calendario (.ics)</span>
+            </button>
+          </div>
+
           {/* Tarjeta de Respaldo JSON y Notion */}
           <div className="app-card p-6 bg-white border border-slate-200/80 shadow-soft rounded-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">

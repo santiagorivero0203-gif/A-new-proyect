@@ -827,6 +827,95 @@ Este documento registra de forma cronológica y exhaustiva todos los prompts rec
 | `src/components/academic/AcademicGuidesView.tsx` | Actualizar | Dinamizar el contador de la pestaña de Mafe (`{ALL_MAFE_DECONSTRUCTED_GUIDES.length} Guías`). |
 | `PROMPTS_AND_CHANGELOG.md` | Actualizar | Documentación y registro del Prompt 25. |
 
+---
+
+### Prompt 26: Análisis e Integración Completa de los 6 Libros de Texto en las Guías de Estudio de Santiago Rivero (UCV Ciencias)
+> **Contenido**:
+> 1. **Análisis Integral de los 6 Textos Añadidos al Repositorio**:
+>    - **Pedro Alson — *Métodos de Graficación* Parte 1 (193 pp., Cap. 0–5) y Parte 2 (182 pp., Cap. 6–10)**: Lectura e inventario completo de intervalos/cuantificadores/plano cartesiano, curvas, operaciones, alfabeto gráfico completo ($[x], a^x=e^{\ln(a)x}, \log_a x$, inversas trigonométricas), extremos en intervalos abiertos, puntos aislados, rectas/hipérbolas, inecuaciones 2D/bisección, transformaciones geométricas $T^H_f / T^V_f$ con modelos de ondas/logística/decaimiento, límites laterales en teclas ($a^+, a^-, 0^+, 0^-, \infty$), ruptura vs discontinuidad evitable y derivación/diferenciales ($\Delta x \to dx$).
+>    - **Ralph H. Petrucci — *Química General* (10ª Ed., Cap. 1–13) & Raymond Chang — *Química* (12ª Ed., Cap. 1–12)**: Auditoría de estructura por capítulos, ejemplos resueltos, ecuaciones clave y resúmenes, detectando e incorporando los dos bloques faltantes en Química I (**Termoquímica / Calorimetría / $\Delta H$ vs $\Delta U$ / Ley de Hess** y **Fuerzas Intermoleculares / Clausius-Clapeyron / Cristales y Bragg / Diagramas de Fases**) junto al enriquecimiento bibliográfico de los 10 temas existentes.
+>    - **Paul A. Tipler & Gene P. Mosca — *Física para la Ciencia y la Tecnología* (6ª Ed., Vol. 1A Mecánica, Cap. 1–13) + *Solutions Manual* (`[SSM]`)**: Cobertura integral de los 13 capítulos de Mecánica y Laboratorio I UCV (**Medida, Análisis Dimensional y Vectores**, **Cinemática 1D–3D**, **Newton/Fricción/Arrastre/CM**, **Trabajo y Energía**, **Conservación del Momento Lineal y Colisiones**, **Rotación, Steiner y Momento Angular**, y **Gravitación, Equilibrio Estático, Elasticidad y Fluidos**), con metodología *Planteamiento → Solución → Comprobación* y problemas resueltos reales del `[SSM]`.
+> 2. **Expansión Modular de Guías Deconstruidas (De 20 a 28 Guías Oficiales)**:
+>    - `scripts/generate_santiago_matematica1.mjs` -> `src/data/guides/santiago_matematica1.ts`: **9 guías** (nuevas guías de **Cap. 0 Intervalos y Plano** y **Cap. 8 Transformaciones $T^H/T^V$ y Modelos**, más enriquecimiento estructurado de las 7 guías previas).
+>    - `scripts/generate_santiago_quimica1.mjs` -> `src/data/guides/santiago_quimica1.ts`: **12 guías** (nuevas guías de **Termoquímica** y **Fuerzas Intermoleculares, Cristales y Diagramas de Fases**, más enriquecimiento de las 10 guías previas con citas exactas a Petrucci 10ª Ed. y Chang 12ª Ed.).
+>    - `scripts/generate_santiago_fisica1.mjs` -> `src/data/guides/santiago_fisica1.ts`: **7 guías** (nuevas guías de **Cap. 1 Medida y Vectores**, **Cap. 8 Impulso y Colisiones**, **Cap. 9–10 Rotación y Momento Angular**, y **Cap. 11–13 Gravedad, Estática y Fluidos**, más enriquecimiento de Cinemática, Dinámica y Energía).
+> 3. **Coherencia Transversal, Prompts, Multimedia, Banco de Preguntas y Correcciones UI**:
+>    - `src/data/santiago_prompts.ts`: Cobertura de las **28 guías** (eliminando entradas `undefined` en `researchPrompts`) preservando la arquitectura de voz de 4 bloques.
+>    - `src/data/santiago_multimedia.ts` & `DeconstructedGuideView.tsx`: Simulaciones interactivas PhET HTML5 (`type: 'simulation'`) con tarjeta lanzadora dedicada y audio-guías para los 8 temas nuevos.
+>    - `src/data/santiago_questions.ts`, `santiago_curriculum_hub.ts` & `src/data/writtenExams/index.ts`: Expansión de `SANTIAGO_SEMESTER_1_QUESTIONS` a **42 reactivos**, actualización de descripciones curriculares y enrutamiento directo por prefijo a hojas de examen escrito.
+>    - `src/components/academic/AcademicGuidesView.tsx` & `src/utils/documentExport.ts`: Corrección de interpolación literal `${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length}`, contadores dinámicos por materia (`9`, `12`, `7`), actualización de respaldos por prefijo y corrección de cabecera institucional UCV Ciencias al exportar a Word (`.doc`).
+> 4. **Garantía de Calidad**:
+>    - Verificación KaTeX e integridad referencial (28 guías, 87 reactivos internos de guía, 38 fórmulas de banco, 0 errores de sintaxis).
+>    - `npm run lint`: **0 errores** (`oxlint` en 160 archivos).
+>    - `npm run build` (`tsc -b && vite build`): **0 errores**, compilación exitosa en **22.95s**.
+
+| Archivo | Acción | Descripción del Cambio |
+| :--- | :--- | :--- |
+| `scripts/generate_santiago_matematica1.mjs` | Actualizar | Ampliado de 7 a 9 guías cubriendo Alson Parte 1 (Cap. 0–5) y Parte 2 (Cap. 6–10) + guardia de prompts. |
+| `src/data/guides/santiago_matematica1.ts` | Regenerar | Módulo compilado con 9 guías completas de Matemática I. |
+| `scripts/generate_santiago_quimica1.mjs` | Actualizar | Ampliado de 10 a 12 guías con Termoquímica, Intermoleculares/Fases y citas Petrucci/Chang. |
+| `src/data/guides/santiago_quimica1.ts` | Regenerar | Módulo compilado con 12 guías de Principios de Química I. |
+| `scripts/generate_santiago_fisica1.mjs` | Actualizar | Ampliado de 3 a 7 guías cubriendo Tipler & Mosca Vol. 1A Cap. 1–13 y Solutions Manual `[SSM]`. |
+| `src/data/guides/santiago_fisica1.ts` | Regenerar | Módulo compilado con 7 guías de Física I & Laboratorio I. |
+| `src/data/santiago_guides.ts` | Actualizar | Documentación actualizada del catálogo consolidado de 28 guías. |
+| `src/data/santiago_prompts.ts` | Actualizar | Cobertura completa de prompts de investigación para las 28 guías. |
+| `src/data/santiago_multimedia.ts` | Actualizar | Simuladores PhET, audio-guías y descripciones de playlists actualizadas. |
+| `src/data/santiago_questions.ts` | Actualizar | Ampliado a 42 preguntas integrando reactivos de Alson, Petrucci, Chang y Tipler. |
+| `src/data/santiago_curriculum_hub.ts` | Actualizar | Descripciones de asignaturas sincronizadas con la bibliografía de los 6 textos. |
+| `src/data/writtenExams/index.ts` | Actualizar | Enrutamiento directo por prefijo para todas las guías `santiago-mat1-`, `santiago-qgi-` y `santiago-fis1-`. |
+| `src/components/academic/AcademicGuidesView.tsx` | Actualizar | Bug de `${...}` corregido, filtros con conteo dinámico y respaldos de preguntas por prefijo. |
+| `src/components/academic/DeconstructedGuideView.tsx` | Actualizar | Renderizado dedicado de simulaciones interactivas PhET sin romper etiquetas `<img>`. |
+| `src/utils/documentExport.ts` | Actualizar | Distintivo dinámico institucional UCV Ciencias al exportar guías de Santiago a Word. |
+| `PROMPTS_AND_CHANGELOG.md` | Actualizar | Registro documental del Prompt 26. |
+
+---
+
+### Prompt 27: Digitalización e Integración Integral del Horario Oficial UCV de Santiago Rivero
+> **Contenido**:
+> 1. **Análisis de la Captura Oficial del Horario de Inscripción (Ciencias UCV - Semestre I)**:
+>    - **(3401) Principios de Química I**:
+>      - Sección: `* U1`
+>      - Docente: `Prof. Mary Araujo`
+>      - Aula: `Aula 06`
+>      - Bloques Semanales: Lunes (07:00 - 09:00), Miércoles (07:00 - 09:00), Viernes (07:00 - 09:00).
+>      - Carga: 6 horas/semana (color distintivo `blue`, coincidente con el diseño oficial).
+>    - **(2106) Física General I**:
+>      - Sección: `* U1`
+>      - Docente: `Prof. Gabriele Alfaro Monger`
+>      - Aulas: `Aula 03` (Martes, Miércoles, Jueves) y `Aula 02` (Viernes).
+>      - Bloques Semanales: Martes, Miércoles, Jueves y Viernes de 11:00 a 13:00 (1:00 PM).
+>      - Carga: 8 horas/semana (color distintivo `indigo`).
+>    - **(8206) Matemática I**:
+>      - Sección: `* U8`
+>      - Docente: `Prof. Guillermo González`
+>      - Aula: `Aula 08`
+>      - Bloques Semanales: Lunes, Martes, Miércoles, Jueves de 13:00 (1:00 PM) a 15:00 (3:00 PM).
+>      - Carga: 8 horas/semana (color distintivo `amber`).
+>    - **Total Carga Horaria**: 11 bloques semanales presenciales (22 horas académicas).
+> 2. **Sincronización Curricular y de Planificación**:
+>    - `src/data/santiago_curriculum_hub.ts`:
+>      - Actualización de códigos oficiales (`8206`, `3401`, `2106`), secciones (`U8`, `U1`), docentes y aulas en `SANTIAGO_SEMESTER_1_SUBJECTS`.
+>      - Exportación de `SANTIAGO_SEMESTER_1_CLASS_SCHEDULE` con los 11 bloques canónicos estructurados con tipos `ClassScheduleBlock`.
+>      - Sincronización de las ubicaciones físicas de exámenes y talleres en `SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS` (Aula 08 para Matemática I, Aula 06 para Principios de Química I, Aula 03 para Física General I).
+> 3. **Carga Automática y Preset en el Módulo de Horario**:
+>    - `src/services/plannerService.ts`:
+>      - Detección e inicialización canónica automática de `SANTIAGO_SEMESTER_1_CLASS_SCHEDULE` en `getClassSchedule()` cuando el perfil es Santiago Rivero (`santiago_fisica_ucv`), migrando silenciosamente cualquier preset obsoleto anterior.
+>    - `src/components/planner/WeeklyClassScheduleView.tsx`:
+>      - Vinculación del botón preset "Ciencias UCV (Santiago)" directamente con `SANTIAGO_SEMESTER_1_CLASS_SCHEDULE`.
+>      - Inclusión de botones de autocompletado rápido con materias oficiales (código, docente, aula y color) en el modal de adición de clases.
+> 4. **Garantía de Calidad**:
+>    - `npm run lint`: 0 errores.
+>    - `npm run build`: Compilación limpia TypeScript + Vite.
+
+| Archivo | Acción | Descripción del Cambio |
+| :--- | :--- | :--- |
+| `src/data/santiago_curriculum_hub.ts` | Actualizar | Registro de códigos oficiales (8206, 3401, 2106), secciones, docentes, aulas y exportación de `SANTIAGO_SEMESTER_1_CLASS_SCHEDULE`. |
+| `src/services/plannerService.ts` | Actualizar | Inicialización y guardado canónico automático del horario oficial UCV para el perfil de Santiago. |
+| `src/components/planner/WeeklyClassScheduleView.tsx` | Actualizar | Preset sincronizado con el horario oficial y sugerencias rápidas de materias en el modal. |
+| `PROMPTS_AND_CHANGELOG.md` | Actualizar | Registro documental del Prompt 27. |
+
+
+
 
 
 

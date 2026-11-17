@@ -600,4 +600,149 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     explanation:
       'Fracción molar del agua: X = 4.50 / (0.50 + 4.50) = 0.90. Presión: P = 0.90 * 23.8 mmHg = 21.42 mmHg ≈ 21.4 mmHg.',
   },
+  // =========================================================================
+  // REACTIVOS INTEGRADOS DESDE LOS 6 LIBROS BASE (ALSON, PETRUCCI, CHANG, TIPLER + SM)
+  // =========================================================================
+  {
+    id: 'santiago-q-mat1-011',
+    subject: 'Matemática',
+    topic: 'Transformaciones T^H / T^V y Desfase (Alson Parte 2 Cap. 8)',
+    difficulty: 'Avanzado',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Si la gráfica de $f(x)$ alcanza su máximo global en $(4, 6)$, ¿en qué coordenadas queda transformado dicho extremo para $g(x) = -2\\,f(3x - 6) + 5$?',
+    latexFormula: 'g(x) = a\\,f\\!\\left(b\\left(x + \\frac{c}{b}\\right)\\right) + d',
+    options: buildOptions([
+      'Mínimo en $(10/3,\\; -7)$',
+      'Máximo en $(10,\\; -7)$',
+      'Mínimo en $(2/3,\\; 17)$',
+      'Máximo en $(10/3,\\; -7)$',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      'Igualamos argumento interno: $3x - 6 = 4 \\implies x = 10/3$. Verticalmente $y = -2(6) + 5 = -7$, invirtiendo la concavidad de máximo a mínimo por el signo negativo de $-2$.',
+  },
+  {
+    id: 'santiago-q-mat1-012',
+    subject: 'Matemática',
+    topic: 'Intervalos, Signos y Ruptura vs Discontinuidad (Alson Cap. 0 & 9)',
+    difficulty: 'Intermedio',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Si $-3 < a < -1$, ¿cuánto vale exactamente $\\sqrt{a^2} + |a + 4|$ según el Capítulo 0 de Pedro Alson?',
+    latexFormula: '\\sqrt{u^2} = |u|',
+    options: buildOptions(['$4$', '$2a + 4$', '$-2a + 4$', '$4 - 2a$']),
+    correctOptionId: 'opt-a',
+    explanation:
+      'Como $a < 0$, $\\sqrt{a^2} = |a| = -a$. Como $a > -3$, $a + 4 > 1 > 0$, luego $|a + 4| = a + 4$. La suma da $-a + a + 4 = 4$.',
+  },
+  {
+    id: 'santiago-q-qgi-013',
+    subject: 'Química',
+    topic: 'Termoquímica: ΔH vs ΔU en Reacciones Gaseosas (Chang Cap. 6 / Petrucci Cap. 7)',
+    difficulty: 'Avanzado',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Para la reacción $2\\mathrm{CO}(g) + \\mathrm{O}_2(g) \\to 2\\mathrm{CO}_2(g)$ a $25^\\circ\\mathrm{C}$ ($298\\,\\mathrm{K}$) con $\\Delta H = -566.0\\,\\mathrm{kJ/mol}$, ¿cuál es el cambio de energía interna $\\Delta U$ (Chang Ej. 6.4, $R = 8.314\\,\\mathrm{J/mol\\cdot K}$)?',
+    latexFormula: '\\Delta U = \\Delta H - RT\\,\\Delta n_g',
+    options: buildOptions([
+      '$-563.5\\,\\mathrm{kJ/mol}$',
+      '$-568.5\\,\\mathrm{kJ/mol}$',
+      '$-566.0\\,\\mathrm{kJ/mol}$',
+      '$-571.0\\,\\mathrm{kJ/mol}$',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      '$\\Delta n_g = 2 - (2 + 1) = -1\\,\\mathrm{mol}$. Entonces $\\Delta U = -566.0 - (8.314\\times 10^{-3})(298)(-1) = -566.0 + 2.48 = -563.5\\,\\mathrm{kJ/mol}$.',
+  },
+  {
+    id: 'santiago-q-qgi-014',
+    subject: 'Química',
+    topic: 'Fuerzas Intermoleculares y Anomalía del Agua (Petrucci Cap. 12 / Chang Cap. 11)',
+    difficulty: 'Intermedio',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      '¿Por qué el $\\mathrm{H_2O}$ tiene mayor punto de ebullición ($100^\\circ\\mathrm{C}$) que el $\\mathrm{HF}$ ($19.5^\\circ\\mathrm{C}$) y alcanza su densidad máxima líquida a $3.98^\\circ\\mathrm{C}$?',
+    latexFormula: '\\text{Puentes de H tetraédricos en } \\mathrm{H_2O}',
+    options: buildOptions([
+      'Cada molécula de $\\mathrm{H_2O}$ forma en promedio hasta $4$ enlaces de hidrógeno tetraédricos mientras el $\\mathrm{HF}$ forma cadenas lineales con menos enlaces por molécula',
+      'Porque el flúor es menos electronegativo que el oxígeno',
+      'Porque la masa molar del agua es mayor que la del $\\mathrm{HF}$',
+      'Porque el enlace covalente $\\mathrm{O-H}$ es más débil que $\\mathrm{H-F}$',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      'Chang Cap. 11 & Petrucci Cap. 12: Al tener 2 H y 2 pares solitarios, el $\\mathrm{H_2O}$ forma una red tridimensional con hasta 4 puentes de hidrógeno por molécula; al fundirse el hielo, el colapso parcial de la estructura abierta hexagonal empaqueta moléculas elevando la densidad hasta $3.98^\\circ\\mathrm{C}$.',
+  },
+  {
+    id: 'santiago-q-fis1-009',
+    subject: 'Física',
+    topic: 'Momento Lineal y Colisión Inelástica con Fricción (SM Tipler 8.69)',
+    difficulty: 'Avanzado',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Una bola de $0.425\\,\\mathrm{kg}$ rueda a $1.30\\,\\mathrm{m/s}$, entra en una caja en reposo de $0.327\\,\\mathrm{kg}$ y ambas deslizan $0.520\\,\\mathrm{m}$ hasta detenerse ($g = 9.81\\,\\mathrm{m/s^2}$). ¿Cuál es el coeficiente de fricción cinética $\\mu_k$?',
+    latexFormula: '\\mu_k = \\frac{v_{\\mathrm{conjunta}}^2}{2g\\Delta x}',
+    options: buildOptions(['$0.053$', '$0.166$', '$0.250$', '$0.026$']),
+    correctOptionId: 'opt-a',
+    explanation:
+      'Momentum en el choque: $v = (0.425/0.752)(1.30) = 0.7347\\,\\mathrm{m/s}$. Frenado horizontal: $\\mu_k = 0.7347^2 / (2\\cdot 9.81\\cdot 0.520) \\approx 0.0529$.',
+  },
+  {
+    id: 'santiago-q-fis1-010',
+    subject: 'Física',
+    topic: 'Rodadura Pura y Momento de Inercia (SM Tipler 9.89)',
+    difficulty: 'Avanzado',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Si un aro ($I=MR^2$), un cilindro sólido ($I=\\frac{1}{2}MR^2$) y una esfera maciza ($I=\\frac{2}{5}MR^2$) se sueltan desde el reposo en un plano inclinado rodando sin deslizar, ¿cuál llega primero al fondo?',
+    latexFormula: 'a_{\\mathrm{cm}} = \\frac{g\\operatorname{sen}\\theta}{1 + I_{\\mathrm{cm}}/(MR^2)}',
+    options: buildOptions([
+      'La esfera maciza ($a = \\frac{5}{7}g\\operatorname{sen}\\theta$), seguida por el cilindro y luego el aro',
+      'Los tres llegan al mismo tiempo porque $g$ es universal',
+      'El aro por acumular mayor inercia rotacional',
+      'Depende del que posea mayor masa total $M$',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      'En rodadura pura $a_{\\mathrm{cm}}$ es independiente de $M$ y $R$ pero inversamente proporcional a $1 + I_{\\mathrm{cm}}/(MR^2)$: gana el menor factor geométrico ($2/5 < 1/2 < 1$).',
+  },
+  {
+    id: 'santiago-q-fis1-011',
+    subject: 'Física',
+    topic: 'Densimetría por Arquímedes y Bernoulli (Tipler Cap. 13)',
+    difficulty: 'Intermedio',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'Una pieza mineral suspendida de un dinamómetro pesa $60\\,\\mathrm{N}$ en el aire y $40\\,\\mathrm{N}$ completamente sumergida en agua ($\\rho_{\\mathrm{agua}} = 1000\\,\\mathrm{kg/m^3}$). ¿Cuál es su densidad (SM Tipler 13.42)?',
+    latexFormula: '\\frac{\\rho}{\\rho_{\\mathrm{agua}}} = \\frac{w}{w - w\'}',
+    options: buildOptions([
+      '$3000\\,\\mathrm{kg/m^3}$',
+      '$1500\\,\\mathrm{kg/m^3}$',
+      '$2000\\,\\mathrm{kg/m^3}$',
+      '$6000\\,\\mathrm{kg/m^3}$',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      'El empuje es $B = w - w\' = 20\\,\\mathrm{N}$. Como $w = \\rho V g$ y $B = \\rho_{\\mathrm{agua}} V g$, resulta $\\rho/\\rho_{\\mathrm{agua}} = 60/20 = 3.0 \\implies 3000\\,\\mathrm{kg/m^3}$.',
+  },
+  {
+    id: 'santiago-q-fis1-012',
+    subject: 'Física',
+    topic: 'Gravitación y Conservación de Momento Angular (Tipler Cap. 10–11)',
+    difficulty: 'Avanzado',
+    targetProfiles: [SANTIAGO_PROFILE],
+    questionText:
+      'En órbita a $h = 400\\,\\mathrm{km}$ ($R_T = 6370\\,\\mathrm{km}$), la gravedad terrestre aún vale $g \\approx 8.71\\,\\mathrm{m/s^2}$. ¿Por qué flotan los astronautas dentro de la Estación Espacial Internacional (SM Tipler 11.32)?',
+    latexFormula: 'g(h) = \\frac{GM_T}{(R_T + h)^2}',
+    options: buildOptions([
+      'Porque tanto la estación como los astronautas están en caída libre orbital continua con fuerza normal $N = 0$',
+      'Porque a $400\\,\\mathrm{km}$ el campo gravitatorio de la Tierra vale exactamente cero',
+      'Porque el vacío espacial anula la masa gravitacional',
+      'Porque la fuerza centrífuga externa destruye la gravitación newtoniana',
+    ]),
+    correctOptionId: 'opt-a',
+    explanation:
+      'La sensación de ingravidez proviene de la ausencia de fuerza normal de contacto entre el astronauta y el suelo, ya que ambos aceleran juntos con $g \\approx 8.71\\,\\mathrm{m/s^2}$ hacia el centro de la Tierra.',
+  },
 ];

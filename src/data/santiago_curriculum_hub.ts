@@ -12,7 +12,9 @@
  * 2. Calendario de Evaluaciones Base (Parciales, Talleres e Informes de Laboratorio)
  *    con enlace a Guía Deconstruida, Recursos Multimedia y Prompt de Investigación
  * 3. Tareas y Sesiones de Estudio con Backward Scheduling (Alertas escalonadas de 10, 7 y 3 días)
- * 4. Veinte Guías Académicas Deconstruidas en 7 Pilares (`SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES`)
+ * 4. Veintiocho Guías Académicas Deconstruidas en 7 Pilares (`SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES`),
+ *    respaldadas por los 6 textos base integrados: Pedro Alson (Métodos de Graficación P. 1–2),
+ *    Ralph Petrucci (Química General 10ª Ed.), Raymond Chang (Química 12ª Ed.) y Tipler-Mosca (Vol. 1A + Solutions Manual).
  * 5. Banco de Reactivos Calibrados para Nivel Universitario Semestre I (`SANTIAGO_SEMESTER_1_QUESTIONS`)
  * 6. Modelos de Examen Preconfigurados (`SANTIAGO_SEMESTER_1_TAILORED_EXAMS`)
  * 7. Motor de Ingesta Dinámica (`ingestSantiagoSemester1Data`)
@@ -20,7 +22,7 @@
 
 import type { Question } from '../types/exam.types';
 import type { DeconstructedAcademicGuide } from '../types/deconstruction.types';
-import type { EvaluationEvent, StudyReminder } from '../types/academicPlanner.types';
+import type { EvaluationEvent, StudyReminder, ClassScheduleBlock } from '../types/academicPlanner.types';
 import { SANTIAGO_RESEARCH_PROMPTS } from './santiago_prompts';
 import { SANTIAGO_MULTIMEDIA_CATALOG } from './santiago_multimedia';
 export { SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES } from './santiago_guides';
@@ -38,41 +40,56 @@ export interface SantiagoSemesterSubject {
   credits: number;
   description: string;
   typicalEvalStructure: string;
+  section?: string;
+  professor?: string;
+  classroom?: string;
 }
 
 export const SANTIAGO_SEMESTER_1_SUBJECTS: SantiagoSemesterSubject[] = [
   {
-    code: 'MAT-1101',
-    name: 'Matemática I (Pedro Alson · Métodos de Graficación)',
+    code: '8206',
+    name: 'Matemática I (8206 · Métodos de Graficación)',
     department: 'Departamento de Matemáticas · Facultad de Ciencias UCV',
     credits: 5,
+    section: 'U8',
+    professor: 'Prof. Guillermo González',
+    classroom: 'Aula 08',
     description:
-      'Estudio geométrico de curvas continuas, monotonía y cotas, operaciones con curvas (suma, producto, recíproca 1/f y composición con la bisectriz y = x), modelo teclas y pantallas de Alson, linealización de diagramas por completación de cuadrados, soluciones múltiples de ecuaciones no lineales, familias de hipérbolas homográficas canónicas v + k/(x - h), inecuaciones gráficas sobre el eje real, límites visuales y trazado cualitativo de la función derivada f prime (x).',
+      'Coincide íntegramente con Métodos de Graficación Parte 1 (Cap. 0–5) y Parte 2 (Cap. 6–10) de Pedro Alson: intervalos y plano cartesiano, estudio geométrico de curvas, suma/producto/recíproca/composición, Alfabeto Gráfico de teclas completo y biyectividad, soluciones múltiples y extremos, rectas e hipérbolas v + k/(x - h), inecuaciones 1D/2D y bisección, transformaciones T^H/T^V con modelos de ondas/logística, límites laterales en teclas y derivadas/diferenciales Δx → dx.',
     typicalEvalStructure: '3 Parciales (25% c/u) + Taller de Graficación y Operaciones (15%) + Quices (10%).',
   },
   {
-    code: 'QGI-3401',
-    name: 'Principios de Química I',
+    code: '3401',
+    name: 'Principios de Química I (3401)',
     department: 'Escuela de Química · Instituto de Ciencias de la Tierra UCV',
     credits: 5,
+    section: 'U1',
+    professor: 'Prof. Mary Araujo',
+    classroom: 'Aula 06',
     description:
-      'Propiedades de la materia y medidas, análisis dimensional y cifras significativas en densidad, leyes ponderales e isótopos, mecánica cuántica (Planck, Bohr, de Broglie, Heisenberg), los 4 números cuánticos y configuraciones electrónicas (Aufbau, Pauli, Hund con anomalías de Cr/Cu), tendencias periódicas y carga nuclear efectiva Z_ef, enlace iónico y ciclo de Born-Haber, estructuras de Lewis y octeto expandido, modelo TRPEV/VSEPR y polaridad molecular, estequiometría de reacción (mol, reactivo limitante y rendimiento), reacciones acuosas de precipitación y redox ion-electrón, leyes de los gases y recolección sobre agua, y disoluciones ideales con propiedades coligativas.',
+      'Basado en Petrucci (10ª Ed., Cap. 1–13) y Chang (12ª Ed., Cap. 1–12): materia, SI y cifras significativas; átomos, isótopos y nomenclatura; estequiometría, combustión y reactivo limitante; reacciones acuosas y redox ion-electrón; gases ideales/reales; termoquímica (calorimetría, ΔH vs ΔU, Ley de Hess); mecánica cuántica; tendencias periódicas y Z_ef; enlace Born-Haber/Lewis; geometría RPECV, hibridación y Orbitales Moleculares; fuerzas intermoleculares, Clausius-Clapeyron, sólidos y diagramas de fases; disoluciones y propiedades coligativas.',
     typicalEvalStructure: '3 Parciales (25% c/u) + Informe de Laboratorio (15%) + Quices de Entrada (10%).',
   },
   {
-    code: 'FIS-1101',
-    name: 'Física I (Mecánica Clásica)',
+    code: '2106',
+    name: 'Física General I (2106)',
     department: 'Escuela de Física · Departamento de Física Aplicada y Teórica UCV',
     credits: 5,
+    section: 'U1',
+    professor: 'Prof. Gabriele Alfaro Monger',
+    classroom: 'Aula 03 (Mar/Mié/Jue) · Aula 02 (Vie)',
     description:
-      'Cinemática vectorial en tres dimensiones, vector de posición, velocidad tangente, aceleración intrínseca (tangencial y centrípeta), radio de curvatura y tiro parabólico, leyes de Newton, diagramas de cuerpo libre (DCL), dinámica con fricción estática y cinética en planos inclinados, peralte de curvas, trabajo mecánico por integral de línea, teorema de las fuerzas vivas, fuerzas conservativas, energía potencial gravitatoria y elástica, conservación de la energía mecánica y disipación por fricción.',
+      'Basado en Tipler & Mosca (6ª Ed., Vol. 1A Cap. 1–13) y Solutions Manual oficial ([SSM]): medida, análisis dimensional y vectores en ℝ³; cinemática diferencial/integral, proyectiles, velocidad relativa y triedro intrínseco (a_t, a_n, ρ); dinámica de Newton, fricción, peraltes, arrastre y centro de masas; trabajo, energía y curvas U(x); conservación del momento lineal, colisiones 1D/2D y cohetes; rotación, Steiner, rodadura y momento angular; gravitación de Kepler, estática, elasticidad (Young) e hidrodinámica de Arquímedes y Bernoulli.',
     typicalEvalStructure: '3 Parciales (25% c/u) + Taller / Proyecto Mecánico (15%) + Quices (10%).',
   },
   {
-    code: 'FIS-1104',
-    name: 'Laboratorio I de Física',
+    code: '2104',
+    name: 'Laboratorio I de Física (2104)',
     department: 'Laboratorios Docentes de Física · Pabellón 2 UCV',
     credits: 3,
+    section: 'Docencia Experimental',
+    professor: 'Departamento de Física Aplicada',
+    classroom: 'Pabellón 2 · Laboratorios de Física',
     description:
       'Instrumentación metrológica (calibrador vernier, tornillo micrométrico, cronómetros digitales y fotoceldas), teoría de medición y cifras significativas, propagación de incertidumbres sistemáticas y aleatorias por Gauss, ajuste lineal por mínimos cuadrados y redacción formal de informes científicos.',
     typicalEvalStructure: 'Informe #1 Densidades (25%) + Informe #2 Riel de Aire (25%) + Examen Práctico en Estaciones (30%) + Quices de Entrada (20%).',
@@ -92,14 +109,14 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 104',
+    location: 'Facultad de Ciencias UCV · Aula 08',
     topics: [
       'Estudio geométrico de curvas continuas',
       'Monotonía, intervalos de crecimiento y cotas',
       'Caminos de ida y caminos de vuelta en el plano',
       'Soluciones múltiples de ecuaciones no lineales y trigonométricas',
     ],
-    notes: 'Examen canónico del Prof. Pedro Alson (Editorial ERRO). Traer lápices y regla.',
+    notes: 'Examen canónico de la cátedra (Prof. Guillermo González · Sección U8). Traer lápices y regla.',
     guideId: 'santiago-mat1-curvas-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-mat1-curvas'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-mat1-curvas'],
@@ -112,14 +129,14 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '10:00 AM',
     type: 'TALLER',
     weightPercentage: 15,
-    location: 'Facultad de Ciencias UCV · Aula 104',
+    location: 'Facultad de Ciencias UCV · Aula 08',
     topics: [
       'Suma y resta gráfica de curvas por ordenadas',
       'Curva recíproca 1/f(x) y polos asintóticos',
       'Producto geométrico de curvas y análisis de signos',
       'Composición gráfica mediante el camino de la bisectriz y = x',
     ],
-    notes: 'Taller práctico individual con trazado limpio a mano alzada.',
+    notes: 'Taller práctico individual con trazado limpio a mano alzada en Aula 08.',
     guideId: 'santiago-mat1-operaciones-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-mat1-operaciones'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-mat1-operaciones'],
@@ -132,14 +149,14 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 104',
+    location: 'Facultad de Ciencias UCV · Aula 08',
     topics: [
       'Modelo de teclas y pantallas y linealización por completación de cuadrados',
       'Descomposición canónica de hipérbolas homográficas v + k/(x - h)',
       'Familias de rectas secantes y áreas triangulares bajo curvas',
       'Resolución visual de inecuaciones f(x) >= g(x) y transformadas con módulo |f(x)|',
     ],
-    notes: 'Problema clásico de 6 puntos de hipérbola homográfica con recta.',
+    notes: 'Problema clásico de 6 puntos de hipérbola homográfica con recta (Aula 08).',
     guideId: 'santiago-mat1-rectas-hiperbolas-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-mat1-rectas-hiperbolas'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-mat1-inecuaciones'],
@@ -152,7 +169,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 104',
+    location: 'Facultad de Ciencias UCV · Aula 08',
     topics: [
       'Definición geométrica de límites y tipos de discontinuidades',
       'Recta tangente y razón de cambio instantánea',
@@ -173,7 +190,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 06',
     topics: [
       'Propiedades de la materia, análisis dimensional y cifras significativas',
       'Leyes ponderales, modelos atómicos e isótopos',
@@ -181,7 +198,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
       'Configuraciones electrónicas (Aufbau, Pauli, Hund) y anomalías de Cr/Cu',
       'Tendencias periódicas, carga nuclear efectiva Z_ef y radios',
     ],
-    notes: 'Llevar tabla periódica oficial limpia y calculadora científica.',
+    notes: 'Llevar tabla periódica oficial limpia y calculadora científica. Prof. Mary Araujo (Aula 06).',
     guideId: 'santiago-qgi-cuantica-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-qgi-cuantica'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-qgi-medidas'],
@@ -214,7 +231,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 06',
     topics: [
       'Enlace iónico, energía reticular y ciclo de Born-Haber',
       'Estructuras de Lewis, carga formal, resonancia y octeto expandido',
@@ -222,7 +239,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
       'Hibridación de orbitales (sp, sp2, sp3, sp3d, sp3d2)',
       'Estequiometría de reacción, reactivo limitante, pureza y rendimiento',
     ],
-    notes: 'Dominio absoluto de Lewis y balance de masas mol-mol.',
+    notes: 'Dominio absoluto de Lewis y balance de masas mol-mol (Aula 06).',
     guideId: 'santiago-qgi-estequiometria-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-qgi-estequiometria'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-qgi-estequiometria'],
@@ -235,7 +252,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 06',
     topics: [
       'Reglas de solubilidad y ecuaciones iónicas netas',
       'Balanceo redox por ion-electrón en medio ácido y básico',
@@ -243,13 +260,13 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
       'Leyes de los gases, PV = nRT, presiones parciales de Dalton sobre agua',
       'Disoluciones ideales, concentraciones (M, m, X) y propiedades coligativas con van t Hoff',
     ],
-    notes: 'Examen de alta densidad cuantitativa. Traer calculadora.',
+    notes: 'Examen de alta densidad cuantitativa. Traer calculadora (Aula 06).',
     guideId: 'santiago-qgi-disoluciones-reacciones-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-qgi-disoluciones-reacciones'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-qgi-disoluciones'],
   },
 
-  // --- FÍSICA I (MECÁNICA CLÁSICA) ---
+  // --- FÍSICA I (MECÁNICA CLÁSICA - CÓDIGO 2106) ---
   {
     id: 'santiago-fis1-parcial-1',
     title: 'Primer Parcial de Física I: Cinemática Vectorial ℝ³ y Triedro Intrínseco',
@@ -258,14 +275,14 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula Magna / Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 03',
     topics: [
       'Cinemática diferencial en ℝ³',
       'Aceleración tangencial y normal o centrípeta',
       'Radio de curvatura y círculo osculador',
       'Tiro parabólico con análisis paramétrico',
     ],
-    notes: 'Llevar calculadora científica y formulario oficial rubricado.',
+    notes: 'Llevar calculadora científica y formulario oficial rubricado. Prof. Gabriele Alfaro Monger.',
     guideId: 'santiago-fis1-kinematics-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-fis1-kinematics'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-lab1-airtrack'],
@@ -278,14 +295,14 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 03',
     topics: [
       'Diagramas de cuerpo libre (DCL) en sistemas conectados',
       'Fricción estática máxima vs fricción cinética',
       'Planos inclinados con ligaduras de cuerdas y poleas',
       'Dinámica del movimiento circular y peralte de curvas',
     ],
-    notes: 'Aislamiento de cada masa y alineación de ejes con la aceleración.',
+    notes: 'Aislamiento de cada masa y alineación de ejes con la aceleración (Aula 03).',
     guideId: 'santiago-fis1-dynamics-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-fis1-dynamics'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-fis1-newton'],
@@ -298,7 +315,7 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     time: '08:00 AM',
     type: 'PARCIAL',
     weightPercentage: 25,
-    location: 'Facultad de Ciencias UCV · Aula 201',
+    location: 'Facultad de Ciencias UCV · Aula 03',
     topics: [
       'Integral de línea para el trabajo mecánico',
       'Teorema de las fuerzas vivas (W_neto = Delta K)',
@@ -349,6 +366,157 @@ export const SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS: EvaluationEvent[] = [
     guideId: 'santiago-fis1-kinematics-guide',
     multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG['santiago-fis1-kinematics'],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS['santiago-prompt-lab1-airtrack'],
+  },
+];
+
+// =====================================================================
+// 2.1. HORARIO SEMANAL OFICIAL DE CLASES (CIENCIAS UCV - SEMESTRE I)
+// =====================================================================
+/**
+ * Horario semanal oficial digitalizado para Santiago Rivero (Facultad de Ciencias · UCV).
+ *
+ * Materias inscritas:
+ * - (3401) Principios de Química I: Lunes, Miércoles, Viernes (07:00 - 09:00) | Aula 06 | Prof. Mary Araujo (* U1)
+ * - (2106) Física General I: Martes, Miércoles, Jueves (11:00 - 13:00, Aula 03) y Viernes (11:00 - 13:00, Aula 02) | Prof. Gabriele Alfaro Monger (* U1)
+ * - (8206) Matemática I: Lunes, Martes, Miércoles, Jueves (13:00 - 15:00) | Aula 08 | Prof. Guillermo González (* U8)
+ */
+export const SANTIAGO_SEMESTER_1_CLASS_SCHEDULE: ClassScheduleBlock[] = [
+  // --- (3401) - PRINCIPIOS QUIMICA I ---
+  {
+    id: 'santiago-cls-3401-lun',
+    subject: 'Principios de Química I (3401)',
+    dayOfWeek: 'LUNES',
+    startTime: '07:00',
+    endTime: '09:00',
+    classroom: 'Aula 06',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Mary Araujo (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'blue',
+  },
+  {
+    id: 'santiago-cls-3401-mie',
+    subject: 'Principios de Química I (3401)',
+    dayOfWeek: 'MIERCOLES',
+    startTime: '07:00',
+    endTime: '09:00',
+    classroom: 'Aula 06',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Mary Araujo (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'blue',
+  },
+  {
+    id: 'santiago-cls-3401-vie',
+    subject: 'Principios de Química I (3401)',
+    dayOfWeek: 'VIERNES',
+    startTime: '07:00',
+    endTime: '09:00',
+    classroom: 'Aula 06',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Mary Araujo (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'blue',
+  },
+
+  // --- (2106) - FÍSICA GENERAL I ---
+  {
+    id: 'santiago-cls-2106-mar',
+    subject: 'Física General I (2106)',
+    dayOfWeek: 'MARTES',
+    startTime: '11:00',
+    endTime: '13:00',
+    classroom: 'Aula 03',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Gabriele Alfaro Monger (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'indigo',
+  },
+  {
+    id: 'santiago-cls-2106-mie',
+    subject: 'Física General I (2106)',
+    dayOfWeek: 'MIERCOLES',
+    startTime: '11:00',
+    endTime: '13:00',
+    classroom: 'Aula 03',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Gabriele Alfaro Monger (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'indigo',
+  },
+  {
+    id: 'santiago-cls-2106-jue',
+    subject: 'Física General I (2106)',
+    dayOfWeek: 'JUEVES',
+    startTime: '11:00',
+    endTime: '13:00',
+    classroom: 'Aula 03',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Gabriele Alfaro Monger (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'indigo',
+  },
+  {
+    id: 'santiago-cls-2106-vie',
+    subject: 'Física General I (2106)',
+    dayOfWeek: 'VIERNES',
+    startTime: '11:00',
+    endTime: '13:00',
+    classroom: 'Aula 02',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Gabriele Alfaro Monger (* U1)',
+    modality: 'PRESENCIAL',
+    colorTag: 'indigo',
+  },
+
+  // --- (8206) - MATEMATICA I ---
+  {
+    id: 'santiago-cls-8206-lun',
+    subject: 'Matemática I (8206)',
+    dayOfWeek: 'LUNES',
+    startTime: '13:00',
+    endTime: '15:00',
+    classroom: 'Aula 08',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Guillermo González (* U8)',
+    modality: 'PRESENCIAL',
+    colorTag: 'amber',
+  },
+  {
+    id: 'santiago-cls-8206-mar',
+    subject: 'Matemática I (8206)',
+    dayOfWeek: 'MARTES',
+    startTime: '13:00',
+    endTime: '15:00',
+    classroom: 'Aula 08',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Guillermo González (* U8)',
+    modality: 'PRESENCIAL',
+    colorTag: 'amber',
+  },
+  {
+    id: 'santiago-cls-8206-mie',
+    subject: 'Matemática I (8206)',
+    dayOfWeek: 'MIERCOLES',
+    startTime: '13:00',
+    endTime: '15:00',
+    classroom: 'Aula 08',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Guillermo González (* U8)',
+    modality: 'PRESENCIAL',
+    colorTag: 'amber',
+  },
+  {
+    id: 'santiago-cls-8206-jue',
+    subject: 'Matemática I (8206)',
+    dayOfWeek: 'JUEVES',
+    startTime: '13:00',
+    endTime: '15:00',
+    classroom: 'Aula 08',
+    building: 'Facultad de Ciencias UCV',
+    professor: 'Prof. Guillermo González (* U8)',
+    modality: 'PRESENCIAL',
+    colorTag: 'amber',
   },
 ];
 

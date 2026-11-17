@@ -234,7 +234,13 @@ export function exportGuideToWord(guide: DeconstructedAcademicGuide): void {
 </head>
 <body>
   <div class="meta-box">
-    <div class="badge">UNIVERSIDAD CATÓLICA ANDRÉS BELLO · ESCUELA DE DISEÑO INTEGRAL</div>
+    <div class="badge">${
+      guide.id?.startsWith('santiago-')
+        ? 'UNIVERSIDAD CENTRAL DE VENEZUELA · FACULTAD DE CIENCIAS'
+        : guide.id?.startsWith('guide-andres-')
+        ? 'UNIDAD EDUCATIVA COLEGIO LOS ARCOS · EDUCACIÓN MEDIA'
+        : 'UNIVERSIDAD CATÓLICA ANDRÉS BELLO · ESCUELA DE DISEÑO INTEGRAL'
+    }</div>
     <h1>${escapeXml(guideMetadata.title)}</h1>
     <p><strong>Materia / Área:</strong> ${escapeXml(guideMetadata.area || 'Diseño Integral')}</p>
     <p><strong>Síntesis Curricular:</strong> ${escapeXml(guideMetadata.summary)}</p>

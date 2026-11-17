@@ -3,10 +3,10 @@
  * @description Centro Unificado de Guías Académicas Deconstruidas Oficiales (7 Pilares + Multimedia + Prompts)
  * para el Primer Semestre de la Escuela de Física (Facultad de Ciencias · UCV).
  * 
- * Arquitectura modular y escalable dividida por materias:
- * 1. Matemática I (Cátedra Pedro Alson · Métodos de Graficación): 7 temas oficiales.
- * 2. Principios de Química I (Código 3401 · Escuela de Química UCV): 10 temas oficiales.
- * 3. Física I (Mecánica Clásica · Escuela de Física UCV): 3 módulos fundamentales.
+ * Arquitectura modular y escalable dividida por materias (28 guías deconstruidas):
+ * 1. Matemática I (Pedro Alson · Métodos de Graficación Parte 1 y Parte 2): 9 guías (Cap. 0–10).
+ * 2. Principios de Química I (Petrucci 10ª Ed. Cap. 1–13 & Chang 12ª Ed. Cap. 1–12): 12 guías.
+ * 3. Física I & Laboratorio I (Tipler & Mosca 6ª Ed. Vol. 1A Cap. 1–13 + Solutions Manual): 7 guías.
  * 
  * Reglas de redacción del usuario:
  * - Lenguaje directo, claro, simple mas no informal (cero pedantería innecesaria).
@@ -37,10 +37,10 @@ export function questionToDeconstructed(q: Question): DeconstructedQuestion {
 }
 
 /**
- * Catálogo consolidado oficial de las 20 Guías Deconstruidas de Santiago Rivero:
- * - 7 Guías de Matemática I (Pedro Alson)
- * - 10 Guías de Principios de Química I (Código 3401)
- * - 3 Guías de Física I (Mecánica Clásica)
+ * Catálogo consolidado oficial de las 28 Guías Deconstruidas de Santiago Rivero:
+ * - 9 Guías de Matemática I (Pedro Alson · Parte 1 y Parte 2)
+ * - 12 Guías de Principios de Química I (Petrucci 10ª Ed. & Chang 12ª Ed.)
+ * - 7 Guías de Física I & Lab I (Tipler & Mosca 6ª Ed. Vol. 1A + Solutions Manual)
  */
 export const SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES: DeconstructedAcademicGuide[] = [
   ...SANTIAGO_MATEMATICA1_GUIDES,

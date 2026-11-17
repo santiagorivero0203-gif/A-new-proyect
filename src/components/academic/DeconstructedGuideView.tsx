@@ -1664,15 +1664,32 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                     </div>
 
                     <div className="rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center p-2 min-h-[160px]">
-                      <img
-                        src={img.url}
-                        alt={img.title}
-                        className="max-h-[220px] object-contain rounded-lg hover:scale-105 transition-transform"
-                        onError={(e) => {
-                          // Fallback si la imagen no carga
-                          (e.target as any).style.display = 'none';
-                        }}
-                      />
+                      {img.type === 'simulation' ? (
+                        <a
+                          href={img.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full h-full min-h-[140px] rounded-xl bg-gradient-to-br from-blue-50 via-white to-indigo-50 border border-blue-200/80 flex flex-col items-center justify-center gap-2 p-4 text-center hover:border-[#0F52BA] transition-all group"
+                        >
+                          <span className="text-2xl">🧪</span>
+                          <span className="text-xs font-bold text-[#0F52BA] group-hover:underline">
+                            Abrir Simulación Interactiva PhET / Web ↗
+                          </span>
+                          <span className="text-[10px] font-mono text-slate-500">
+                            {img.durationOrSize || 'Laboratorio Virtual Interactivo'}
+                          </span>
+                        </a>
+                      ) : (
+                        <img
+                          src={img.url}
+                          alt={img.title}
+                          className="max-h-[220px] object-contain rounded-lg hover:scale-105 transition-transform"
+                          onError={(e) => {
+                            // Fallback si la imagen no carga
+                            (e.target as any).style.display = 'none';
+                          }}
+                        />
+                      )}
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed font-sans">
