@@ -3,6 +3,9 @@ import {
   ALL_MAFE_QUESTIONS,
   DESIGN_THEORY_MODEL_A,
   DESIGN_THEORY_MODEL_B,
+  MODERN_DESIGN_BLOCK1_QUESTIONS,
+  MODERN_DESIGN_BLOCK2_QUESTIONS,
+  MODERN_DESIGN_HISTORY_QUESTIONS,
   NOTION_COLOR_QUESTIONS,
   NOTION_MATH_QUESTIONS,
 } from '../data/mafe_curriculum_hub';
@@ -811,6 +814,48 @@ export const PROFILE_TAILORED_EXAMS: ProfileTailoredExam[] = [
   ...ANDRES_TAILORED_EXAMS,
 
   // 3. María Fernanda (Diseño Integral UCAB)
+  {
+    id: 'exam-mafe-diseno-moderno-integral',
+    profileId: 'mafe_diseno_ucab',
+    title: 'Evolución del Diseño Moderno (1890–1980) · Quiz Completo',
+    subtitle: 'Teoría e Historia del Diseño UCAB · Prof. Jaime Cruz',
+    durationMinutes: 45,
+    questionCount: MODERN_DESIGN_HISTORY_QUESTIONS.length,
+    badge: 'Diseño Moderno (Nuevo)',
+    colorScheme: 'rose',
+    description:
+      'Guía completa: Entreguerras (Loos, Werkbund, Taylor/Ford, AEG, De Stijl, VKhUTEMAS, Bauhaus), Guerra Fría (EE.UU./IBM vs. URSS/VNIITE, Styling/Populuxe vs. Dieter Rams), Planta Abierta, Estilo Suizo, Dior vs. Quant y Glosario.',
+    targetSubject: 'Diseño',
+    fixedQuestionIds: MODERN_DESIGN_HISTORY_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'exam-mafe-diseno-moderno-entreguerras',
+    profileId: 'mafe_diseno_ucab',
+    title: 'Diseño Moderno · Bloque I: Entreguerras (1890–1939)',
+    subtitle: 'Teoría e Historia del Diseño UCAB',
+    durationMinutes: 25,
+    questionCount: MODERN_DESIGN_BLOCK1_QUESTIONS.length,
+    badge: 'Bloque I · Entreguerras',
+    colorScheme: 'rose',
+    description:
+      'Crisis del Art Nouveau, Sinceridad Material (Adolf Loos), Deutsche Werkbund, Taylorismo, Fordismo, Peter Behrens (AEG) y escuelas De Stijl, VKhUTEMAS y La Bauhaus.',
+    targetSubject: 'Diseño',
+    fixedQuestionIds: MODERN_DESIGN_BLOCK1_QUESTIONS.map((q) => q.id),
+  },
+  {
+    id: 'exam-mafe-diseno-moderno-guerra-fria',
+    profileId: 'mafe_diseno_ucab',
+    title: 'Diseño Moderno · Bloque II: Guerra Fría y Posguerra (1945–1980)',
+    subtitle: 'Teoría e Historia del Diseño UCAB',
+    durationMinutes: 25,
+    questionCount: MODERN_DESIGN_BLOCK2_QUESTIONS.length,
+    badge: 'Bloque II · Guerra Fría',
+    colorScheme: 'rose',
+    description:
+      'Machine Art, IBM RAMAC 305 vs. Sputnik/VNIITE, Styling/Populuxe vs. 10 principios de Dieter Rams (Braun), Planta Abierta, Estilo Suizo, Dior vs. Quant y Glosario.',
+    targetSubject: 'Diseño',
+    fixedQuestionIds: MODERN_DESIGN_BLOCK2_QUESTIONS.map((q) => q.id),
+  },
   {
     id: 'exam-mafe-design-1',
     profileId: 'mafe_diseno_ucab',

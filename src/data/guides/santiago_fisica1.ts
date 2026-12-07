@@ -1272,5 +1272,115 @@ export const SANTIAGO_FISICA1_GUIDES: DeconstructedAcademicGuide[] = [
       ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-fis1-gravedad-estatica-fluidos"]]
       : [],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-fis1-gravedad-estatica-fluidos"],
+  },
+  {
+    "id": "santiago-fis1-guia1-vectores-rotacion-guide",
+    "evaluationEventId": "santiago-fis1-22026-parcial-1",
+    "guideMetadata": {
+      "title": "Física General I · Guía Oficial 1: Resta Gráfica de Vectores e Invarianza bajo Rotación de Ejes (32°)",
+      "area": "Física I & Laboratorio I · Escuela de Física (UCV Ciencias)",
+      "summary": "Resolución completa de la Guía 1: Vectores (Prof. Gabriele Alfaro-Monger & Niellssen Ramirez, Semestre 02-2026): Problema 1 (relación algebraica y método gráfico de resta punta-cola) y Problema 2 (vectores A=10 m y B=5 m en ejes estándar vs ejes rotados 32°, demostración de invarianza de |A+B| y cálculo de versores unitarios)."
+    },
+    "phenomenonAndTheory": "### 1. Problema 1: Resta Gráfica de Vectores (Regla Punta-Cola)\n\n• **Lectura del triángulo vectorial:** Cuando $\\vec{A}$ y $\\vec{B}$ parten del origen $O$, y un tercer vector $\\vec{C}$ parte de la punta de $\\vec{B}$ hacia la punta de $\\vec{A}$, el camino cerrado dicta $\\vec{B} + \\vec{C} = \\vec{A}$, de donde $\\vec{C} = \\vec{A} - \\vec{B}$.\n• **Regla práctica de resta:** Para trazar $\\vec{A} - \\vec{B}$ gráficamente sin invertir $\\vec{B}$, se colocan ambos vectores cola con cola en el origen y se dibuja el vector diferencia desde la punta del sustraendo ($\\vec{B}$) hasta la punta del minuendo ($\\vec{A}$).\n\n### 2. Problema 2: Invarianza bajo Rotación de Ejes ($32^\\circ$)\n\n• **Sistema estándar $(x, y)$:** $\\vec{A}$ apunta hacia $-y$ con $|\\vec{A}| = 10\\,\\mathrm{m}$, luego $\\vec{A} = -10\\,\\hat{\\jmath}\\,\\mathrm{m}$. $\\vec{B}$ tiene $|\\vec{B}| = 5\\,\\mathrm{m}$ formando $32^\\circ$ sobre $+x$, luego $\\vec{B} = (5\\cos 32^\\circ\\,\\hat{\\imath} + 5\\sin 32^\\circ\\,\\hat{\\jmath})\\,\\mathrm{m} \\approx (4.24\\,\\hat{\\imath} + 2.65\\,\\hat{\\jmath})\\,\\mathrm{m}$.\n• **Sistema rotado $(x', y')$:** Al rotar $32^\\circ$ antihorario, $+x'$ coincide con $\\vec{B}$ ($\\vec{B}' = 5\\,\\hat{\\imath}'\\,\\mathrm{m}$) mientras $\\vec{A}$ forma $32^\\circ$ con $-y'$ ($\\vec{A}' = -10\\sin 32^\\circ\\,\\hat{\\imath}' - 10\\cos 32^\\circ\\,\\hat{\\jmath}' \\approx -5.30\\,\\hat{\\imath}' - 8.48\\,\\hat{\\jmath}'\\,\\mathrm{m}$).\n• **Principio físico fundamental:** Las componentes cambian al rotar la base, pero el vector físico y su módulo $|\\vec{A} + \\vec{B}| \\approx 8.49\\,\\mathrm{m}$ permanecen **estrictamente invariantes**.",
+    "glossary": [
+      {
+        "term": "Invarianza Rotacional",
+        "symbolOrUnit": "|\\vec{V}| = \\sqrt{V_x^2 + V_y^2} = \\sqrt{V_{x'}^2 + V_{y'}^2}",
+        "definition": "La magnitud de un vector físico es independiente de la orientación de los ejes coordenados elegidos."
+      },
+      {
+        "term": "Vector Unitario (Versor)",
+        "symbolOrUnit": "\\hat{u}_V = \\frac{\\vec{V}}{|\\vec{V}|}",
+        "definition": "Vector adimensional de módulo 1 que conserva exactamente la dirección y sentido de V."
+      }
+    ],
+    "formulasAndStrategies": {
+      "coreFormulas": [
+        {
+          "name": "Transformación de Componentes bajo Rotación Antihoraria θ",
+          "latex": "V_{x'} = V_x\\cos\\theta + V_y\\sin\\theta, \\qquad V_{y'} = -V_x\\sin\\theta + V_y\\cos\\theta",
+          "application": "Convierte cualquier vector de la base estándar (î, ĵ) a la base rotada (î', ĵ')."
+        },
+        {
+          "name": "Módulo Invariante de A + B (Guía 1)",
+          "latex": "|\\vec{A}+\\vec{B}| = \\sqrt{(4.24)^2 + (-7.35)^2} = \\sqrt{(-0.30)^2 + (-8.48)^2} \\approx 8.49\\,\\mathrm{m}",
+          "application": "Demuestra numéricamente la invarianza entre ambas representaciones."
+        }
+      ],
+      "mnemonicsAndPatterns": [
+        "En la resta gráfica A - B, recuerda: 'del que resta (B) hacia el que manda (A)'.",
+        "El vector unitario NO tiene unidades de metros: al dividir m entre m queda adimensional."
+      ]
+    },
+    "stepByStepExamples": [
+      {
+        "title": "Solución Completa Problema 2 · Guía 1 Física I (32°)",
+        "problemStatement": "Dados |A| = 10 m hacia -y y |B| = 5 m a 32° sobre +x, halle A+B en ejes estándar y rotados 32°, compruebe la invarianza del módulo y calcule los versores unitarios.",
+        "deductiveSteps": [
+          "a) Estándar: A = -10ĵ m; B = 5 cos(32°)î + 5 sin(32°)ĵ = (4.24î + 2.65ĵ) m. En rotados 32°: B' = 5î' m; A' = (-10 sin(32°)î' - 10 cos(32°)ĵ') = (-5.30î' - 8.48ĵ') m.",
+          "b) Suma estándar: A + B = (4.24î - 7.35ĵ) m. Suma rotada: (A + B)' = (-0.30î' - 8.48ĵ') m. Sus componentes NO son iguales porque los ejes apuntan en direcciones distintas.",
+          "c) Módulos: estándar √(4.24² + (-7.35)²) = √(17.98 + 54.02) = 8.49 m; rotado √((-0.30)² + (-8.48)²) = √(0.09 + 71.91) = 8.49 m. El módulo es invariante.",
+          "d) Versores estándar: u_A = -ĵ; u_B = 0.85î + 0.53ĵ; u_{A+B} = (4.24/8.49)î - (7.35/8.49)ĵ = 0.50î - 0.87ĵ."
+        ],
+        "finalResult": "|A+B| = 8.49 m en ambas bases; u_A = -ĵ, u_B = 0.85î + 0.53ĵ, u_{A+B} = 0.50î - 0.87ĵ."
+      }
+    ],
+    "commonErrorsAlerts": [
+      {
+        "trap": "Creer que las componentes (Vx, Vy) son invariantes al rotar los ejes",
+        "correction": "Las componentes dependen del sistema de referencia; lo que es invariante es el vector geométrico y su módulo."
+      },
+      {
+        "trap": "Dejar unidades de metros en el vector unitario",
+        "correction": "Un vector unitario siempre es adimensional porque divide un vector en metros entre su módulo en metros."
+      }
+    ],
+    "studyTechniquesHub": {
+      "activeRecallFlashcards": [
+        {
+          "front": "En la Figura 1 de la Guía 1 (B + C = A), ¿qué operación gráfica representa C?",
+          "back": "C = A - B (resta vectorial: va desde la punta de B hasta la punta de A)."
+        },
+        {
+          "front": "¿Cuánto vale el módulo de A + B cuando |A|=10 m (-y) y |B|=5 m (32°)?",
+          "back": "8.49 m en cualquier sistema cartesiano rotado."
+        }
+      ],
+      "cornellSynthesis": {
+        "cues": [
+          "Resta punta-cola",
+          "Base estándar vs rotada",
+          "Invarianza del módulo",
+          "Versores unitarios"
+        ],
+        "notes": [
+          "1. Componentes cambian al rotar θ; norma euclidiana no cambia.",
+          "2. Puedes experimentar dinámicamente el ángulo de 32° en el Laboratorio Vectorial."
+        ],
+        "summary": "Resolución integral de la Guía 1 de Física General I (Prof. Alfaro-Monger & Ramirez)."
+      },
+      "conceptMapNodes": "Guía 1: Vectores (Física I)\n  ├── Resta Gráfica (B + C = A => C = A - B)\n  ├── Ejes Estándar (4.24î - 7.35ĵ m)\n  ├── Ejes Rotados 32° (-0.30î' - 8.48ĵ' m)\n  └── Invarianza (|A+B| = 8.49 m) y Versores û"
+    },
+    "generatedQuestions": [
+      {
+        "area": "Física I & Laboratorio I · Escuela de Física (UCV Ciencias)",
+        "tema": "Invarianza bajo Rotación de Ejes (Guía 1)",
+        "tipo": "opcion_multiple",
+        "pregunta": "Si se rotan los ejes cartesianos $32^\\circ$ en sentido antihorario, ¿qué ocurre con las componentes y el módulo de $\\vec{A} + \\vec{B}$?",
+        "opciones": [
+          "Las componentes $(V_{x'}, V_{y'})$ cambian respecto a $(V_x, V_y)$, pero el módulo $|\\vec{A} + \\vec{B}| \\approx 8.49\\,\\mathrm{m}$ permanece exactamente igual",
+          "Tanto las componentes como el módulo cambian al rotar los ejes",
+          "Las componentes permanecen iguales pero el módulo aumenta por el factor $\\cos 32^\\circ$",
+          "El módulo se reduce a $|\\vec{A}| - |\\vec{B}| = 5\\,\\mathrm{m}$"
+        ],
+        "correcta": "Las componentes $(V_{x'}, V_{y'})$ cambian respecto a $(V_x, V_y)$, pero el módulo $|\\vec{A} + \\vec{B}| \\approx 8.49\\,\\mathrm{m}$ permanece exactamente igual",
+        "justificacion": "**Concepto Fundamental:** Invarianza rotacional de magnitudes vectoriales.\n\n**Resolución:** Una rotación ortogonal preserva el producto escalar y por tanto la norma $|\\vec{A}+\\vec{B}| = 8.49\\,\\mathrm{m}$, aunque cambien las proyecciones sobre los nuevos ejes."
+      }
+    ],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG["santiago-fis1-medida-vectores"] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-lab1-density"]
+      ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-lab1-density"]]
+      : [],
+    researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-lab1-density"],
   }
 ];

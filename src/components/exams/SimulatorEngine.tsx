@@ -19,6 +19,10 @@ import type { WrittenExamDocument } from '../../types/writtenExamDocument.types'
 import { WrittenExamDocumentModal } from './WrittenExamDocumentModal';
 import { exportWrittenExamToPdf, exportWrittenExamToWord } from '../../utils/writtenExamExporter';
 import type { AcademicSubject, ExamConfig, Question } from '../../types/exam.types';
+import { MasteryPracticeStudio } from '../academic/mastery/MasteryPracticeStudio';
+import { masteryEngineService } from '../../services/masteryEngine/index';
+import { ALL_MAFE_QUESTIONS } from '../../data/mafe_curriculum_hub';
+import { ShareQuizButton } from '../common/ShareQuizButton';
 
 interface SimulatorEngineProps {
   initialConfig?: ExamConfig | null;
@@ -56,6 +60,11 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
   const [activeProfileTab, setActiveProfileTab] = useState<
     'santiago_fisica_ucv' | 'andres_bachillerato_1' | 'mafe_diseno_ucab' | 'prima_bachillerato_5'
   >(academicProfile || 'santiago_fisica_ucv');
+  const [santiagoViewMode, setSantiagoViewMode] = useState<'PROCEDURAL_STUDIO' | 'EXAM_CATALOG'>(
+    'PROCEDURAL_STUDIO'
+  );
+  const [customQuizCount, setCustomQuizCount] = useState<number>(15);
+  const [tailoredQuestionLimit, setTailoredQuestionLimit] = useState<'FULL' | number>('FULL');
   const [selectedWrittenExamDoc, setSelectedWrittenExamDoc] = useState<WrittenExamDocument | null>(null);
 
   // Sincronización reactiva de la pestaña activa cuando el usuario conmuta su perfil académico
@@ -98,6 +107,17 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
       <ExamResultsReport
         report={report}
         onRetake={() => startExam(session.config, session.questions)}
+        onRetryIncorrect={(failedQuestions) =>
+          startExam(
+            {
+              ...session.config,
+              title: `Repaso de Errores (${failedQuestions.length}): ${session.config.title}`,
+              totalQuestions: failedQuestions.length,
+              shuffleQuestions: false,
+            },
+            failedQuestions
+          )
+        }
         onNewExam={resetExam}
       />
     );
@@ -266,6 +286,12 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                   <span>📄</span>
                   <span>Hoja Escrita (100 pts)</span>
                 </button>
+                <ShareQuizButton
+                  descriptor={{ kind: 'TAILORED', examId: ex.id }}
+                  shareTitle={ex.title}
+                  variant="subtle"
+                  compact
+                />
               </div>
             </div>
           ))}
@@ -476,18 +502,51 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
       )}
 
       {/* Encabezado Limpio sin AI Slop */}
-      <div className="pb-4 border-b border-slate-200/80">
-        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold mb-2">
-          <LayersIcon className="w-3.5 h-3.5" />
-          <span>Evaluaciones Académicas</span>
+      <div className="pb-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold mb-2">
+            <LayersIcon className="w-3.5 h-3.5" />
+            <span>Evaluaciones Académicas</span>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight font-sans">
+            Exámenes, Quizzes y Práctica Interactiva
+          </h2>
+          <p className="text-sm text-slate-500 mt-1">
+            Evaluaciones con gráficas interactivas, cantidad elegible de preguntas y explicaciones paso a paso al finalizar.
+          </p>
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight font-sans">
-          Exámenes y Pruebas de Práctica
-        </h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Evaluaciones estructuradas con temporizador, formato de selección simple y corrección detallada paso a paso.
-        </p>
+
+        {activeProfileTab === 'santiago_fisica_ucv' && (
+          <div className="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto shrink-0">
+            <button
+              onClick={() => setSantiagoViewMode('PROCEDURAL_STUDIO')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                santiagoViewMode === 'PROCEDURAL_STUDIO'
+                  ? 'bg-[#0F52BA] text-white shadow-soft-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Estudio & Quizzes (5,014)
+            </button>
+            <button
+              onClick={() => setSantiagoViewMode('EXAM_CATALOG')}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                santiagoViewMode === 'EXAM_CATALOG'
+                  ? 'bg-slate-900 text-white shadow-soft-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Catálogo de Exámenes
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* ESTUDIO PROCEDURAL UNIFICADO INTEGRADO PARA SANTIAGO (5,014 VARIANTES + LABS + QUIZ CONFIGURABLE) */}
+      {activeProfileTab === 'santiago_fisica_ucv' && santiagoViewMode === 'PROCEDURAL_STUDIO' ? (
+        <MasteryPracticeStudio initialFocus="ALL" defaultMode="QUIZ_EXAM" />
+      ) : (
+        <>
 
       {/* SECCIÓN NOVEDOSA: EVALUACIONES INDIVIDUALES CALIBRADAS POR PERFIL */}
       <div className="app-card p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white shadow-soft-lg space-y-5 border border-slate-800">
@@ -505,26 +564,45 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
             </p>
           </div>
 
-          {/* Selector de Perfil */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/10 rounded-2xl border border-white/10 self-start sm:self-auto">
-            {[
-              { id: 'santiago_fisica_ucv', label: 'Santiago (UCV)' },
-              { id: 'andres_bachillerato_1', label: 'Andrés (1er Año)' },
-              { id: 'mafe_diseno_ucab', label: 'Mafe (Diseño)' },
-              { id: 'prima_bachillerato_5', label: 'Prima (Admisión)' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setActiveProfileTab(p.id as any)}
-                className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
-                  activeProfileTab === p.id
-                    ? 'bg-white text-slate-900 shadow-soft-xs'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+          {/* Selector de Perfil y Cantidad de Preguntas */}
+          <div className="flex flex-col items-start sm:items-end gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/10 rounded-2xl border border-white/10">
+              {[
+                { id: 'santiago_fisica_ucv', label: 'Santiago (UCV)' },
+                { id: 'andres_bachillerato_1', label: 'Andrés (1er Año)' },
+                { id: 'mafe_diseno_ucab', label: 'Mafe (Diseño)' },
+                { id: 'prima_bachillerato_5', label: 'Prima (Admisión)' },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setActiveProfileTab(p.id as any)}
+                  className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
+                    activeProfileTab === p.id
+                      ? 'bg-white text-slate-900 shadow-soft-xs'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-300">
+              <span className="font-semibold mr-1">Preguntas por quiz:</span>
+              {(['FULL', 10, 15, 20, 30] as const).map((opt) => (
+                <button
+                  key={String(opt)}
+                  onClick={() => setTailoredQuestionLimit(opt)}
+                  className={`px-2 py-0.5 rounded-lg font-mono font-bold transition-all ${
+                    tailoredQuestionLimit === opt
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                  }`}
+                >
+                  {opt === 'FULL' ? 'Completo' : opt}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -556,12 +634,38 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                 <button
                   onClick={() => {
                     // Resuelve modelos fijos (fixedQuestionIds) o filtra por materia/palabra clave
-                    const questions = getQuestionsForTailoredExam(ex);
+                    let questions = getQuestionsForTailoredExam(ex);
+                    if (
+                      activeProfileTab === 'santiago_fisica_ucv' &&
+                      !ex.fixedQuestionIds?.length &&
+                      tailoredQuestionLimit !== 'FULL'
+                    ) {
+                      const proceduralPool = masteryEngineService.toExamSimulatorQuestions(
+                        masteryEngineService.getAdaptiveBatch(user?.id || 'santiago_fisica_ucv', {
+                          subject:
+                            ex.targetSubject === 'Matemática' ||
+                            ex.targetSubject === 'Física' ||
+                            ex.targetSubject === 'Química'
+                              ? ex.targetSubject
+                              : undefined,
+                          limit: tailoredQuestionLimit,
+                          sessionSeed: Date.now(),
+                        })
+                      );
+                      if (proceduralPool.length > 0) {
+                        questions = proceduralPool;
+                      }
+                    }
+                    const effectiveTotal =
+                      tailoredQuestionLimit === 'FULL'
+                        ? Math.max(1, Math.min(ex.questionCount, questions.length || ex.questionCount))
+                        : Math.max(1, Math.min(tailoredQuestionLimit, questions.length || tailoredQuestionLimit));
+
                     startExam(
                       {
                         mode: ex.profileId === 'andres_bachillerato_1' ? 'HIGH_SCHOOL_EXAM' : 'UNIVERSITY_EXAM',
                         title: ex.title,
-                        totalQuestions: Math.max(1, Math.min(ex.questionCount, questions.length || ex.questionCount)),
+                        totalQuestions: effectiveTotal,
                         timeLimitSeconds: ex.durationMinutes * 60,
                         allowPause: true,
                         shuffleQuestions: true,
@@ -573,7 +677,13 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                   className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-soft-xs active:scale-95"
                 >
                   <PlayIcon className="w-3 h-3 text-indigo-600" />
-                  <span>Simulador ({ex.questionCount} Pregs)</span>
+                  <span>
+                    Simulador (
+                    {tailoredQuestionLimit === 'FULL'
+                      ? ex.questionCount
+                      : Math.min(tailoredQuestionLimit, ex.questionCount)}{' '}
+                    Pregs)
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -587,6 +697,19 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                   <span>📄</span>
                   <span>Hoja Escrita (100 pts)</span>
                 </button>
+                <ShareQuizButton
+                  descriptor={{
+                    kind: 'TAILORED',
+                    examId: ex.id,
+                    count:
+                      tailoredQuestionLimit === 'FULL'
+                        ? undefined
+                        : Math.min(tailoredQuestionLimit, ex.questionCount),
+                  }}
+                  shareTitle={ex.title}
+                  variant="dark"
+                  compact
+                />
               </div>
             </div>
           ))}
@@ -703,26 +826,34 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                 </p>
               </div>
 
-              <button
-                onClick={() =>
-                  startExam(
-                    {
-                      mode: 'SIMADI_UCV',
-                      title: 'Simulacro Integral: Curso Introductorio Ciencias UCV',
-                      totalQuestions: Math.min(30, UCV_EXAM_BANK.length),
-                      timeLimitSeconds: 60 * 60,
-                      allowPause: true,
-                      shuffleQuestions: true,
-                      subject: 'Física',
-                    },
-                    UCV_EXAM_BANK
-                  )
-                }
-                className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
-              >
-                <PlayIcon className="w-3 h-3 text-[#0F52BA]" />
-                <span>Iniciar Integral (60 Min)</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    startExam(
+                      {
+                        mode: 'SIMADI_UCV',
+                        title: 'Simulacro Integral: Curso Introductorio Ciencias UCV',
+                        totalQuestions: Math.min(30, UCV_EXAM_BANK.length),
+                        timeLimitSeconds: 60 * 60,
+                        allowPause: true,
+                        shuffleQuestions: true,
+                        subject: 'Física',
+                      },
+                      UCV_EXAM_BANK
+                    )
+                  }
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
+                >
+                  <PlayIcon className="w-3 h-3 text-[#0F52BA]" />
+                  <span>Iniciar Integral (60 Min)</span>
+                </button>
+                <ShareQuizButton
+                  descriptor={{ kind: 'UCV', ucvKind: 'integral', count: 30 }}
+                  shareTitle="Simulacro Integral Curso Introductorio UCV"
+                  variant="dark"
+                  compact
+                />
+              </div>
             </div>
 
             {/* Tarjeta 2: Evaluación Diagnóstica Inicial */}
@@ -739,25 +870,33 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                 </p>
               </div>
 
-              <button
-                onClick={() =>
-                  startExam(
-                    {
-                      mode: 'DIAGNOSTIC_EXAM',
-                      title: 'Evaluación Diagnóstica Inicial - Ciencias UCV',
-                      totalQuestions: 15,
-                      timeLimitSeconds: 35 * 60,
-                      allowPause: true,
-                      shuffleQuestions: true,
-                    },
-                    UCV_EXAM_BANK
-                  )
-                }
-                className="w-full py-2.5 px-3 rounded-xl bg-[#0F52BA] hover:bg-[#0c4194] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
-              >
-                <PlayIcon className="w-3 h-3" />
-                <span>Iniciar Diagnóstico (35 Min)</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() =>
+                    startExam(
+                      {
+                        mode: 'DIAGNOSTIC_EXAM',
+                        title: 'Evaluación Diagnóstica Inicial - Ciencias UCV',
+                        totalQuestions: 15,
+                        timeLimitSeconds: 35 * 60,
+                        allowPause: true,
+                        shuffleQuestions: true,
+                      },
+                      UCV_EXAM_BANK
+                    )
+                  }
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#0F52BA] hover:bg-[#0c4194] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
+                >
+                  <PlayIcon className="w-3 h-3" />
+                  <span>Iniciar Diagnóstico (35 Min)</span>
+                </button>
+                <ShareQuizButton
+                  descriptor={{ kind: 'UCV', ucvKind: 'diagnostic', count: 15 }}
+                  shareTitle="Diagnóstico de Entrada UCV"
+                  variant="light"
+                  compact
+                />
+              </div>
             </div>
 
             {/* Tarjeta 3: Práctica por Módulo Específico */}
@@ -782,36 +921,49 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                 </select>
               </div>
 
-              <button
-                onClick={() => {
-                  const targetMod =
-                    UCV_CURRICULUM_MODULES.find((m) => m.id === selectedUcvModuleId) ||
-                    UCV_CURRICULUM_MODULES[0];
-                  const unitClean = targetMod.unit.replace('_', ' ');
-                  const matchingQuestions = UCV_EXAM_BANK.filter(
-                    (q) =>
-                      (q.sourceExam && q.sourceExam.includes(unitClean)) ||
-                      targetMod.title.toLowerCase().includes(q.topic.toLowerCase()) ||
-                      targetMod.summary.toLowerCase().includes(q.topic.toLowerCase())
-                  );
-                  const modularQuestions = matchingQuestions.length >= 3 ? matchingQuestions : UCV_EXAM_BANK;
-                  startExam(
-                    {
-                      mode: 'QUICK_PRACTICE',
-                      title: `Cuestionario Oficial: ${targetMod.title}`,
-                      totalQuestions: Math.min(5, modularQuestions.length),
-                      timeLimitSeconds: 15 * 60,
-                      allowPause: true,
-                      shuffleQuestions: true,
-                    },
-                    modularQuestions
-                  );
-                }}
-                className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
-              >
-                <PlayIcon className="w-3 h-3 text-emerald-400" />
-                <span>Evaluar Módulo Seleccionado</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const targetMod =
+                      UCV_CURRICULUM_MODULES.find((m) => m.id === selectedUcvModuleId) ||
+                      UCV_CURRICULUM_MODULES[0];
+                    const unitClean = targetMod.unit.replace('_', ' ');
+                    const matchingQuestions = UCV_EXAM_BANK.filter(
+                      (q) =>
+                        (q.sourceExam && q.sourceExam.includes(unitClean)) ||
+                        targetMod.title.toLowerCase().includes(q.topic.toLowerCase()) ||
+                        targetMod.summary.toLowerCase().includes(q.topic.toLowerCase())
+                    );
+                    const modularQuestions = matchingQuestions.length >= 3 ? matchingQuestions : UCV_EXAM_BANK;
+                    startExam(
+                      {
+                        mode: 'QUICK_PRACTICE',
+                        title: `Cuestionario Oficial: ${targetMod.title}`,
+                        totalQuestions: Math.min(5, modularQuestions.length),
+                        timeLimitSeconds: 15 * 60,
+                        allowPause: true,
+                        shuffleQuestions: true,
+                      },
+                      modularQuestions
+                    );
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-soft-xs"
+                >
+                  <PlayIcon className="w-3 h-3 text-emerald-400" />
+                  <span>Evaluar Módulo</span>
+                </button>
+                <ShareQuizButton
+                  descriptor={{
+                    kind: 'UCV',
+                    ucvKind: 'module',
+                    moduleId: selectedUcvModuleId,
+                    count: 5,
+                  }}
+                  shareTitle="Quiz Modular Curso UCV"
+                  variant="light"
+                  compact
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -1035,33 +1187,105 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
           )}
         </div>
 
-        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
-          <span className="text-xs text-slate-500 font-mono">
-            {selectedSubjectFilter === 'TODAS'
-              ? 'Preguntas seleccionadas de todas las materias'
-              : `Preguntas de ${selectedSubjectFilter}`}
-          </span>
-          <button
-            onClick={() =>
-              startExam({
-                mode: 'BY_SUBJECT',
-                title:
-                  selectedSubjectFilter === 'TODAS'
-                    ? 'Cuestionario de Práctica Multidisciplinar'
-                    : `Cuestionario de ${selectedSubjectFilter}`,
-                subject: selectedSubjectFilter === 'TODAS' ? undefined : selectedSubjectFilter,
-                totalQuestions: 5,
-                timeLimitSeconds: 20 * 60,
-                allowPause: true,
-                shuffleQuestions: true,
-              })
-            }
-            className="btn-brand text-xs py-2 px-4 self-end sm:self-auto"
-          >
-            Comenzar Cuestionario ({selectedSubjectFilter})
-          </button>
+        <div className="pt-3 flex flex-col gap-3 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-slate-500 font-semibold">
+              Cantidad de preguntas a practicar:
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {([5, 10, 15, 20, 30, 50] as const).map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setCustomQuizCount(n)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                    customQuizCount === n
+                      ? 'bg-[#0F52BA] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={customQuizCount}
+                onChange={(e) =>
+                  setCustomQuizCount(Math.max(1, Math.min(100, Number(e.target.value) || 10)))
+                }
+                aria-label="Cantidad de preguntas personalizada"
+                className="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold text-center text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-slate-500 font-mono">
+              {selectedSubjectFilter === 'TODAS'
+                ? `${customQuizCount} preguntas seleccionadas de todas las materias`
+                : `${customQuizCount} preguntas de ${selectedSubjectFilter}`}
+            </span>
+            <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+              <ShareQuizButton
+                descriptor={{
+                  kind: 'SUBJECT',
+                  subject: selectedSubjectFilter,
+                  profileId: activeProfileTab,
+                  count: customQuizCount,
+                }}
+                shareTitle={`Quiz de ${selectedSubjectFilter} (${customQuizCount} preguntas)`}
+                variant="light"
+                showNativeShare
+              />
+              <button
+                onClick={() => {
+                  let customPool: Question[] | undefined;
+                  if (activeProfileTab === 'mafe_diseno_ucab') {
+                    customPool = ALL_MAFE_QUESTIONS;
+                  } else if (
+                    activeProfileTab === 'santiago_fisica_ucv' &&
+                    (selectedSubjectFilter === 'TODAS' ||
+                      selectedSubjectFilter === 'Matemática' ||
+                      selectedSubjectFilter === 'Física' ||
+                      selectedSubjectFilter === 'Química')
+                  ) {
+                    customPool = masteryEngineService.toExamSimulatorQuestions(
+                      masteryEngineService.getAdaptiveBatch(user?.id || 'santiago_fisica_ucv', {
+                        subject: selectedSubjectFilter === 'TODAS' ? undefined : selectedSubjectFilter,
+                        limit: customQuizCount,
+                        sessionSeed: Date.now(),
+                      })
+                    );
+                  }
+
+                  startExam(
+                    {
+                      mode: 'BY_SUBJECT',
+                      title:
+                        selectedSubjectFilter === 'TODAS'
+                          ? `Quiz de Práctica (${customQuizCount}Q): Multidisciplinar`
+                          : `Quiz de ${selectedSubjectFilter} (${customQuizCount}Q)`,
+                      subject: selectedSubjectFilter === 'TODAS' ? undefined : selectedSubjectFilter,
+                      totalQuestions: customQuizCount,
+                      timeLimitSeconds: Math.max(customQuizCount * 2 * 60, 15 * 60),
+                      allowPause: true,
+                      shuffleQuestions: true,
+                    },
+                    customPool
+                  );
+                }}
+                className="btn-brand text-xs py-2.5 px-4"
+              >
+                Comenzar Quiz ({selectedSubjectFilter} · {customQuizCount} Pregs)
+              </button>
+            </div>
+          </div>
         </div>
       </div>
+
+        </>
+      )}
 
       {selectedWrittenExamDoc && (
         <WrittenExamDocumentModal

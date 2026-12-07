@@ -1462,5 +1462,120 @@ export const SANTIAGO_MATEMATICA1_GUIDES: DeconstructedAcademicGuide[] = [
       ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-mat1-limites-derivadas"]]
       : [],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-mat1-limites-derivadas"],
+  },
+  {
+    "id": "santiago-mat1-juego-parciales-guide",
+    "evaluationEventId": "santiago-mat1-22026-parcial-2",
+    "guideMetadata": {
+      "title": "Matemática I · Resolución de los 3 Juegos Oficiales de Parciales y Reparación (Cátedra Pedro Alson)",
+      "area": "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+      "summary": "Solución razonada y estrategias de examen sobre los problemas literales de Juego_de_Parciales.pdf (Juegos 1, 2 y 3 + Reparación): construcción de curvas con cotas, caminos h⁻¹(f(g⁻¹(a))), teclas con Tang((x-c)²), áreas triángulo-hipérbola, transformadas T de curvas compuestas, límites con exponenciales, continuidad/derivabilidad a trozos y derivadas compuestas."
+    },
+    "phenomenonAndTheory": "### 1. Parcial 1: Cotas, Caminos en $y = x$ y Teclas Trigonométricas\n\n• **Condiciones de existencia de cotas:** Que exista una cota inferior de $f$ en $(1,2)$ mayor que el mínimo global significa que el mínimo absoluto se alcanza fuera de $(1,2)$ (por ejemplo en $x = 2$).\n• **Caminos combinados:** En $(a, h^{-1}(f(g^{-1}(a))))$, el paso $g^{-1}(a)$ entra horizontalmente a $g$ desde $y = a$ en la bisectriz, baja a $x$, evalúa $f$ verticalmente, y regresa horizontalmente a $h$ para proyectar sobre $y = x$.\n• **Teclas y chequeo de raíces falsas:** En $\\mathrm{Tang}((x - 0.23)^2) = 0.36$ o $\\mathrm{Cos}^2(x) = 0.25$, toda solución de la tecla exterior negativa hace imposible la tecla cuadrática $(x - 0.23)^2 < 0$ y debe descartarse.\n\n### 2. Parcial 2 & Reparación: Hipérbolas, Inecuaciones y Transformadas $T$\n\n• **Inecuaciones con parámetros:** Para hallar $a, b$ en $|ax + b| < 3 \\iff (2, 5)$, traduce el intervalo a $|x - c| < r$ (centro $c = 7/2$, radio $r = 3/2$) y escala por $2$: $|2x - 7| < 3$.\n• **Graficación por Transformadas $T$:** Curvas como $\\mathrm{Ln}(|1 + 1/x|)$, $e^{1/(|x|-3)}$, $\\frac{1}{\\mathrm{Ln}(1+|x|)}-1$ y $\\mathrm{Ln}(1/|x|-1)$ se trazan aplicando en orden: traslación vertical/horizontal $\\to$ valor absoluto $\\to$ recíproco $1/\\cdot$ $\\to$ exponencial o logaritmo.\n\n### 3. Parcial 3: Límites Exponenciales, Rupturas y Derivadas sin Simplificar\n\n• **Dominancia en $\\pm\\infty$:** Para $x \\to -\\infty$, sustituye $u = -x \\to +\\infty$; recuerda que $e^u$ domina a $u^p$ mientras $e^{-u} \\to 0$.\n• **Rupturas vs. No derivabilidad:** Un salto lateral implica discontinuidad no evitable; un pico anguloso en una función a trozos ($f'_-(1) = 2 \\neq f'_+(1) = 1$) es continua pero no derivable.",
+    "glossary": [
+      {
+        "term": "Tecla Alejada",
+        "symbolOrUnit": "\\mathrm{Tang}\\big((x - 0.23)^2\\big) = 0.36",
+        "definition": "Última función aplicada desde x hacia afuera; es la primera en invertirse al despejar."
+      },
+      {
+        "term": "Cadena de Transformadas T",
+        "symbolOrUnit": "T_{\\mathrm{Ln}} \\circ T_{|\\cdot|} \\circ T_V(+1)(1/x)",
+        "definition": "Descomposición gráfica secuencial que revela cortes con los ejes y asíntotas sin derivar."
+      },
+      {
+        "term": "Recta Tangente en Radianes",
+        "symbolOrUnit": "y - f(x_0) = f'(x_0)(x - x_0)",
+        "definition": "Exige evaluar derivadas trigonométricas en radianes exactos (ej. f'(4) = -sin(6))."
+      }
+    ],
+    "formulasAndStrategies": {
+      "coreFormulas": [
+        {
+          "name": "Centro-Radio para Inecuaciones con Módulo",
+          "latex": "(x_1, x_2) \\iff \\left|x - \\frac{x_1 + x_2}{2}\\right| < \\frac{x_2 - x_1}{2}",
+          "application": "Resuelve de inmediato problemas de examen tipo |ax + b| < 3 <=> (2, 5)."
+        },
+        {
+          "name": "Derivación Logarítmica (Parcial 3)",
+          "latex": "\\big(u(x)^{v(x)}\\big)' = u(x)^{v(x)}\\left(v'(x)\\ln(u(x)) + v(x)\\frac{u'(x)}{u(x)}\\right)",
+          "application": "Indispensable para derivar (ArcSen(x))^(1/Tang(x)) y (Ln(x+2))^Tang(x)."
+        }
+      ],
+      "mnemonicsAndPatterns": [
+        "En inecuaciones racionales como (3x+1)/(x-2) < x, NUNCA multipliques cruzado por (x-2) porque su signo cambia.",
+        "En curvas con |x| exterior (ej. 1/(|x|-1)), grafica primero para x >= 0 y refleja simétricamente respecto al eje Y."
+      ]
+    },
+    "stepByStepExamples": [
+      {
+        "title": "Problema Oficial Parcial 2: Parámetros a, b en |ax + b| < 3 <=> (2, 5) y -x² + b > |x|",
+        "problemStatement": "a) Halle a y b (a > 0) para que |ax + b| < 3 tenga solución (2, 5). b) Halle b para que -x² + b > |x| tenga solución (-2, 2).",
+        "deductiveSteps": [
+          "a) Centro del intervalo (2, 5): c = (2 + 5)/2 = 7/2. Semiamplitud (radio): r = (5 - 2)/2 = 3/2.",
+          "Por tanto |x - 7/2| < 3/2. Multiplicando ambos lados por 2 para igualar el lado derecho a 3: |2x - 7| < 3.",
+          "Comparando con |ax + b| < 3 obtenemos a = 2 y b = -7 (o el opuesto a = -2, b = 7).",
+          "b) En -x² + b > |x|, como ambos lados son simétricos pares, la frontera ocurre en x = ±2: -(2)² + b = |2| => -4 + b = 2 => b = 6."
+        ],
+        "finalResult": "a) a = 2, b = -7 (o -2, 7); b) b = 6."
+      }
+    ],
+    "commonErrorsAlerts": [
+      {
+        "trap": "Aceptar soluciones negativas de Tang(θ) = 0.36 al igualarlas a (x - 0.23)²",
+        "correction": "Un cuadrado real nunca es negativo; toda rama θ < 0 se descarta explícitamente."
+      },
+      {
+        "trap": "Multiplicar (3x+1)/(x-2) < x por (x-2) suponiendo que es positivo",
+        "correction": "Pasa x a restar, unifica en una sola fracción y estudia los signos de numerador y denominador."
+      }
+    ],
+    "studyTechniquesHub": {
+      "activeRecallFlashcards": [
+        {
+          "front": "¿Cuánto vale lim_{x -> 2} (x² - 4) / (4x² + 4x - 24)?",
+          "back": "Factorizando (x-2)(x+2) / [4(x-2)(x+3)], en x = 2 vale 4 / 20 = 1/5."
+        },
+        {
+          "front": "¿Cuál es la derivada de Sen(ArcSen[Cos(x) + x·Tang(x)])?",
+          "back": "Como Sen(ArcSen(u)) = u, su derivada directa es -Sen(x) + Tang(x) + x·Sec²(x)."
+        }
+      ],
+      "cornellSynthesis": {
+        "cues": [
+          "Teclas & Raíces",
+          "Inecuaciones 2do parcial",
+          "Transformadas T",
+          "Límites y Derivadas"
+        ],
+        "notes": [
+          "1. Chequear siempre cada solución obtenida en ecuaciones con (·)² o √.",
+          "2. Usar Graficador Paso a Paso (Alson) para verificar cortes y asíntotas de curvas compuestas."
+        ],
+        "summary": "Guía maestra alineada al 100% con los 3 juegos reales de exámenes parciales de Matemática I UCV."
+      },
+      "conceptMapNodes": "3 Juegos de Parciales Alson\n  ├── Parcial 1 (Cotas, Caminos, Teclas Tang/Cos², Curvas intermedias)\n  ├── Parcial 2 (Recta-Hipérbola, Inecuaciones, Transformadas T)\n  └── Parcial 3 (Límites ±∞ y 0/0, Trozos, Derivación logarítmica y tangentes)"
+    },
+    "generatedQuestions": [
+      {
+        "area": "Matemática I · Cátedra Pedro Alson (UCV Ciencias)",
+        "tema": "Inecuaciones con Valor Absoluto (Parcial 2)",
+        "tipo": "opcion_multiple",
+        "pregunta": "¿Qué valores de $a > 0$ y $b$ garantizan que la solución de $|ax + b| < 3$ sea $(2, 5)$?",
+        "opciones": [
+          "$a = 2,\\; b = -7$",
+          "$a = 1,\\; b = -3.5$",
+          "$a = 2,\\; b = 7$",
+          "$a = 3,\\; b = -10.5$"
+        ],
+        "correcta": "$a = 2,\\; b = -7$",
+        "justificacion": "**Resolución:** $(2, 5) \\iff |x - 7/2| < 3/2 \\iff |2x - 7| < 3$."
+      }
+    ],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG["santiago-mat1-rectas-hiperbolas"] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-mat1-inecuaciones"]
+      ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-mat1-inecuaciones"]]
+      : [],
+    researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-mat1-inecuaciones"],
   }
 ];

@@ -55,8 +55,8 @@ export const plannerService = {
           const parsed: EvaluationEvent[] = JSON.parse(data);
           if (Array.isArray(parsed) && parsed.length > 0) {
             const hasEnrichedData = parsed.some((e) => e.guideId || e.researchPrompt || e.multimediaResources);
-            const hasNewCurriculum = parsed.some((e) => e.id.includes('mat1') || e.id.includes('qgi'));
-            if (hasNewCurriculum && hasEnrichedData && parsed.length >= SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS.length) {
+            const hasOfficial22026 = parsed.some((e) => e.id.includes('22026'));
+            if (hasOfficial22026 && hasEnrichedData && parsed.length >= SANTIAGO_SEMESTER_1_DEFAULT_EVALUATIONS.length) {
               return parsed;
             }
             // Fusionar con el catálogo enriquecido del nuevo pensum preservando notas y calificaciones del usuario

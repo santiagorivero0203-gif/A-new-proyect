@@ -1893,5 +1893,256 @@ export const SANTIAGO_QUIMICA1_GUIDES: DeconstructedAcademicGuide[] = [
       ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-disoluciones-coligativas"]]
       : [],
     researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-disoluciones-coligativas"],
+  },
+  {
+    "id": "santiago-qgi-nomenclatura-eb2026-guide",
+    "evaluationEventId": "santiago-qgi-22026-quiz-1",
+    "guideMetadata": {
+      "title": "Principios de Química I · Guía PQI EB (2026) & Preparaduría 1: Nomenclatura Inorgánica y Diagnóstico de Fórmulas",
+      "area": "Principios de Química I · Código 3401 (UCV Ciencias)",
+      "summary": "Síntesis oficial de la Unidad Docente de Principios de Química UCV (EB/eb 2025–2026) y los 3 talleres de Preparaduría N.° 1: 8 reglas de n.o., secuencia IUPAC, sistemas Sistemática/Stock/Tradicional/Ewens-Bassett, peróxidos, oxoácidos, sales ácidas, sales hidratadas y protocolo de corrección de fórmulas."
+    },
+    "phenomenonAndTheory": "### 1. Las 8 Reglas Oficiales del Número de Oxidación (Guía PQI EB 2026)\n\n• **Sustancias libres e iones monoatómicos:** Todo elemento libre ($\mathrm{Ca}, \mathrm{He}, \mathrm{N_2}, \mathrm{P_4}, \mathrm{S_8}, \mathrm{O_3}$) tiene $\\mathrm{n.o.} = 0$. Un ion monoatómico iguala su carga real ($\\mathrm{S^{2-}} = -2$, $\\mathrm{Zn^{2+}} = +2$).\n• **Hidrógeno y Oxígeno:** $\\mathrm{H}$ es $+1$ salvo en hidruros metálicos ($\\mathrm{NaH, CaH_2, MgH_2, PbH_2, FeH_3, SnH_4}$), donde es $-1$. $\\mathrm{O}$ es $-2$ salvo en peróxidos (dímero $\\mathrm{O_2^{2-}}$ como $\\mathrm{H_2O_2, Na_2O_2, CaO_2}$), donde es $-1$, y $+2$ en $\\mathrm{OF_2}$.\n• **Metales fijos y regla de suma nula:** Alcalinos (Grupo 1) siempre $+1$; alcalinotérreos (Grupo 2) siempre $+2$; $\\mathrm{F}$ siempre $-1$. En toda molécula neutra $\\sum \\nu_i (\\mathrm{n.o.})_i = 0$ y en un ion poliatómico iguala su carga neta.\n\n### 2. Secuencia Oficial IUPAC y Sistemas de Nomenclatura\n\n• **Secuencia de escritura binaria:** $\\mathrm{Ru - Xe - Kr - B - Si - C - Sb - As - P - N - H - Te - Se - S - At - I - Br - Cl - O - F}$. Si hay un metal, va siempre primero a la izquierda. Se lee de derecha a izquierda.\n• **Regla crítica de Stock en la cátedra UCV:** Cuando el catión posee número de oxidación constante (Grupos 1 y 2, $\\mathrm{Al^{3+}, Zn^{2+}, Cd^{2+}, Ag^+, NH_4^+}$), **no se escribe número romano** (ej. $\\mathrm{MgO}$: óxido de magnesio; $\\mathrm{Li_2SO_4}$: sulfato de litio).\n• **Peróxidos, Sales Ácidas y Sales Hidratadas:** El dímero peróxido $\\mathrm{O_2^{2-}}$ no se simplifica con cationes $+1$ ($\\mathrm{Na_2O_2}$) pero sí el subíndice externo con $+2$ ($\\mathrm{CaO_2}$). Los hidratos añaden prefijo multiplicativo + *hidratado* ($\\mathrm{Na_2CO_3 \\cdot 5H_2O}$, $\\mathrm{Co(NO_3)_2 \\cdot 6H_2O}$).",
+    "glossary": [
+      {
+        "term": "Número de Oxidación vs. Valencia",
+        "symbolOrUnit": "\\sum \\nu_i (\\mathrm{n.o.})_i = Q_{\\mathrm{total}}",
+        "definition": "El n.o. lleva signo y es clave en compuestos ternarios/cuaternarios; la valencia es adimensional sin signo."
+      },
+      {
+        "term": "Ion Dímero Peróxido",
+        "symbolOrUnit": "\\mathrm{O_2^{2-}} \\; (\\mathrm{n.o.(O)} = -1)",
+        "definition": "Enlace -O-O- en el cual cada oxígeno actúa con -1 (H2O2, Na2O2, CaO2, MgO2)."
+      },
+      {
+        "term": "Nomenclatura de Ewens–Bassett",
+        "symbolOrUnit": "\\mathrm{Cr_2O_7^{2-}}",
+        "definition": "Indica entre paréntesis la carga neta total del ion con su signo: ion heptaoxodicromato(2-)."
+      },
+      {
+        "term": "Hidrácido vs. Hidruro Gaseoso",
+        "symbolOrUnit": "\\mathrm{HCl(ac)} \\;\\text{vs.}\\; \\mathrm{HCl(g)}",
+        "definition": "En gas se nombra cloruro de hidrógeno; en disolución acuosa (ac/aq) pasa a ácido clorhídrico."
+      }
+    ],
+    "formulasAndStrategies": {
+      "coreFormulas": [
+        {
+          "name": "Protocolo de Corrección de Fórmulas UCV (3 Pasos)",
+          "latex": "\\text{1) Carga del anión / H}^+ \\rightarrow \\text{2) Cruce y MCD} \\rightarrow \\text{3) Validez de n.o. del metal}",
+          "application": "Detecta errores clásicos de examen como H2ClO3, K(HSO4)2, Al4(PO4)5, Cu2O3, Fe2O, Ca2O y MgH."
+        },
+        {
+          "name": "Stock en Oxoácidos (Guía PQI EB pág. 5)",
+          "latex": "\\text{ácido [prefijo]-oxo-[raíz]-ico (n.o. romano)}",
+          "application": "Ejemplo: H2SO4 es ácido tetraoxosulfúrico (VI); HClO es ácido oxoclórico (I)."
+        }
+      ],
+      "mnemonicsAndPatterns": [
+        "Si un elemento tiene valencia fija (Grupos 1, 2, Al, Zn, Cd, Ag, NH4+), omite el número romano en Stock.",
+        "Trampas de Hojas 2 y 3: Cu no tiene +3 (Cu2O3 es falsa), Fe no tiene +1 (Fe2O es falsa), Mg siempre es +2 (MgH -> MgH2).",
+        "Diferencia clave en pizarra: MnO4- es permanganato (-1), mientras MnO4(2-) es manganato (-2); por eso PbMnO4 es manganato de plomo(II)."
+      ]
+    },
+    "stepByStepExamples": [
+      {
+        "title": "Diagnóstico Integral de Fórmulas (Talleres 2 y 3 · Preparaduría 1)",
+        "problemStatement": "Indique si las fórmulas asignadas K(HSO4)2, Al4(PO4)5, Cu2O3 y PbMnO4 son correctas; de no ser así, corríjalas y escriba su nombre.",
+        "deductiveSteps": [
+          "1. K(HSO4)2 -> Incorrecta: K+ es 1+ y el bisulfato HSO4- ya retiene un H+ por lo que su carga es 1-. Se neutralizan 1:1 en KHSO4 (bisulfato de potasio).",
+          "2. Al4(PO4)5 -> Incorrecta: Al3+ y PO4(3-) tienen cargas de magnitud 3 y se simplifican 3:3 -> 1:1 en AlPO4 (fosfato de aluminio).",
+          "3. Cu2O3 -> Incorrecta: el cobre solo tiene n.o. +1 y +2 en óxidos simples (nunca +3). Correcciones válidas: CuO (óxido cúprico) o Cu2O (óxido cuproso).",
+          "4. PbMnO4 -> Correcta si el anión es manganato MnO4(2-) con Mn(+6) y Pb(+2): manganato de plomo(II). Si fuese permanganato sería Pb(MnO4)2."
+        ],
+        "finalResult": "KHSO4 (bisulfato de potasio), AlPO4 (fosfato de aluminio), CuO/Cu2O y PbMnO4 (manganato de plomo II)."
+      }
+    ],
+    "commonErrorsAlerts": [
+      {
+        "trap": "Escribir Ba3(CO3)2 o Ca2O sin simplificar",
+        "correction": "Cuando catión y anión tienen carga de igual magnitud (2+ y 2-), siempre se simplifica a BaCO3 y CaO."
+      },
+      {
+        "trap": "Confundir Na2HSO3 como sal ácida válida",
+        "correction": "HSO3- tiene carga 1-, por lo que con Na+ forma NaHSO3 (bisulfito de sodio), o bien la sal neutra Na2SO3 (sulfito de sodio)."
+      }
+    ],
+    "studyTechniquesHub": {
+      "activeRecallFlashcards": [
+        {
+          "front": "¿Cómo se corrige H2ClO3 y cuál es su nombre Stock según la Guía PQI EB?",
+          "back": "HClO3 (el clorato ClO3- tiene carga 1- porque Cl es +5); nombre Stock: ácido trioxoclórico (V)."
+        },
+        {
+          "front": "¿Cuál es la fórmula del tricloruro de cromo hexahidratado y del sulfato de sodio decahidratado?",
+          "back": "CrCl3 · 6H2O y Na2SO4 · 10H2O."
+        }
+      ],
+      "cornellSynthesis": {
+        "cues": [
+          "8 reglas n.o.",
+          "Secuencia Ru...O-F",
+          "Stock sin romano",
+          "Corrección 3 pasos"
+        ],
+        "notes": [
+          "1. Hidruros metálicos llevan H(-1); peróxidos llevan O(-1).",
+          "2. Metales fijos (1, 2, Al, Zn, Cd, Ag) nunca llevan romano en Stock.",
+          "3. Sales hidratadas unen n H2O con punto medio."
+        ],
+        "summary": "Dominio completo de formulación, oxianiones, hidratos y diagnóstico de trampas de los 3 talleres oficiales de PQ1 UCV."
+      },
+      "conceptMapNodes": "Nomenclatura PQ1 UCV\n  ├── Reglas n.o. (H ±1, O -2/-1, Suma = Q)\n  ├── Sistemas (Sistemática, Stock, Tradicional, Ewens-Bassett)\n  ├── Familias (Óxidos, Peróxidos, Hidruros, Hidróxidos, Oxoácidos, Oxisales, Hidratos)\n  └── Diagnóstico (Carga anión -> Cruce/MCD -> Validez del metal)"
+    },
+    "generatedQuestions": [
+      {
+        "area": "Principios de Química I · Código 3401 (UCV Ciencias)",
+        "tema": "Diagnóstico de Fórmulas (Hoja 3 UCV)",
+        "tipo": "opcion_multiple",
+        "pregunta": "Dada la fórmula asignada $\\mathrm{Al_4(PO_4)_5}$, ¿cuál es el diagnóstico y la corrección química exacta?",
+        "opciones": [
+          "Incorrecta: $\\mathrm{Al^{3+}}$ y $\\mathrm{PO_4^{3-}}$ se simplifican $3:3 \\to 1:1$, dando $\\mathrm{AlPO_4}$ (fosfato de aluminio)",
+          "Correcta tal como está escrita",
+          "Incorrecta: debe ser $\\mathrm{Al_3(PO_4)_2}$",
+          "Incorrecta: debe ser $\\mathrm{Al_2(PO_4)_3}$"
+        ],
+        "correcta": "Incorrecta: $\\mathrm{Al^{3+}}$ y $\\mathrm{PO_4^{3-}}$ se simplifican $3:3 \\to 1:1$, dando $\\mathrm{AlPO_4}$ (fosfato de aluminio)",
+        "justificacion": "**Concepto Fundamental:** Simplificación de cargas cruzadas.\n\n**Resolución:** El aluminio tiene estado fijo $+3$ y el ortofosfato $\\mathrm{PO_4^{3-}}$ tiene carga $-3$. Al tener igual magnitud, la fórmula empírica se simplifica a $\\mathrm{AlPO_4}$."
+      },
+      {
+        "area": "Principios de Química I · Código 3401 (UCV Ciencias)",
+        "tema": "Peróxidos y Oxisales Ácidas (Guía PQI EB)",
+        "tipo": "opcion_multiple",
+        "pregunta": "¿Cuál es el nombre oficial de $\\mathrm{Fe(HSO_4)_2}$ y cuál es el n.o. del oxígeno en el peróxido $\\mathrm{CaO_2}$?",
+        "opciones": [
+          "Bisulfato ferroso / hidrogenosulfato de hierro(II); oxígeno con $\\mathrm{n.o.} = -1$",
+          "Sulfato ferroso; oxígeno con $\\mathrm{n.o.} = -2$",
+          "Bisulfito férrico; oxígeno con $\\mathrm{n.o.} = -1$",
+          "Hidrogenosulfato de hierro(III); oxígeno con $\\mathrm{n.o.} = -2$"
+        ],
+        "correcta": "Bisulfato ferroso / hidrogenosulfato de hierro(II); oxígeno con $\\mathrm{n.o.} = -1$",
+        "justificacion": "**Concepto Fundamental:** Sales ácidas y peróxidos.\n\n**Resolución:** Dos iones $\\mathrm{HSO_4^-}$ ($-1$) neutralizan a $\\mathrm{Fe^{2+}}$ ($+2$), resultando hidrogenosulfato de hierro(II) o bisulfato ferroso. En el peróxido $\\mathrm{CaO_2}$, $\\mathrm{Ca}$ es $+2$ y el dímero $\\mathrm{O_2^{2-}}$ asigna $-1$ a cada oxígeno."
+      }
+    ],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG["santiago-qgi-atomos"] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"]
+      ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"]]
+      : [],
+    researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"],
+  },
+  {
+    "id": "santiago-qgi-conversion-ponderales-guide",
+    "evaluationEventId": "santiago-qgi-22026-parcial-1",
+    "guideMetadata": {
+      "title": "Principios de Química I · Tema 1, Cifras Significativas, Factores de Conversión y Leyes Ponderales",
+      "area": "Principios de Química I · Código 3401 (UCV Ciencias)",
+      "summary": "Integración de Tema 1 (Jennifer Rosales), presentación de Cifras Significativas (Prof. Mary Araujo), los 50 ejercicios de Factores de Conversión al S.I. y la Guía de Leyes Ponderales (Lavoisier, Proust, Dalton y Reactivo Limitante)."
+    },
+    "phenomenonAndTheory": "### 1. Sistema Internacional (SI), Factores de Conversión y Cifras Significativas\n\n• **Unidades fundamentales SI:** Longitud ($\\mathrm{m}$), Masa ($\\mathrm{kg}$), Tiempo ($\\mathrm{s}$), Intensidad luminosa ($\\mathrm{cd}$), Corriente eléctrica ($\\mathrm{A}$), Temperatura ($\\mathrm{K}$) y Cantidad de sustancia ($\\mathrm{mol}$).\n• **Reglas de cifras significativas (Prof. Mary Araujo):** Todo dígito $\\neq 0$ y los ceros intermedios son significativos. Los ceros a la izquierda nunca cuentan. En números $> 1$, los ceros a la derecha del punto decimal sí cuentan. En producto/cociente manda el menor número de c.s.; en suma/resta manda el menor número de decimales.\n• **Factores de conversión compuestos:** Al convertir áreas o aceleraciones cuadráticas ($\\mathrm{cm^2 \\to m^2}$, $\\mathrm{min^2 \\to s^2}$), el factor lineal se eleva exactamente a la misma potencia ($1\\,\\mathrm{m^2} = 10^4\\,\\mathrm{cm^2}$, $1\\,\\mathrm{min^2} = 3600\\,\\mathrm{s^2}$).\n\n### 2. Leyes Ponderales y Reactivo Limitante\n\n• **Lavoisier (Conservación de la masa):** La masa total de reactivos consumidos iguala exactamente la masa de productos formados.\n• **Proust (Proporciones definidas):** Un compuesto puro conserva siempre fija la razón de masas entre sus elementos ($m_A/m_B = \\text{cte}$).\n• **Dalton (Proporciones múltiples):** Si dos elementos forman más de un compuesto, las masas de uno que se combinan con una masa fija del otro guardan una relación de números enteros pequeños (ej. $4:3$).",
+    "glossary": [
+      {
+        "term": "Exactitud vs. Precisión",
+        "symbolOrUnit": "\\bar{x} \\;\\text{vs.}\\; x_{\\mathrm{real}}",
+        "definition": "La exactitud mide cercanía al valor verdadero; la precisión mide concordancia entre mediciones repetidas."
+      },
+      {
+        "term": "Propiedades Intensivas vs. Extensivas",
+        "symbolOrUnit": "\\rho = m/V",
+        "definition": "Las intensivas (densidad, temperatura, color) no dependen de la masa; las extensivas (masa, volumen, longitud) sí."
+      },
+      {
+        "term": "Reactivo Limitante",
+        "symbolOrUnit": "\\text{Se consume } 100\\%",
+        "definition": "Reactivo que se agota primero según la proporción fija de Proust y detiene la reacción."
+      }
+    ],
+    "formulasAndStrategies": {
+      "coreFormulas": [
+        {
+          "name": "Análisis Dimensional Encadenado",
+          "latex": "\\text{unidad dada} \\times \\left(\\frac{\\text{unidad buscada}}{\\text{unidad dada}}\\right)^n = \\text{unidad buscada}",
+          "application": "Convierte magnitudes compuestas como g/cm², mm/min² y cg·cm²/s² al Sistema Internacional."
+        },
+        {
+          "name": "Proporción de Proust y Exceso",
+          "latex": "P_{A/B} = \\frac{m_A}{m_B} = \\text{cte}, \\qquad m_{\\text{exceso}} = m_{\\text{inicial}} - m_{\\text{consumida}}",
+          "application": "Identifica el reactivo limitante sin necesidad de masas molares cuando se da la proporción en masa."
+        }
+      ],
+      "mnemonicsAndPatterns": [
+        "1 g/cm³ = 1 g/mL = 1000 kg/m³; 1 ha = 10⁴ m²; T(K) = T(°C) + 273.",
+        "Para hallar el limitante por proporciones ponderales, prueba cuánto de B exige todo A; si supera lo disponible, A está en exceso y B es el limitante."
+      ]
+    },
+    "stepByStepExamples": [
+      {
+        "title": "Conversión Compuesta + Reactivo Limitante Ponderal (Fuentes PQ1)",
+        "problemStatement": "a) Convierta 6,2 mm/min² a m/s². b) El compuesto NF3 tiene 19,7% de N y 80,3% de F. Determine la masa de NF3 formada con 10,0 g de N y 45,0 g de F.",
+        "deductiveSteps": [
+          "a) 1 mm = 10⁻³ m y 1 min² = (60 s)² = 3600 s². Entonces 6,2 × 10⁻³ / 3600 = 1,72 × 10⁻⁶ m/s².",
+          "b) Por Proust, 19,7 g de N consumen 80,3 g de F. Luego 10,0 g de N exigen 10,0 × (80,3 / 19,7) = 40,8 g de F.",
+          "Como disponemos de 45,0 g de F (sobran 4,2 g), el nitrógeno es el reactivo limitante.",
+          "Por Lavoisier, la masa total de NF3 formada es 10,0 g + 40,8 g = 50,8 g."
+        ],
+        "finalResult": "a) 1,72 × 10⁻⁶ m/s²; b) 50,8 g de NF3 (N limitante, 4,2 g de F en exceso)."
+      }
+    ],
+    "commonErrorsAlerts": [
+      {
+        "trap": "Sumar directamente 10,0 g + 45,0 g = 55,0 g en reactivo limitante",
+        "correction": "La ley de conservación aplica solo a las masas que REALMENTE reaccionan según la proporción de Proust, nunca al exceso sobrante."
+      },
+      {
+        "trap": "Olvidar elevar al cuadrado los prefijos en cm² o min²",
+        "correction": "1 m = 100 cm implica 1 m² = 100² cm² = 10⁴ cm²."
+      }
+    ],
+    "studyTechniquesHub": {
+      "activeRecallFlashcards": [
+        {
+          "front": "¿A cuántos kg·m²/s² equivale 25 cg·cm²/s² (Bloque 4)?",
+          "back": "25 × 10⁻⁵ kg × 10⁻⁴ m² / s² = 2,5 × 10⁻⁸ kg·m²/s²."
+        },
+        {
+          "front": "¿Cuántas cifras significativas tiene 0,004050?",
+          "back": "4 cifras significativas (el 4, el 0 intermedio, el 5 y el 0 final tras el decimal)."
+        }
+      ],
+      "cornellSynthesis": {
+        "cues": [
+          "SI & Prefijos",
+          "Cifras significativas",
+          "Proust & Dalton",
+          "Reactivo limitante"
+        ],
+        "notes": [
+          "1. Todo factor de conversión con exponente afecta tanto al número como a la unidad.",
+          "2. En Ley de Dalton, fijar la masa de un elemento revela fracciones enteras simples."
+        ],
+        "summary": "Base metrológica y ponderal calibrada con las guías oficiales de Química I UCV."
+      },
+      "conceptMapNodes": "Tema 1 & Leyes Ponderales\n  ├── Unidades SI & Prefijos (T a p)\n  ├── Cifras Significativas (Suma/Resta vs Mult/Div)\n  ├── Factores de Conversión (Bloques 1–5)\n  └── Ponderales (Lavoisier, Proust, Dalton, Limitante)"
+    },
+    "generatedQuestions": [
+      {
+        "area": "Principios de Química I · Código 3401 (UCV Ciencias)",
+        "tema": "Factores de Conversión (Bloque 1)",
+        "tipo": "opcion_multiple",
+        "pregunta": "Al convertir $45\\,\\mathrm{m/s^2}$ a $\\mathrm{cm/min^2}$, ¿qué resultado se obtiene?",
+        "opciones": [
+          "$1.62 \\times 10^7\\,\\mathrm{cm/min^2}$",
+          "$2.7 \\times 10^5\\,\\mathrm{cm/min^2}$",
+          "$1.62 \\times 10^5\\,\\mathrm{cm/min^2}$",
+          "$7.5 \\times 10^1\\,\\mathrm{cm/min^2}$"
+        ],
+        "correcta": "$1.62 \\times 10^7\\,\\mathrm{cm/min^2}$",
+        "justificacion": "**Resolución:** $45 \\times 100\\,\\frac{\\mathrm{cm}}{\\mathrm{m}} \\times 3600\\,\\frac{\\mathrm{s^2}}{\\mathrm{min^2}} = 1.62 \\times 10^7\\,\\mathrm{cm/min^2}$."
+      }
+    ],
+    multimediaResources: SANTIAGO_MULTIMEDIA_CATALOG["santiago-qgi-propiedades"] ?? [],
+    researchPrompts: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"]
+      ? [SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"]]
+      : [],
+    researchPrompt: SANTIAGO_RESEARCH_PROMPTS["santiago-prompt-qgi-medidas"],
   }
 ];

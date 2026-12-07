@@ -5,6 +5,12 @@ import {
   ALL_ANDRES_QUESTIONS,
   ANDRES_INTEGRAL_EXAM_QUESTIONS,
 } from '../../../data/andres_curriculum_hub';
+import {
+  ALL_MAFE_QUESTIONS,
+  MODERN_DESIGN_BLOCK1_QUESTIONS,
+  MODERN_DESIGN_BLOCK2_QUESTIONS,
+  MODERN_DESIGN_HISTORY_QUESTIONS,
+} from '../../../data/mafe_curriculum_hub';
 import type { ExamConfig } from '../../../types/exam.types';
 
 interface QuickExamWidgetProps {
@@ -19,10 +25,47 @@ export const QuickExamWidget: React.FC<QuickExamWidgetProps> = ({
   const { user, academicProfile } = useAuth();
   const isAndres =
     academicProfile === 'andres_bachillerato_1' || user?.academic_profile === 'andres_bachillerato_1';
+  const isMafe =
+    academicProfile === 'mafe_diseno_ucab' || user?.academic_profile === 'mafe_diseno_ucab';
 
   const handleLaunch = (mode: 'UNIVERSITY_EXAM' | 'HIGH_SCHOOL_EXAM' | 'QUICK_PRACTICE') => {
     let config: ExamConfig;
-    if (isAndres) {
+    if (isMafe) {
+      if (mode === 'UNIVERSITY_EXAM') {
+        config = {
+          mode: 'UNIVERSITY_EXAM',
+          title: 'Evolución del Diseño Moderno (1890–1980) · Quiz Completo',
+          subject: 'Diseño',
+          totalQuestions: MODERN_DESIGN_HISTORY_QUESTIONS.length,
+          timeLimitSeconds: 45 * 60,
+          allowPause: true,
+          shuffleQuestions: true,
+          customQuestions: MODERN_DESIGN_HISTORY_QUESTIONS,
+        };
+      } else if (mode === 'HIGH_SCHOOL_EXAM') {
+        config = {
+          mode: 'UNIVERSITY_EXAM',
+          title: 'Diseño Moderno · Bloque I: Entreguerras (1890–1939)',
+          subject: 'Diseño',
+          totalQuestions: MODERN_DESIGN_BLOCK1_QUESTIONS.length,
+          timeLimitSeconds: 25 * 60,
+          allowPause: true,
+          shuffleQuestions: false,
+          customQuestions: MODERN_DESIGN_BLOCK1_QUESTIONS,
+        };
+      } else {
+        config = {
+          mode: 'QUICK_PRACTICE',
+          title: 'Diseño Moderno · Bloque II: Guerra Fría y Posguerra (1945–1980)',
+          subject: 'Diseño',
+          totalQuestions: MODERN_DESIGN_BLOCK2_QUESTIONS.length,
+          timeLimitSeconds: 25 * 60,
+          allowPause: true,
+          shuffleQuestions: false,
+          customQuestions: MODERN_DESIGN_BLOCK2_QUESTIONS,
+        };
+      }
+    } else if (isAndres) {
       if (mode === 'UNIVERSITY_EXAM') {
         config = {
           mode: 'HIGH_SCHOOL_EXAM',
@@ -118,14 +161,20 @@ export const QuickExamWidget: React.FC<QuickExamWidgetProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-xs font-semibold text-slate-900 font-sans truncate">
-                  {isAndres ? 'Gran Simulacro Integral (36Q)' : 'Examen Universitario'}
+                  {isMafe
+                    ? `Diseño Moderno 1890–1980 (${MODERN_DESIGN_HISTORY_QUESTIONS.length}Q)`
+                    : isAndres
+                    ? 'Gran Simulacro Integral (36Q)'
+                    : 'Examen Universitario'}
                 </p>
                 <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
-                  60 min
+                  {isMafe ? '45 min' : '60 min'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                {isAndres
+                {isMafe
+                  ? 'Loos, Werkbund, AEG, Bauhaus, Guerra Fría, Dieter Rams, Estilo Suizo'
+                  : isAndres
                   ? '36 preguntas de todas tus 12 unidades escolares'
                   : 'Cálculo diferencial, vectores ℝ³ y dinámica newtoniana'}
               </p>
@@ -144,14 +193,20 @@ export const QuickExamWidget: React.FC<QuickExamWidgetProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-xs font-semibold text-slate-900 font-sans truncate">
-                  {isAndres ? 'Práctica Intensiva (20Q)' : 'Examen de Bachillerato'}
+                  {isMafe
+                    ? `Bloque I: Entreguerras (${MODERN_DESIGN_BLOCK1_QUESTIONS.length}Q)`
+                    : isAndres
+                    ? 'Práctica Intensiva (20Q)'
+                    : 'Examen de Bachillerato'}
                 </p>
                 <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
-                  {isAndres ? '40 min' : '45 min'}
+                  {isMafe ? '25 min' : isAndres ? '40 min' : '45 min'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                {isAndres
+                {isMafe
+                  ? 'Adolf Loos, Taylor, Ford, Behrens AEG, De Stijl, VKhUTEMAS y Bauhaus'
+                  : isAndres
                   ? '20 preguntas aleatorias de Matemática, Biología, Física y Lenguaje'
                   : 'Química, biología, matemática y razonamiento verbal'}
               </p>
@@ -170,14 +225,20 @@ export const QuickExamWidget: React.FC<QuickExamWidgetProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-xs font-semibold text-slate-900 font-sans truncate">
-                  {isAndres ? 'Quiz de Repaso (12Q)' : 'Cuestionario Rápido'}
+                  {isMafe
+                    ? `Bloque II: Guerra Fría (${MODERN_DESIGN_BLOCK2_QUESTIONS.length}Q)`
+                    : isAndres
+                    ? 'Quiz de Repaso (12Q)'
+                    : 'Cuestionario Rápido'}
                 </p>
                 <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-medium">
-                  {isAndres ? '20 min' : '15 min'}
+                  {isMafe ? '25 min' : isAndres ? '20 min' : '15 min'}
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                {isAndres
+                {isMafe
+                  ? `EE.UU. vs URSS, Populuxe, Dieter Rams, Estilo Suizo y Dior vs Quant (${ALL_MAFE_QUESTIONS.length} total)`
+                  : isAndres
                   ? `Práctica ágil de 12 preguntas de tu banco de ${ALL_ANDRES_QUESTIONS.length} reactivos`
                   : 'Práctica ágil de 4 preguntas de fijación conceptual'}
               </p>

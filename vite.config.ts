@@ -37,6 +37,9 @@ export default defineConfig({
           if (id.includes('questionBank')) {
             return 'data-question-bank';
           }
+          if (id.includes('masteryEngine') || id.includes('components/academic/mastery')) {
+            return 'mastery-engine';
+          }
           if (id.includes('UCVInteractiveLabs') || id.includes('MathAlgebraView') || id.includes('ScienceLabView')) {
             return 'academic-labs';
           }

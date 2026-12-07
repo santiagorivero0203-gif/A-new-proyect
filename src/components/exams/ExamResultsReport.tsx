@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
-import type { ExamReport } from '../../types/exam.types';
+import type { ExamReport, Question } from '../../types/exam.types';
+import { useAuth } from '../../context/AuthContext';
 import { renderLatex } from '../../utils/latexRenderer';
 import { CheckCircleIcon, TrophyIcon, RotateCcwIcon } from '../common/Icons';
 import { notificationService } from '../../services/notificationService';
+import { CartesianGraphCanvas } from '../academic/mastery/CartesianGraphCanvas';
 
 interface ExamResultsReportProps {
   report: ExamReport;
   onRetake: () => void;
+  onRetryIncorrect?: (failedQuestions: Question[]) => void;
   onNewExam: () => void;
 }
 
 export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
   report,
   onRetake,
+  onRetryIncorrect,
   onNewExam,
 }) => {
+  const { user } = useAuth();
   const [filterMode, setFilterMode] = useState<'ALL' | 'INCORRECT' | 'CORRECT'>('ALL');
+  const failedQuestions = report.questions.filter(
+    (q) => report.userAnswers[q.id] !== q.correctOptionId
+  );
 
   const formatSeconds = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -145,7 +153,7 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
             <button
               onClick={() => {
                 notificationService.scheduleSpacedRepetition(
-                  'santiago_fisica_ucv',
+                  user?.academic_profile || user?.id || 'santiago_fisica_ucv',
                   report.examTitle,
                   report.questions[0]?.subject || 'Matemática',
                   report.percentage
@@ -249,6 +257,12 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
                   dangerouslySetInnerHTML={{ __html: renderLatex(q.questionText, false) }}
                 />
 
+                {q.cartesianScene && (
+                  <div className="max-w-md mx-auto my-3">
+                    <CartesianGraphCanvas scene={q.cartesianScene} disabled />
+                  </div>
+                )}
+
                 {q.latexFormula && (
                   <div
                     className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl text-center text-slate-900 font-serif my-2 text-xs"
@@ -263,10 +277,16 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
                       Tu Selección:
                     </p>
                     {userOpt ? (
-                      <p
-                        className="font-medium"
-                        dangerouslySetInnerHTML={{ __html: renderLatex(userOpt.text, false) }}
-                      />
+                      <div className="font-medium space-y-0.5 overflow-x-auto">
+                        {userOpt.latex && userOpt.text && !userOpt.text.includes(userOpt.latex) && (
+                          <p className="text-[11px] opacity-80">{userOpt.text}</p>
+                        )}
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: renderLatex(userOpt.latex || userOpt.text, false),
+                          }}
+                        />
+                      </div>
                     ) : (
                       <p className="font-medium">No seleccionada</p>
                     )}
@@ -276,10 +296,18 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
                     <p className="font-bold text-[10px] uppercase tracking-wider mb-0.5 text-emerald-700">
                       Respuesta Correcta Oficial:
                     </p>
-                    <p
-                      className="font-medium"
-                      dangerouslySetInnerHTML={{ __html: renderLatex(correctOpt?.text || '', false) }}
-                    />
+                    {correctOpt && (
+                      <div className="font-medium space-y-0.5 overflow-x-auto">
+                        {correctOpt.latex && correctOpt.text && !correctOpt.text.includes(correctOpt.latex) && (
+                          <p className="text-[11px] opacity-80">{correctOpt.text}</p>
+                        )}
+                        <div
+                          dangerouslySetInnerHTML={{
+                            __html: renderLatex(correctOpt.latex || correctOpt.text || '', false),
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -293,11 +321,22 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
                     className="text-xs text-slate-600 leading-relaxed font-sans"
                     dangerouslySetInnerHTML={{ __html: renderLatex(q.explanation, false) }}
                   />
-                  {q.explanationLatex && (
-                    <div
-                      className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-center text-xs font-serif text-slate-800"
-                      dangerouslySetInnerHTML={{ __html: renderLatex(q.explanationLatex, true) }}
-                    />
+                  {q.explanationStepsLatex && q.explanationStepsLatex.length > 0 ? (
+                    <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl space-y-1 text-xs font-serif text-slate-800 overflow-x-auto">
+                      {q.explanationStepsLatex.map((st, sIdx) => (
+                        <div
+                          key={sIdx}
+                          dangerouslySetInnerHTML={{ __html: renderLatex(st, false) }}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    q.explanationLatex && (
+                      <div
+                        className="p-2.5 bg-white border border-slate-200/60 rounded-xl text-center text-xs font-serif text-slate-800"
+                        dangerouslySetInnerHTML={{ __html: renderLatex(q.explanationLatex, true) }}
+                      />
+                    )
                   )}
                 </div>
               </div>
@@ -307,14 +346,25 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
       </div>
 
       {/* Botones de Acción Final */}
-      <div className="p-4 app-card flex items-center justify-between gap-4">
+      <div className="p-4 app-card flex flex-wrap items-center justify-between gap-3">
         <button onClick={onNewExam} className="btn-secondary text-xs">
           ← Elegir Otra Evaluación
         </button>
-        <button onClick={onRetake} className="btn-brand text-xs flex items-center gap-2">
-          <RotateCcwIcon className="w-4 h-4" />
-          <span>Repetir este Examen</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onRetryIncorrect && failedQuestions.length > 0 && (
+            <button
+              onClick={() => onRetryIncorrect(failedQuestions)}
+              className="py-2 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all"
+            >
+              <RotateCcwIcon className="w-3.5 h-3.5" />
+              <span>Reintentar solo errores ({failedQuestions.length})</span>
+            </button>
+          )}
+          <button onClick={onRetake} className="btn-brand text-xs flex items-center gap-2">
+            <RotateCcwIcon className="w-4 h-4" />
+            <span>Repetir este Examen</span>
+          </button>
+        </div>
       </div>
     </div>
   );

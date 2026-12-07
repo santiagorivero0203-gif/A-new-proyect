@@ -12,17 +12,24 @@
  */
 
 import React, { useState } from 'react';
-import { Calculator, Compass, Binary } from 'lucide-react';
+import { Calculator, Compass, Binary, Sparkles } from 'lucide-react';
 import { ScientificCalculator } from '../dashboards/ScientificCalculator';
 import { LinearEquationSolver } from './LinearEquationSolver';
 import { VectorCalculatorWidget } from './VectorCalculatorWidget';
+import { MasteryPracticeStudio } from '../academic/mastery/MasteryPracticeStudio';
 
-type MathSubTab = 'CALCULATOR' | 'EQUATIONS' | 'VECTORS';
+type MathSubTab = 'CALCULATOR' | 'EQUATIONS' | 'VECTORS' | 'MASTERY_MATH';
 
 export const MathAlgebraView: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<MathSubTab>('CALCULATOR');
+  const [activeTab, setActiveTab] = useState<MathSubTab>('MASTERY_MATH');
 
   const subTabs = [
+    {
+      id: 'MASTERY_MATH' as MathSubTab,
+      label: 'Funciones & Plano Cartesiano (5,000+)',
+      subtitle: 'Práctica procedural & gráficas',
+      icon: <Sparkles className="w-4 h-4" />,
+    },
     {
       id: 'CALCULATOR' as MathSubTab,
       label: 'Calculadora Científica',
@@ -89,6 +96,7 @@ export const MathAlgebraView: React.FC = () => {
 
       {/* Renderizado de la Herramienta Seleccionada */}
       <div className="transition-opacity duration-200">
+        {activeTab === 'MASTERY_MATH' && <MasteryPracticeStudio initialFocus="MATH" />}
         {activeTab === 'CALCULATOR' && (
           <div className="max-w-2xl mx-auto">
             <ScientificCalculator isEmbedded={false} />

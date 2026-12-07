@@ -13,18 +13,25 @@
  */
 
 import React, { useState } from 'react';
-import { FlaskConical, Atom, Dna, Droplets } from 'lucide-react';
+import { FlaskConical, Atom, Dna, Droplets, Sparkles } from 'lucide-react';
 import { StoichiometryBalancer } from '../tools/StoichiometryBalancer';
 import { InteractivePeriodicTable } from '../tools/InteractivePeriodicTable';
 import { PhMolarityCalculator } from '../tools/PhMolarityCalculator';
 import { MendelianGeneticsSimulator } from '../tools/MendelianGeneticsSimulator';
+import { MasteryPracticeStudio } from './mastery/MasteryPracticeStudio';
 
-type ScienceSubTab = 'STOICH' | 'PERIODIC' | 'PH_MOL' | 'GENETICS';
+type ScienceSubTab = 'STOICH' | 'PERIODIC' | 'PH_MOL' | 'GENETICS' | 'MASTERY_CHEM';
 
 export const ScienceLabView: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ScienceSubTab>('STOICH');
+  const [activeTab, setActiveTab] = useState<ScienceSubTab>('MASTERY_CHEM');
 
   const subTabs = [
+    {
+      id: 'MASTERY_CHEM' as ScienceSubTab,
+      label: 'Elementos & Nomenclatura (5,000+)',
+      subtitle: 'Práctica procedural SM-2',
+      icon: <Sparkles className="w-4 h-4" />,
+    },
     {
       id: 'STOICH' as ScienceSubTab,
       label: 'Estequiometría',
@@ -97,6 +104,7 @@ export const ScienceLabView: React.FC = () => {
 
       {/* Renderizado de la Herramienta Seleccionada */}
       <div className="transition-opacity duration-200">
+        {activeTab === 'MASTERY_CHEM' && <MasteryPracticeStudio initialFocus="CHEMISTRY" />}
         {activeTab === 'STOICH' && <StoichiometryBalancer />}
         {activeTab === 'PERIODIC' && <InteractivePeriodicTable />}
         {activeTab === 'PH_MOL' && <PhMolarityCalculator />}

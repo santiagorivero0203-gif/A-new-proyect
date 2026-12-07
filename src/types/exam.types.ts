@@ -1,4 +1,5 @@
 import type { AcademicProfileId } from './index';
+import type { CartesianSceneSpec } from './masteryEngine.types';
 
 export type AcademicSubject =
   | 'Matemática'
@@ -27,6 +28,10 @@ export interface Question {
   correctOptionId: string;
   explanation: string;
   explanationLatex?: string;
+  /** Escena cartesiana o vectorial interactiva asociada al reactivo. */
+  cartesianScene?: CartesianSceneSpec;
+  /** Desarrollo paso a paso en LaTeX para el informe pedagógico final. */
+  explanationStepsLatex?: string[];
   sourceExam?: string;
 }
 

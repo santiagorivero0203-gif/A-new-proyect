@@ -23,6 +23,7 @@ import {
   ALL_MAFE_DECONSTRUCTED_GUIDES,
   ALL_MAFE_QUESTIONS,
   DESIGN_THEORY_QUESTIONS,
+  MODERN_DESIGN_HISTORY_QUESTIONS,
   NOTION_COLOR_QUESTIONS,
   NOTION_MATH_QUESTIONS,
 } from '../../data/mafe_curriculum_hub';
@@ -50,6 +51,7 @@ import {
 } from '../../data/writtenExams';
 import type { WrittenExamDocument } from '../../types/writtenExamDocument.types';
 import { WrittenExamDocumentModal } from '../exams/WrittenExamDocumentModal';
+import { ShareQuizButton } from '../common/ShareQuizButton';
 
 export interface AcademicGuidesViewProps {
   onStartExamWithQuestions?: (questions: Question[], title: string) => void;
@@ -186,7 +188,9 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
 
     // Salvaguarda: si la guía no produjo preguntas, enlazar directamente con su banco oficial
     if (!questions || questions.length === 0) {
-      if (guide.id === 'mafe-design-theory-official') {
+      if (guide.id === 'mafe-historia-diseno-moderno-1890-1980') {
+        questions = [...MODERN_DESIGN_HISTORY_QUESTIONS];
+      } else if (guide.id === 'mafe-design-theory-official') {
         questions = [...DESIGN_THEORY_QUESTIONS];
       } else if (guide.id === 'mafe-color-clase4-ucab') {
         questions = [...NOTION_COLOR_QUESTIONS];
@@ -545,6 +549,14 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                         <PlayIcon className="w-3.5 h-3.5 text-white" />
                         <span>Examen</span>
                       </button>
+
+                      {guide.id && (
+                        <ShareQuizButton
+                          descriptor={{ kind: 'GUIDE', guideId: guide.id }}
+                          shareTitle={`Quiz: ${guide.guideMetadata.title}`}
+                          variant="icon"
+                        />
+                      )}
                     </div>
 
                     <button
@@ -716,6 +728,14 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                       <PlayIcon className="w-3.5 h-3.5 text-white" />
                       <span>Simular</span>
                     </button>
+
+                    {guide.id && (
+                      <ShareQuizButton
+                        descriptor={{ kind: 'GUIDE', guideId: guide.id }}
+                        shareTitle={`Quiz: ${guide.guideMetadata.title}`}
+                        variant="icon"
+                      />
+                    )}
                   </div>
 
                   <button
@@ -864,6 +884,14 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                       <PlayIcon className="w-3.5 h-3.5 text-white" />
                       <span>Examen ({guide.generatedQuestions?.length || 16})</span>
                     </button>
+
+                    {guide.id && (
+                      <ShareQuizButton
+                        descriptor={{ kind: 'GUIDE', guideId: guide.id }}
+                        shareTitle={`Quiz: ${guide.guideMetadata.title}`}
+                        variant="icon"
+                      />
+                    )}
                   </div>
 
                   <button
@@ -946,6 +974,14 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                       <PlayIcon className="w-3.5 h-3.5 text-white" />
                       <span>Simular</span>
                     </button>
+
+                    {guide.id && (
+                      <ShareQuizButton
+                        descriptor={{ kind: 'GUIDE', guideId: guide.id }}
+                        shareTitle={`Quiz: ${guide.guideMetadata.title}`}
+                        variant="icon"
+                      />
+                    )}
 
                     <button
                       onClick={() => guide.id && handleDeleteDeconstructed(guide.id)}

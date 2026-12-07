@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import type { Question } from '../../types/exam.types';
 import { renderLatex } from '../../utils/latexRenderer';
+import { CartesianGraphCanvas } from '../academic/mastery/CartesianGraphCanvas';
 
 interface ExamQuestionCardProps {
   question: Question;
@@ -58,6 +59,12 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = memo(
             }}
           />
 
+          {question.cartesianScene && (
+            <div className="max-w-lg mx-auto">
+              <CartesianGraphCanvas scene={question.cartesianScene} />
+            </div>
+          )}
+
           {question.latexFormula && (
             <div
               className="p-4 bg-slate-50 border border-slate-200/80 rounded-2xl text-center text-slate-900 font-serif"
@@ -72,6 +79,9 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = memo(
         <div className="space-y-3 pt-2">
           {question.options.map((opt) => {
             const isSelected = selectedAnswer === opt.id;
+            const optionHtml = opt.latex
+              ? renderLatex(opt.latex, false)
+              : renderLatex(opt.text, false);
             return (
               <div
                 key={opt.id}
@@ -82,12 +92,12 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = memo(
                     : 'bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/50 text-slate-700'
                 }`}
               >
-                <div
-                  className="text-sm font-sans flex-1"
-                  dangerouslySetInnerHTML={{
-                    __html: renderLatex(opt.text, false),
-                  }}
-                />
+                <div className="text-sm font-sans flex-1 space-y-1 overflow-x-auto">
+                  {opt.latex && opt.text && !opt.text.includes(opt.latex) && (
+                    <div className="text-xs text-slate-500">{opt.text}</div>
+                  )}
+                  <div dangerouslySetInnerHTML={{ __html: optionHtml }} />
+                </div>
 
                 <div
                   className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ml-4 transition-all ${
@@ -114,7 +124,8 @@ export const ExamQuestionCard: React.FC<ExamQuestionCardProps> = memo(
       prevProps.selectedAnswer === nextProps.selectedAnswer &&
       prevProps.isFlagged === nextProps.isFlagged &&
       prevProps.question.questionText === nextProps.question.questionText &&
-      prevProps.question.latexFormula === nextProps.question.latexFormula
+      prevProps.question.latexFormula === nextProps.question.latexFormula &&
+      prevProps.question.cartesianScene === nextProps.question.cartesianScene
     );
   }
 );

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { ExamProvider, useExam } from './context/ExamContext';
@@ -9,6 +9,12 @@ import { StudentAuthPortal } from './components/auth/StudentAuthPortal';
 import { AuthModal } from './components/auth/AuthModal';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ViewLoadingSkeleton } from './components/common/ViewLoadingSkeleton';
+import {
+  clearQuizShareParamsFromUrl,
+  parseQuizShareParams,
+  resolveSharedQuiz,
+  type SharedQuizDescriptor,
+} from './utils/quizShareLinks';
 
 // ==============================================================================
 // CARGA PEREZOSA (CODE-SPLITTING DINÁMICO)
@@ -48,6 +54,11 @@ const MathAlgebraView = lazy(() =>
 const UCVIntroCourseHub = lazy(() =>
   import('./components/academic/UCVIntroCourseHub').then((m) => ({ default: m.UCVIntroCourseHub }))
 );
+const SharedQuizStandaloneView = lazy(() =>
+  import('./components/exams/SharedQuizStandaloneView').then((m) => ({
+    default: m.SharedQuizStandaloneView,
+  }))
+);
 
 /**
  * Contenido Principal de la Aplicación
@@ -58,6 +69,41 @@ const AppContent: React.FC = () => {
   const { currentTab, navigateToTab } = useNavigation();
   const { startExam, startExamWithQuestions } = useExam();
   const [isSupabaseAuthOpen, setIsSupabaseAuthOpen] = useState(false);
+  const [sharedDescriptor, setSharedDescriptor] = useState<SharedQuizDescriptor | null>(() =>
+    typeof window !== 'undefined' ? parseQuizShareParams(window.location.search) : null
+  );
+
+  const resolvedSharedQuiz = useMemo(
+    () => (sharedDescriptor ? resolveSharedQuiz(sharedDescriptor) : null),
+    [sharedDescriptor]
+  );
+
+  // Si la URL corresponde a un quiz compartido válido, mostrar acceso directo incluso sin sesión
+  if (resolvedSharedQuiz) {
+    return (
+      <ErrorBoundary fallbackTitle="Error al cargar el quiz compartido">
+        <Suspense fallback={<ViewLoadingSkeleton label="Cargando quiz compartido..." />}>
+          <SharedQuizStandaloneView
+            sharedQuiz={resolvedSharedQuiz}
+            isAuthenticated={Boolean(user)}
+            onExitSharedMode={() => {
+              clearQuizShareParamsFromUrl();
+              setSharedDescriptor(null);
+            }}
+            onLaunchInAppSimulator={
+              user
+                ? (config, questions) => {
+                    clearQuizShareParamsFromUrl();
+                    setSharedDescriptor(null);
+                    startExam(config, questions);
+                  }
+                : undefined
+            }
+          />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
 
   // Si no hay sesión activa, mostrar el portal de acceso limpio y selección de cuenta
   if (!user) {
