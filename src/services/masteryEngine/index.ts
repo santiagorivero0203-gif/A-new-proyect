@@ -203,11 +203,15 @@ export const masteryEngineService = {
 
   /**
    * Extrae un lote adaptativo priorizando micro-habilidades vencidas en SM-2,
-   * puntos débiles (menor masteryScore) y ejercicios aún no practicados.
+   * puntos débiles (menor masteryScore) y ejercicios aún no practicados ni repetidos.
    */
   getAdaptiveBatch(
     userId: string,
-    options?: MasteryQueryFilter & { limit?: number; sessionSeed?: number }
+    options?: MasteryQueryFilter & {
+      limit?: number;
+      sessionSeed?: number;
+      excludeVariantIds?: ReadonlySet<string>;
+    }
   ): MasteryExerciseVariant[] {
     const limit = options?.limit ?? 20;
     const pool = this.getAllVariants(options);
@@ -217,6 +221,7 @@ export const masteryEngineService = {
     const now = Date.now();
     const baseSeed = options?.sessionSeed ?? hashSeed(`${userId}-${pool.length}`);
     const preShuffled = shuffleDeterministic(pool, baseSeed);
+    const excluded = options?.excludeVariantIds;
 
     const scored = preShuffled.map((variant, idx) => {
       const rec = skillMap[variant.microSkillId];
@@ -234,6 +239,11 @@ export const masteryEngineService = {
       } else {
         // Dominada: menor prioridad
         priority = 10 + (100 - rec.masteryScore);
+      }
+
+      if (excluded && excluded.has(variant.id)) {
+        // Evitar repetir variantes ya mostradas en sesiones consecutivas mientras haya otras
+        priority -= 250;
       }
 
       return { variant, priority, tieBreaker: idx };

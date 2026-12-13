@@ -5,8 +5,8 @@ import type { UserProfile, AcademicProfileId, MainTabType } from '../types';
  */
 export const DEFAULT_PROFILE_SIDEBAR_TABS: Record<AcademicProfileId, MainTabType[]> = {
   andres_bachillerato_1: ['PRODUCTIVITY', 'PLANNER', 'GUIDES', 'EXAMS', 'STORAGE'],
-  prima_bachillerato_5: ['PRODUCTIVITY', 'EXAMS', 'PLANNER', 'GUIDES', 'SCIENCE_LAB', 'HUMANITIES_LAB', 'STORAGE', 'SETTINGS'],
-  santiago_fisica_ucv: ['PRODUCTIVITY', 'UCV_COURSE', 'MATH_LAB', 'SCIENCE_LAB', 'EXAMS', 'PLANNER', 'GUIDES', 'STORAGE', 'SETTINGS'],
+  prima_bachillerato_5: ['PRODUCTIVITY', 'EXAMS', 'PLANNER', 'GUIDES', 'PHYSICS_TRAINER', 'SCIENCE_LAB', 'HUMANITIES_LAB', 'STORAGE', 'SETTINGS'],
+  santiago_fisica_ucv: ['PRODUCTIVITY', 'UCV_COURSE', 'PHYSICS_TRAINER', 'MATH_LAB', 'SCIENCE_LAB', 'EXAMS', 'PLANNER', 'GUIDES', 'STORAGE', 'SETTINGS'],
   mafe_diseno_ucab: ['PRODUCTIVITY', 'GUIDES', 'EXAMS', 'CREATIVE_BOARD', 'DESIGN_PALETTE', 'PLANNER', 'STORAGE', 'SETTINGS'],
 };
 

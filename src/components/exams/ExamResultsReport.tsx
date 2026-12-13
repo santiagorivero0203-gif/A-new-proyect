@@ -318,11 +318,11 @@ export const ExamResultsReport: React.FC<ExamResultsReportProps> = ({
                     <span>Justificación y Procedimiento Pedagógico:</span>
                   </div>
                   <div
-                    className="text-xs text-slate-600 leading-relaxed font-sans"
+                    className="text-xs text-slate-600 leading-relaxed font-sans space-y-1"
                     dangerouslySetInnerHTML={{ __html: renderLatex(q.explanation, false) }}
                   />
                   {q.explanationStepsLatex && q.explanationStepsLatex.length > 0 ? (
-                    <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl space-y-1 text-xs font-serif text-slate-800 overflow-x-auto">
+                    <div className="p-2.5 bg-white border border-slate-200/60 rounded-xl space-y-1.5 text-xs font-serif text-slate-800 overflow-x-auto">
                       {q.explanationStepsLatex.map((st, sIdx) => (
                         <div
                           key={sIdx}

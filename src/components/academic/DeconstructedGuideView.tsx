@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  Film,
-  Eye,
+  Activity,
+  ArrowLeft,
   Download,
-  Printer,
   FileText,
-  Video,
   ExternalLink,
   Copy,
   Check,
-  Sparkles,
   ListVideo,
   CheckCircle2,
   XCircle,
   RotateCcw,
   Award,
   Trophy,
+  BookOpen,
+  Maximize2,
+  Minimize2,
+  Shuffle,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import type {
   DeconstructedAcademicGuide,
@@ -23,12 +27,12 @@ import type {
 import { convertDeconstructedToQuestions } from '../../types/deconstruction.types';
 import type { Question } from '../../types/exam.types';
 import { renderLatex } from '../../utils/latexRenderer';
+import { getEnrichedGuide } from '../../services/guideTopicEnricher';
 import {
   PlayIcon,
   BookOpenIcon,
   XIcon,
   CheckCircleIcon,
-  LayersIcon,
 } from '../common/Icons';
 import { AudioGuidePlayer } from './AudioGuidePlayer';
 import { KineticReelPlayer, type BeatScene } from './KineticReelPlayer';
@@ -36,7 +40,6 @@ import { ANDRES_MULTIMEDIA_CATALOG, getAndresPlaylistForSubject } from '../../da
 import { InteractiveDesignPlayground } from './InteractiveDesignPlayground';
 import { EnhancedFlashcardDeck } from './EnhancedFlashcardDeck';
 import {
-  exportGuideToWord,
   exportGuideToPdf,
   OFFICIAL_NOTION_PDF_LINKS,
 } from '../../utils/documentExport';
@@ -47,6 +50,7 @@ import {
 import { SANTIAGO_RESEARCH_PROMPTS } from '../../data/santiago_prompts';
 import {
   DESIGN_THEORY_QUESTIONS,
+  MODERN_DESIGN_HISTORY_QUESTIONS,
   NOTION_COLOR_QUESTIONS,
   NOTION_MATH_QUESTIONS,
   ALL_MAFE_QUESTIONS,
@@ -56,6 +60,19 @@ import { getSimulatorQuestionsForGuide, type AndresGuideKey } from '../../data/a
 import { getWrittenExamForGuide, getWrittenExamsForProfile } from '../../data/writtenExams';
 import type { WrittenExamDocument } from '../../types/writtenExamDocument.types';
 import { WrittenExamDocumentModal } from '../exams/WrittenExamDocumentModal';
+import { AnimatedPhysicsProblemsLab } from './mastery/AnimatedPhysicsProblemsLab';
+import { AnimatedChemistryLab } from './mastery/AnimatedChemistryLab';
+import { PhysicsFormulaSheetModal } from './mastery/PhysicsFormulaSheetModal';
+import {
+  NomenclatureMasterHub,
+  type NomenclatureHubTab,
+} from '../chemistry/NomenclatureMasterHub';
+import { VectorRotationLab } from './mastery/VectorRotationLab';
+import { InteractiveFunctionGrapher } from './mastery/InteractiveFunctionGrapher';
+import { AlsonStepByStepGrapher } from './mastery/AlsonStepByStepGrapher';
+import { IonFormulaBuilderLab } from './mastery/IonFormulaBuilderLab';
+import { FormulaDiagnosticWorkshop } from './mastery/FormulaDiagnosticWorkshop';
+import { UnitConversionLab } from './mastery/UnitConversionLab';
 
 export interface DeconstructedGuideViewProps {
   guide: DeconstructedAcademicGuide;
@@ -467,11 +484,20 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('THEORY');
   const [fontSizeMode, setFontSizeMode] = useState<'normal' | 'medium' | 'large'>('medium');
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
 
-  // Estado para justificaciones de preguntas desplegables y examen de prueba interactivo
+  // Enriquecer automáticamente con todos los casos posibles (>=5) y 60+ ejercicios verificados
+  const enrichedGuide = useMemo(() => getEnrichedGuide(guide), [guide]);
+
+  // Estado para justificaciones de preguntas desplegables y examen de prueba paginado
   const [expandedQuestionIdx, setExpandedQuestionIdx] = useState<number | null>(null);
   const [userSelectedAnswers, setUserSelectedAnswers] = useState<Record<number, string>>({});
   const [revealedExplanations, setRevealedExplanations] = useState<Record<number, boolean>>({});
+  const [quizBatchSize, setQuizBatchSize] = useState<number>(20);
+  const [quizShuffleSeed, setQuizShuffleSeed] = useState<number>(
+    () => Math.floor(Math.random() * 900_000) + 1
+  );
+  const [quizPage, setQuizPage] = useState<number>(0);
 
   const {
     guideMetadata,
@@ -482,11 +508,60 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
     commonErrorsAlerts,
     studyTechniquesHub,
     generatedQuestions,
-  } = guide;
+  } = enrichedGuide;
 
-  const totalQuestions = generatedQuestions?.length || 0;
+  const allAvailableQuestions = useMemo(() => generatedQuestions || [], [generatedQuestions]);
+
+  // Lote activo (barajado determinísticamente si el estudiante pulsa Mezclar)
+  const activeQuestions = useMemo(() => {
+    const base = [...allAvailableQuestions];
+    if (quizShuffleSeed > 0) {
+      let s = quizShuffleSeed * 2654435761;
+      for (let i = base.length - 1; i > 0; i -= 1) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        const tmp = base[i];
+        base[i] = base[j];
+        base[j] = tmp;
+      }
+    }
+    if (quizBatchSize === 0 || quizBatchSize >= base.length) {
+      return base;
+    }
+    return base.slice(0, quizBatchSize);
+  }, [allAvailableQuestions, quizBatchSize, quizShuffleSeed]);
+
+  const PAGE_SIZE = 10;
+  const totalQuestions = activeQuestions.length;
+  const totalPages = Math.max(1, Math.ceil(totalQuestions / PAGE_SIZE));
+  const safeQuizPage = Math.min(quizPage, totalPages - 1);
+  const pagedQuestions = activeQuestions.slice(
+    safeQuizPage * PAGE_SIZE,
+    (safeQuizPage + 1) * PAGE_SIZE
+  );
+
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null);
   const [activeVideoModal, setActiveVideoModal] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsNativeFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  const handleToggleNativeFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Navegadores restringidos mantienen la capa fija z-[9999] a pantalla completa
+    }
+  };
 
   // Manejador del Examen de Prueba Interactivo
   const handleSelectAnswer = (qIdx: number, optionText: string) => {
@@ -505,10 +580,11 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
     setUserSelectedAnswers({});
     setRevealedExplanations({});
     setExpandedQuestionIdx(null);
+    setQuizPage(0);
   };
 
   const answeredCount = Object.keys(userSelectedAnswers).length;
-  const correctCount = (generatedQuestions || []).reduce((acc, q, idx) => {
+  const correctCount = activeQuestions.reduce((acc, q, idx) => {
     const chosen = userSelectedAnswers[idx];
     if (chosen && chosen.trim() === q.correcta.trim()) {
       return acc + 1;
@@ -545,8 +621,10 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
   // Etiquetas de pilares según disciplina (por defecto: ciencias)
   const labels = PILLAR_LABELS[guide.discipline ?? 'science'];
 
-  // Enlaces a PDFs oficiales de Notion
-  const notionPdfs = guide.id ? OFFICIAL_NOTION_PDF_LINKS[guide.id] : undefined;
+  // Enlaces a PDFs oficiales de Notion (solo archivos .pdf válidos)
+  const notionPdfs = (guide.id ? OFFICIAL_NOTION_PDF_LINKS[guide.id] : undefined)?.filter((p) =>
+    p.url.toLowerCase().endsWith('.pdf')
+  );
 
   // Documento de Evaluación Escrita y Guía Previa (Formato 5 Partes / 100 Pts)
   const inferredProfileId = isAndresGuide
@@ -562,6 +640,88 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
     inferredProfileId
   );
   const [selectedWrittenExamDoc, setSelectedWrittenExamDoc] = useState<WrittenExamDocument | null>(null);
+  const [nomenclatureHubTab, setNomenclatureHubTab] = useState<NomenclatureHubTab | null>(null);
+
+  // Detección multi-disciplina para soportar guías individuales y combinaciones entre las 3 materias
+  const subjectFlags = (() => {
+    const idLower = (guide.id || '').toLowerCase();
+    const areaTitleLower = `${guideMetadata.area || ''} ${guideMetadata.title || ''}`.toLowerCase();
+    const isMafeMath = idLower.includes('mafe-math');
+    const isPureDesign = !isMafeMath && (idLower.startsWith('mafe-') || guide.discipline === 'design');
+
+    const hasPhysics =
+      !isPureDesign &&
+      (idLower.includes('fis1') ||
+        idLower.includes('lab1') ||
+        idLower.includes('phys') ||
+        /f[ií]sica|mec[aá]nica|cinem[aá]tica|din[aá]mica|vectores|m[aá]quinas|rotaci[oó]n|energ[ií]a mec/.test(
+          areaTitleLower
+        ));
+
+    const hasChemistry =
+      !isPureDesign &&
+      (idLower.includes('qgi') ||
+        idLower.includes('chem') ||
+        idLower.includes('nomenclatura') ||
+        /qu[ií]mica|estequiometr|gases|termoqu[ií]mica|enlace|disolucion|nomenclatura/.test(
+          areaTitleLower
+        ));
+
+    const hasMath =
+      isMafeMath ||
+      (!isPureDesign &&
+        (idLower.includes('mat') ||
+          /matem[aá]tica|alson|graficaci[oó]n|ecuacion|enteros|potencias|fracciones|[aá]ngulos|rectas/.test(
+            areaTitleLower
+          )));
+
+    const hasDesign = isPureDesign || (!hasPhysics && !hasChemistry && !hasMath);
+    return { hasPhysics, hasChemistry, hasMath, hasDesign };
+  })();
+
+  const activeSubjectCount =
+    Number(subjectFlags.hasPhysics) +
+    Number(subjectFlags.hasChemistry) +
+    Number(subjectFlags.hasMath);
+
+  const interactiveLabLabel =
+    activeSubjectCount > 1
+      ? '10. Labs Animados Combinados'
+      : subjectFlags.hasPhysics
+      ? '10. Problemas Animados & Lab'
+      : subjectFlags.hasChemistry
+      ? '10. Simulador Químico Animado'
+      : subjectFlags.hasMath
+      ? '10. Graficador Interactivo'
+      : '10. Laboratorio Visual';
+
+  const interactiveLabCtaText =
+    activeSubjectCount > 1
+      ? 'Abrir Laboratorios Animados Multitema →'
+      : subjectFlags.hasPhysics
+      ? 'Abrir Problemas Animados de Física →'
+      : subjectFlags.hasChemistry
+      ? 'Abrir Simulador Animado de Química →'
+      : subjectFlags.hasMath
+      ? 'Abrir Graficador Cartesiano Interactivo →'
+      : 'Abrir Laboratorio Visual →';
+
+  // Bloqueo de scroll del cuerpo y cierre rápido con Escape en modo pantalla completa
+  useEffect(() => {
+    if (!onClose) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && !activeVideoModal && !selectedWrittenExamDoc) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose, activeVideoModal, selectedWrittenExamDoc]);
 
   /**
    * Conecta directamente con el Simulador de Exámenes con salvaguarda a banco completo de Santiago
@@ -580,7 +740,7 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
     }
 
     let adaptedQuestions = convertDeconstructedToQuestions(
-      generatedQuestions || [],
+      activeQuestions || [],
       guideMetadata.title,
       isAndresGuide ? 'andres_bachillerato_1' : undefined
     );
@@ -615,6 +775,8 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
 
       if (santiagoMatches.length > 0) {
         adaptedQuestions = [...santiagoMatches];
+      } else if (guide.id === 'mafe-historia-diseno-moderno-1890-1980') {
+        adaptedQuestions = [...MODERN_DESIGN_HISTORY_QUESTIONS];
       } else if (guide.id === 'mafe-design-theory-official') {
         adaptedQuestions = [...DESIGN_THEORY_QUESTIONS];
       } else if (guide.id === 'mafe-color-clase4-ucab') {
@@ -631,66 +793,145 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
     );
   };
 
-  return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-soft flex flex-col max-h-[92vh] overflow-hidden animate-fadeIn">
-      {/* 1. CABECERA EDITORIAL PRINCIPAL (Menos, pero Mejor + Acento Cobalto) */}
-      <div className="relative p-4 sm:p-6 bg-slate-50/70 border-b border-slate-200/80 space-y-3">
-        {/* Fila Superior: Badge contextual, Título & Botón de Cierre Fijo */}
-        <div className="flex items-start justify-between gap-3 pr-8 sm:pr-0">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0F52BA] border border-blue-200/70 text-[11px] font-bold">
-                {guideMetadata.area || 'Diseño Integral'}
-              </span>
-              <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">
-                Guía Deconstruida • 7 Pilares
-              </span>
+  const navItems: ReadonlyArray<{
+    id: TabType;
+    label: string;
+    badge?: string | number;
+    accent?: 'slate' | 'amber' | 'cobalt' | 'sky' | 'purple' | 'emerald';
+  }> = [
+    { id: 'THEORY', label: '1. Teoría & Sustancia', accent: 'slate' },
+    { id: 'GLOSSARY', label: labels.glossaryTab, badge: glossary?.length || 0, accent: 'slate' },
+    {
+      id: 'FORMULAS',
+      label: labels.formulasTab,
+      badge: formulasAndStrategies?.coreFormulas?.length || 0,
+      accent: 'slate',
+    },
+    {
+      id: 'STEP_BY_STEP',
+      label: labels.stepsTab,
+      badge: stepByStepExamples?.length || 0,
+      accent: 'slate',
+    },
+    {
+      id: 'ALERTS',
+      label: '5. Alertas & Trampas',
+      badge: commonErrorsAlerts?.length || 0,
+      accent: 'amber',
+    },
+    { id: 'STUDY_TECHNIQUES', label: '6. Técnicas de Estudio', accent: 'cobalt' },
+    {
+      id: 'MULTIMEDIA',
+      label: '7. Multimedia & Playlists',
+      badge: multimediaList.length + (curatedPlaylist ? curatedPlaylist.videos.length : 0),
+      accent: 'cobalt',
+    },
+    { id: 'RESEARCH_PROMPT', label: '8. Prompt IA', accent: 'cobalt' },
+    { id: 'KINETIC_VIDEO', label: '9. Reel Cinético', accent: 'sky' },
+    { id: 'INTERACTIVE_LAB', label: interactiveLabLabel, accent: 'purple' },
+    {
+      id: 'EVALUATION',
+      label: '11. Examen de Prueba',
+      badge: answeredCount > 0 ? `${correctCount}/${answeredCount}` : totalQuestions,
+      accent: 'emerald',
+    },
+  ];
+
+  const viewContent = (
+    <div
+      className={
+        onClose
+          ? 'fixed inset-0 z-[9999] w-screen h-screen bg-[#f8fafc] flex flex-col overflow-hidden'
+          : 'bg-[#f8fafc] rounded-3xl border border-slate-200/90 shadow-soft flex flex-col min-h-[82vh] overflow-hidden'
+      }
+    >
+      {/* 1. CABECERA EDITORIAL PRINCIPAL DE PANTALLA COMPLETA (Glassmorphic) */}
+      <div className="px-4 sm:px-8 py-3.5 bg-white/95 backdrop-blur-md border-b border-slate-200/80 space-y-2.5 shrink-0">
+        {/* Fila Superior: Botón Volver, Badge contextual, Título & Cierre */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="mt-0.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                title="Volver al catálogo de guías (Esc)"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Volver</span>
+              </button>
+            )}
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0F52BA] border border-blue-200/70 text-[11px] font-bold">
+                  {guideMetadata.area || 'Guía Académica'}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400 hidden sm:inline">
+                  Lectura Pantalla Completa • {allAvailableQuestions.length} ejercicios • {stepByStepExamples?.length || 0} casos
+                </span>
+              </div>
+              <h1 className="text-base sm:text-xl lg:text-2xl font-extrabold text-slate-900 tracking-tight font-sans leading-snug">
+                {guideMetadata.title}
+              </h1>
             </div>
-            <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight font-sans leading-snug">
-              {guideMetadata.title}
-            </h1>
           </div>
 
-          {onClose && (
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
-              onClick={onClose}
-              className="absolute top-3 right-3 sm:static p-2 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-200/70 transition-colors cursor-pointer shrink-0"
-              title="Cerrar vista de la guía"
+              type="button"
+              onClick={handleToggleNativeFullscreen}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              title="Expandir al monitor completo (Fullscreen API)"
             >
-              <XIcon className="w-5 h-5" />
+              {isNativeFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+              <span>{isNativeFullscreen ? 'Ventana' : 'Pantalla Completa'}</span>
             </button>
-          )}
+
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                title="Cerrar vista a pantalla completa (Esc)"
+              >
+                <XIcon className="w-5 h-5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Fila de Herramientas y Acciones (Limpia y Compacta) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
+        {/* Fila de Herramientas y Acciones (Solo PDF + Audio + Simulador) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
           {/* Herramientas de lectura: Zoom y Audio */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <div className="inline-flex items-center p-0.5 bg-white border border-slate-200 rounded-xl shadow-soft-xs text-xs font-bold text-slate-600">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center p-0.5 bg-slate-50 border border-slate-200 rounded-xl shadow-soft-xs text-xs font-bold text-slate-600">
               <button
+                type="button"
                 onClick={() => setFontSizeMode('normal')}
-                className={`px-2 py-0.5 rounded-lg transition-all ${
-                  fontSizeMode === 'normal' ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 text-slate-600'
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  fontSizeMode === 'normal' ? 'bg-slate-900 text-white' : 'hover:bg-slate-200/70 text-slate-600'
                 }`}
-                title="Texto Normal (14px)"
+                title="Texto Normal"
               >
                 A-
               </button>
               <button
+                type="button"
                 onClick={() => setFontSizeMode('medium')}
-                className={`px-2 py-0.5 rounded-lg transition-all ${
-                  fontSizeMode === 'medium' ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 text-slate-600'
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  fontSizeMode === 'medium' ? 'bg-slate-900 text-white' : 'hover:bg-slate-200/70 text-slate-600'
                 }`}
-                title="Texto Mediano (16px)"
+                title="Texto Cómodo"
               >
                 A
               </button>
               <button
+                type="button"
                 onClick={() => setFontSizeMode('large')}
-                className={`px-2 py-0.5 rounded-lg transition-all ${
-                  fontSizeMode === 'large' ? 'bg-slate-900 text-white' : 'hover:bg-slate-100 text-slate-600'
+                className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                  fontSizeMode === 'large' ? 'bg-slate-900 text-white' : 'hover:bg-slate-200/70 text-slate-600'
                 }`}
-                title="Texto Grande (18px)"
+                title="Texto Amplio"
               >
                 A+
               </button>
@@ -702,60 +943,37 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
             />
           </div>
 
-          {/* Exportación & Lanzamiento de Simulación */}
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-            {/* Descarga Directa en PDF (Funcional para todas las guías deconstruidas) */}
+          {/* Exportación Exclusiva a PDF & Simulación */}
+          <div className="flex items-center gap-2 shrink-0 ml-auto flex-wrap">
             <button
-              onClick={() => exportGuideToPdf(guide)}
-              className="py-1 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold flex items-center gap-1 shadow-soft-xs active:scale-[0.98] transition-all cursor-pointer"
+              type="button"
+              onClick={() => exportGuideToPdf(enrichedGuide)}
+              className="py-1.5 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold flex items-center gap-1.5 shadow-soft-xs active:scale-[0.98] transition-all cursor-pointer"
               title="Descargar o Guardar como documento PDF oficial"
             >
               <Download className="w-3.5 h-3.5 text-[#0F52BA]" />
-              <span>PDF</span>
-              <span className="text-[10px] text-blue-500/80 font-normal hidden sm:inline">(.pdf)</span>
+              <span>Descargar PDF</span>
             </button>
 
-            {/* Word .doc */}
-            <button
-              onClick={() => exportGuideToWord(guide)}
-              className="py-1 px-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-soft-xs active:scale-[0.98] transition-all cursor-pointer"
-              title="Descargar guía en Word (.doc)"
-            >
-              <FileText className="w-3.5 h-3.5 text-rose-600" />
-              <span className="hidden sm:inline">Word</span>
-              <span className="text-[10px] text-slate-400 font-normal">(.doc)</span>
-            </button>
-
-            {/* PDF Oficial Notion si existe */}
             {notionPdfs && notionPdfs.length > 0 && (
               <a
                 href={notionPdfs[0].url}
                 target="_blank"
                 rel="noreferrer"
                 download={notionPdfs[0].filename}
-                className="py-1 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-soft-xs active:scale-[0.98] transition-all cursor-pointer"
-                title="Descargar archivo original de Notion"
+                className="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold flex items-center gap-1 shadow-soft-xs active:scale-[0.98] transition-all cursor-pointer"
+                title="Descargar PDF original adjunto"
               >
                 <Download className="w-3.5 h-3.5 text-slate-600" />
-                <span className="hidden sm:inline">Notion</span>
+                <span className="hidden sm:inline">PDF Original</span>
               </a>
             )}
 
-            {/* Imprimir / Guardar como PDF */}
-            <button
-              onClick={() => exportGuideToPdf(guide)}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition-colors shadow-soft-xs cursor-pointer"
-              title="Imprimir o Guardar como PDF"
-            >
-              <Printer className="w-3.5 h-3.5 text-slate-600" />
-            </button>
-
-            {/* Botón de Hoja de Examen Escrito (Formato Oficial 5 Partes / 100 Pts) */}
             {defaultWrittenExamDoc && (
               <button
                 type="button"
                 onClick={() => setSelectedWrittenExamDoc(defaultWrittenExamDoc)}
-                className="bg-emerald-700 hover:bg-emerald-600 active:scale-[0.98] text-white text-xs font-bold py-1 px-3 rounded-xl shadow-soft transition-all flex items-center gap-1.5 cursor-pointer"
+                className="bg-emerald-700 hover:bg-emerald-600 active:scale-[0.98] text-white text-xs font-bold py-1.5 px-3 rounded-xl shadow-soft transition-all flex items-center gap-1.5 cursor-pointer"
                 title="Abrir Guía de Estudio Previa y Evaluación Escrita (Formato Hoja de Examen 100 Pts)"
               >
                 <FileText className="w-3.5 h-3.5 text-white" />
@@ -763,11 +981,11 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
               </button>
             )}
 
-            {/* Botón Primario de Simulación */}
             {onStartExamWithQuestions && (
               <button
+                type="button"
                 onClick={handleLaunchSimulator}
-                className="bg-[#0F52BA] hover:bg-[#0c4396] active:scale-[0.98] text-white text-xs font-bold py-1 px-3.5 rounded-xl shadow-soft transition-all flex items-center gap-1.5 group cursor-pointer"
+                className="bg-[#0F52BA] hover:bg-[#0c4396] active:scale-[0.98] text-white text-xs font-bold py-1.5 px-4 rounded-xl shadow-soft transition-all flex items-center gap-1.5 group cursor-pointer"
                 title="Iniciar simulación de examen de este tema"
               >
                 <PlayIcon className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
@@ -778,13 +996,13 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
         </div>
       </div>
 
-      {/* BANNER DE DOCUMENTOS ORIGINALES ADJUNTOS (NOTION) */}
+      {/* BANNER DE DOCUMENTOS PDF ORIGINALES ADJUNTOS */}
       {notionPdfs && notionPdfs.length > 0 && (
-        <div className="px-4 sm:px-6 py-2 bg-gradient-to-r from-rose-50/80 via-white to-blue-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="px-4 sm:px-8 py-2 bg-gradient-to-r from-rose-50/70 via-white to-blue-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
           <div className="flex items-center gap-1.5 text-slate-700">
             <span className="font-bold text-rose-700 flex items-center gap-1">
               <span>📎</span>
-              <span>Documentos originales adjuntos ({notionPdfs.length} {notionPdfs.length === 1 ? 'guía' : 'guías'}):</span>
+              <span>PDFs originales de clase ({notionPdfs.length}):</span>
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -796,7 +1014,7 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                 rel="noreferrer"
                 download={pdf.filename}
                 className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-800 border border-slate-200 hover:border-rose-300 shadow-soft-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                title={'Descargar archivo original: ' + pdf.filename}
+                title={'Descargar PDF original: ' + pdf.filename}
               >
                 <span>📥</span>
                 <span>{pdf.label.replace(/\s*\(PDF\)/i, '')}</span>
@@ -806,171 +1024,144 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
         </div>
       )}
 
-      {/* 2. BARRA DE PESTAÑAS (7 Pilares de la Anatomía Pedagógica) */}
-      <div className="px-4 sm:px-6 border-b border-slate-200 bg-white flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none py-1">
-        <button
-          onClick={() => setActiveTab('THEORY')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'THEORY'
-              ? 'bg-slate-900 text-white shadow-soft-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <span>1. Teoría & Sustancia</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('GLOSSARY')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'GLOSSARY'
-              ? 'bg-slate-900 text-white shadow-soft-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <span>{labels.glossaryTab}</span>
-          <span className="text-[10px] opacity-75">({glossary?.length || 0})</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('FORMULAS')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'FORMULAS'
-              ? 'bg-slate-900 text-white shadow-soft-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <span>{labels.formulasTab}</span>
-          <span className="text-[10px] opacity-75">
-            ({formulasAndStrategies?.coreFormulas?.length || 0})
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('STEP_BY_STEP')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'STEP_BY_STEP'
-              ? 'bg-slate-900 text-white shadow-soft-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <span>{labels.stepsTab}</span>
-          <span className="text-[10px] opacity-75">
-            ({stepByStepExamples?.length || 0})
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ALERTS')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'ALERTS'
-              ? 'bg-amber-600 text-white shadow-soft-sm'
-              : 'text-amber-800 hover:bg-amber-50'
-          }`}
-        >
-          <span>5. Alertas & Trampas</span>
-          <span className="text-[10px] opacity-75">
-            ({commonErrorsAlerts?.length || 0})
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('STUDY_TECHNIQUES')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'STUDY_TECHNIQUES'
-              ? 'bg-[#0F52BA] text-white shadow-soft-sm'
-              : 'text-[#0F52BA] hover:bg-blue-50'
-          }`}
-        >
-          <LayersIcon className="w-3.5 h-3.5" />
-          <span>6. Técnicas de Estudio</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('MULTIMEDIA')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'MULTIMEDIA'
-              ? 'bg-blue-600 text-white shadow-soft-sm ring-1 ring-blue-400'
-              : 'text-blue-700 hover:bg-blue-50'
-          }`}
-        >
-          <Video className="w-3.5 h-3.5" />
-          <span>7. Multimedia & Playlists</span>
-          <span className="text-[10px] opacity-75">
-            ({multimediaList.length + (curatedPlaylist ? curatedPlaylist.videos.length : 0)})
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('RESEARCH_PROMPT')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'RESEARCH_PROMPT'
-              ? 'bg-indigo-600 text-white shadow-soft-sm ring-1 ring-indigo-400'
-              : 'text-indigo-700 hover:bg-indigo-50'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>8. Prompt IA (Santiago)</span>
-          {promptList.length > 0 && (
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('KINETIC_VIDEO')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'KINETIC_VIDEO'
-              ? 'bg-sky-600 text-white shadow-soft-sm ring-1 ring-sky-400'
-              : 'text-sky-700 hover:bg-sky-50'
-          }`}
-        >
-          <Film className="w-3.5 h-3.5" />
-          <span>9. Reel Cinético</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('INTERACTIVE_LAB')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'INTERACTIVE_LAB'
-              ? 'bg-purple-600 text-white shadow-soft-sm ring-1 ring-purple-400'
-              : 'text-purple-700 hover:bg-purple-50'
-          }`}
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>10. Laboratorio Visual</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('EVALUATION')}
-          className={`py-2.5 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
-            activeTab === 'EVALUATION'
-              ? 'bg-emerald-700 text-white shadow-soft-sm'
-              : 'text-emerald-800 hover:bg-emerald-50'
-          }`}
-        >
-          <Award className="w-3.5 h-3.5" />
-          <span>11. Examen de Prueba</span>
-          <span className="text-[10px] opacity-75">({totalQuestions})</span>
-          {answeredCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-white text-[10px] font-mono font-bold">
-              {correctCount}/{answeredCount}
-            </span>
-          )}
-        </button>
+      {/* 2. BARRA MÓVIL DE PESTAÑAS (< lg) */}
+      <div className="lg:hidden px-4 py-2 border-b border-slate-200 bg-white flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+        {navItems.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`py-2 px-3 text-xs font-bold rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                isActive
+                  ? 'bg-slate-900 text-white shadow-soft-sm'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              }`}
+            >
+              <span>{item.label}</span>
+              {item.badge !== undefined && (
+                <span className="text-[10px] opacity-75 font-mono">({item.badge})</span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 3. ÁREA DE CONTENIDO PRINCIPAL (SCROLLEABLE) */}
-      <div className="p-6 overflow-y-auto flex-1 space-y-6 text-slate-800 font-sans">
-        {/* PILAR 1: TEORÍA Y SUSTANCIA DEL FENÓMENO */}
-        {activeTab === 'THEORY' && (
-          <div className="space-y-6 max-w-4xl mx-auto">
-            <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-200/80 shadow-[0_2px_14px_-2px_rgba(15,82,186,0.08)]">
-              <h2 className="text-base font-bold text-slate-900">
-                {labels.theoryTitle}
-              </h2>
-              <p className="text-xs text-slate-500 font-mono mt-0.5">
-                {labels.theorySubtitle}
-              </p>
+      {/* 3. CUERPO PRINCIPAL DE PANTALLA COMPLETA (Barra Lateral Escritorio + Lienzo Amplio) */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Navegación Lateral en Escritorio (lg+) */}
+        <aside className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col border-r border-slate-200/80 bg-white p-4 overflow-y-auto gap-1">
+          <div className="px-2 pb-2 mb-1 border-b border-slate-100">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+              Estructura de la Guía
+            </span>
+          </div>
+
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`w-full py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-between gap-2 text-left cursor-pointer ${
+                  isActive
+                    ? item.accent === 'emerald'
+                      ? 'bg-emerald-700 text-white shadow-soft-sm'
+                      : item.accent === 'amber'
+                      ? 'bg-amber-600 text-white shadow-soft-sm'
+                      : item.accent === 'purple'
+                      ? 'bg-purple-600 text-white shadow-soft-sm'
+                      : 'bg-[#0F52BA] text-white shadow-soft-sm'
+                    : 'text-slate-700 hover:bg-slate-100/90'
+                }`}
+              >
+                <span className="truncate">{item.label}</span>
+                {item.badge !== undefined && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md shrink-0 ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          {subjectFlags.hasChemistry && (
+            <div className="mt-4 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                <Activity className="w-3.5 h-3.5" />
+                <span>Módulo Nomenclatura Total</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNomenclatureHubTab('learn')}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-white border border-emerald-200 text-emerald-900 text-[11px] font-bold hover:bg-emerald-50 transition-colors cursor-pointer text-left"
+              >
+                📘 Guía + Rayos X
+              </button>
+              <button
+                type="button"
+                onClick={() => setNomenclatureHubTab('simulator')}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-[#0F52BA] text-white text-[11px] font-bold hover:bg-[#0d459d] transition-colors cursor-pointer text-left"
+              >
+                ♾️ Simulador Infinito
+              </button>
             </div>
+          )}
+
+          {subjectFlags.hasPhysics && (
+            <div className="mt-4 p-3 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#0F52BA]">
+                <Activity className="w-3.5 h-3.5" />
+                <span>Recursos de Física I</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('INTERACTIVE_LAB')}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-white border border-blue-200 text-[#0F52BA] text-[11px] font-bold hover:bg-blue-50 transition-colors cursor-pointer text-left"
+              >
+                🎬 Problemas Animados
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('FORMULAS')}
+                className="w-full py-1.5 px-2.5 rounded-xl bg-white border border-blue-200 text-[#0F52BA] text-[11px] font-bold hover:bg-blue-50 transition-colors cursor-pointer text-left"
+              >
+                📐 Formulario Completo
+              </button>
+            </div>
+          )}
+        </aside>
+
+        {/* Lienzo Editorial Scrolleable */}
+        <div className="flex-1 p-5 sm:p-8 lg:p-10 overflow-y-auto space-y-6 text-slate-800 font-sans">
+          {/* PILAR 1: TEORÍA Y SUSTANCIA DEL FENÓMENO */}
+          {activeTab === 'THEORY' && (
+            <div className="space-y-6 max-w-5xl mx-auto">
+              <div className="p-5 rounded-2xl bg-white border border-blue-200/80 shadow-soft-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                    {labels.theoryTitle}
+                  </h2>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                    {labels.theorySubtitle}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('INTERACTIVE_LAB')}
+                  className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{interactiveLabCtaText}</span>
+                </button>
+              </div>
 
             {/* Desarrollo Teórico Editorial con Alta Legibilidad, KaTeX y Ejemplos Prácticos */}
             <EditorialTheoryRenderer
@@ -1023,9 +1214,12 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                       }}
                     />
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed font-sans">
-                    {item.definition}
-                  </p>
+                  <div
+                    className="text-xs text-slate-600 leading-relaxed font-sans"
+                    dangerouslySetInnerHTML={{
+                      __html: renderLatex(item.definition),
+                    }}
+                  />
                 </div>
               ))}
             </div>
@@ -1071,10 +1265,14 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                       }}
                     />
 
-                    <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                    <div className="text-xs text-slate-600 leading-relaxed font-sans">
                       <strong className="text-slate-800">Cuándo y cómo usarla: </strong>
-                      {formula.application}
-                    </p>
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: renderLatex(formula.application),
+                        }}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1095,10 +1293,22 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                       <span className="w-5 h-5 rounded-full bg-blue-100 text-[#0F52BA] flex items-center justify-center font-bold text-[11px] shrink-0">
                         {idx + 1}
                       </span>
-                      <p className="leading-relaxed font-sans pt-0.5">{mnemonic}</p>
+                      <div
+                        className="leading-relaxed font-sans pt-0.5 flex-1"
+                        dangerouslySetInnerHTML={{
+                          __html: renderLatex(mnemonic),
+                        }}
+                      />
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {/* Formulario Interactivo Completo de Física General I */}
+            {subjectFlags.hasPhysics && (
+              <div className="pt-4 border-t border-slate-200/80">
+                <PhysicsFormulaSheetModal mode="inline" />
               </div>
             )}
           </div>
@@ -1107,26 +1317,55 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
         {/* PILAR 4: RESOLUCIÓN DEDUCTIVA PASO A PASO */}
         {activeTab === 'STEP_BY_STEP' && (
           <div className="space-y-6 max-w-4xl mx-auto">
-            <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-200/80 shadow-[0_2px_14px_-2px_rgba(15,82,186,0.08)]">
-              <h2 className="text-base font-bold text-slate-900">
-                {labels.stepsTitle}
-              </h2>
-              <p className="text-xs text-slate-500 font-mono mt-0.5">
-                {labels.stepsSubtitle}
-              </p>
+            <div className="p-4 rounded-2xl bg-blue-50/40 border border-blue-200/80 shadow-[0_2px_14px_-2px_rgba(15,82,186,0.08)] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">
+                    {labels.stepsTitle}
+                  </h2>
+                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                    {labels.stepsSubtitle}
+                  </p>
+                </div>
+                <span className="px-2.5 py-1 rounded-full bg-white border border-blue-200 text-[11px] font-bold text-[#0F52BA]">
+                  {stepByStepExamples?.length || 0} casos cubiertos
+                </span>
+              </div>
+
+              {stepByStepExamples && stepByStepExamples.length > 1 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {stepByStepExamples.map((ex, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        const el = document.getElementById(`guide-case-${idx}`);
+                        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 text-[11px] font-semibold text-slate-700 transition-colors cursor-pointer"
+                    >
+                      Caso {idx + 1}: {ex.title.replace(/^Caso\s*\d+:\s*/i, '').slice(0, 32)}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-5">
               {stepByStepExamples?.map((example, idx) => (
                 <div
                   key={idx}
-                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft space-y-4"
+                  id={`guide-case-${idx}`}
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft space-y-4 scroll-mt-4"
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <h3 className="text-xs font-bold text-slate-900 font-sans">
-                      {example.title}
-                    </h3>
-                    <span className="text-[10px] font-mono text-slate-400">
+                    <h3
+                      className="text-xs font-bold text-slate-900 font-sans"
+                      dangerouslySetInnerHTML={{
+                        __html: renderLatex(example.title),
+                      }}
+                    />
+                    <span className="text-[10px] font-mono text-slate-400 shrink-0 ml-2">
                       Caso #{idx + 1}
                     </span>
                   </div>
@@ -1290,7 +1529,12 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                         {studyTechniquesHub.cornellSynthesis.cues.map((cue, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <span className="text-[#0F52BA] font-bold">•</span>
-                            <span className="leading-snug">{cue}</span>
+                            <span
+                              className="leading-snug"
+                              dangerouslySetInnerHTML={{
+                                __html: renderLatex(cue),
+                              }}
+                            />
                           </li>
                         ))}
                       </ul>
@@ -1321,9 +1565,12 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F52BA] block">
                       Resumen / Conclusión Cornell:
                     </span>
-                    <p className="text-xs text-slate-800 leading-relaxed font-sans">
-                      {studyTechniquesHub.cornellSynthesis.summary}
-                    </p>
+                    <p
+                      className="text-xs text-slate-800 leading-relaxed font-sans"
+                      dangerouslySetInnerHTML={{
+                        __html: renderLatex(studyTechniquesHub.cornellSynthesis.summary),
+                      }}
+                    />
                   </div>
                 </div>
               </div>
@@ -1951,10 +2198,58 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
           </div>
         )}
 
-        {/* TAB 9: LABORATORIO DE ANIMACIONES Y MICRO-INTERACCIONES */}
+        {/* TAB 10: LABORATORIO INTERACTIVO ESPECIALIZADO POR ASIGNATURA */}
         {activeTab === 'INTERACTIVE_LAB' && (
-          <div className="space-y-6 max-w-4xl mx-auto py-2 animate-fadeIn">
-            <InteractiveDesignPlayground />
+          <div className="space-y-8 max-w-6xl mx-auto py-2 animate-fadeIn">
+            {subjectFlags.hasPhysics && (
+              <>
+                <AnimatedPhysicsProblemsLab />
+                <VectorRotationLab />
+              </>
+            )}
+            {subjectFlags.hasChemistry && (
+              <>
+                <div className="p-5 rounded-3xl bg-white border border-blue-200/90 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-mono font-bold uppercase text-[#0F52BA]">
+                      Guía Interactiva Especial · 4 Vistas + Tabla Periódica
+                    </span>
+                    <h4 className="text-base font-extrabold text-slate-900 mt-0.5">
+                      Simulador Infinito de Nomenclatura Química, Excepciones y ChemPad
+                    </h4>
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setNomenclatureHubTab('learn')}
+                      className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold cursor-pointer"
+                    >
+                      Comparador 3 Sistemas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNomenclatureHubTab('simulator')}
+                      className="px-3 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-xs font-bold cursor-pointer"
+                    >
+                      Abrir Simulador Infinito
+                    </button>
+                  </div>
+                </div>
+                <AnimatedChemistryLab />
+                <IonFormulaBuilderLab />
+                <FormulaDiagnosticWorkshop />
+                <UnitConversionLab />
+              </>
+            )}
+            {subjectFlags.hasMath && (
+              <>
+                <InteractiveFunctionGrapher />
+                {!isAndresGuide && inferredProfileId === 'santiago_fisica_ucv' && (
+                  <AlsonStepByStepGrapher />
+                )}
+              </>
+            )}
+            {subjectFlags.hasDesign && <InteractiveDesignPlayground />}
           </div>
         )}
 
@@ -2059,9 +2354,61 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
               )}
             </div>
 
-            {/* Listado de Preguntas Interactivas */}
+            {/* Selector de Volumen de Ejercicios, Mezcla y Paginación */}
+            <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-700 mr-1">
+                  Ejercicios en sesión ({allAvailableQuestions.length} disponibles):
+                </span>
+                {[10, 20, 35, 50, 0].map((size) => {
+                  const label = size === 0 ? `Todos (${allAvailableQuestions.length})` : `${size}`;
+                  const isDisabled = size > 0 && allAvailableQuestions.length < size;
+                  if (isDisabled) return null;
+                  const isActive = quizBatchSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => {
+                        setQuizBatchSize(size);
+                        handleResetQuiz();
+                      }}
+                      className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#0F52BA] text-white border-[#0F52BA] shadow-soft-xs'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuizShuffleSeed(Math.floor(Math.random() * 900_000) + 1);
+                    handleResetQuiz();
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Shuffle className="w-3.5 h-3.5 text-[#0F52BA]" />
+                  <span>Mezclar Orden</span>
+                </button>
+                {totalPages > 1 && (
+                  <span className="text-xs font-mono text-slate-500 px-2">
+                    Pág. {safeQuizPage + 1} / {totalPages}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Listado de Preguntas Interactivas (Paginado de 10 en 10) */}
             <div className="space-y-4">
-              {generatedQuestions?.map((q, idx) => {
+              {pagedQuestions.map((q, localIdx) => {
+                const idx = safeQuizPage * PAGE_SIZE + localIdx;
                 const isExpanded = revealedExplanations[idx] || expandedQuestionIdx === idx;
                 const chosenAnswer = userSelectedAnswers[idx];
                 const isAnswered = chosenAnswer !== undefined;
@@ -2222,8 +2569,51 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
                 );
               })}
             </div>
+
+            {/* Navegación entre páginas de 10 ejercicios */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setQuizPage((p) => Math.max(0, p - 1))}
+                  disabled={safeQuizPage === 0}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 flex items-center gap-1.5 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Anterior 10</span>
+                </button>
+
+                <div className="flex flex-wrap items-center justify-center gap-1">
+                  {Array.from({ length: totalPages }, (_, pageIdx) => (
+                    <button
+                      key={pageIdx}
+                      type="button"
+                      onClick={() => setQuizPage(pageIdx)}
+                      className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        pageIdx === safeQuizPage
+                          ? 'bg-[#0F52BA] text-white'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {pageIdx + 1}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setQuizPage((p) => Math.min(totalPages - 1, p + 1))}
+                  disabled={safeQuizPage >= totalPages - 1}
+                  className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40 flex items-center gap-1.5 hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <span>Siguiente 10</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
         )}
+        </div>
       </div>
 
       {/* 4. PIE DE ACCIONES DE LA GUÍA (Visible en pantallas medianas/grandes para no sobrecargar móvil) */}
@@ -2264,6 +2654,19 @@ export const DeconstructedGuideView: React.FC<DeconstructedGuideViewProps> = ({
           onClose={() => setSelectedWrittenExamDoc(null)}
         />
       )}
+
+      {nomenclatureHubTab && (
+        <NomenclatureMasterHub
+          initialTab={nomenclatureHubTab}
+          onClose={() => setNomenclatureHubTab(null)}
+        />
+      )}
     </div>
   );
+
+  if (onClose && typeof document !== 'undefined') {
+    return createPortal(viewContent, document.body);
+  }
+
+  return viewContent;
 };

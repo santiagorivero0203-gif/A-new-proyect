@@ -4,14 +4,13 @@
  * Reproduce en pantalla una hoja editorial idéntica al PDF modelo subido por el usuario:
  * - Selector rápido de todas las materias del estudiante activo
  * - Conmutador instantáneo entre "Hoja de Examen en Blanco" y "Solucionario Oficial Resuelto"
- * - Botones de exportación directa a PDF (Imprimir / Guardar PDF) y Word (.doc)
+ * - Botones de exportación exclusiva a PDF (Imprimir / Guardar PDF)
  */
 
 import React, { useState } from 'react';
 import {
   X,
   Printer,
-  FileDown,
   CheckCircle2,
   FileText,
   Eye,
@@ -23,10 +22,7 @@ import {
   type NormalizedWrittenExamDocument,
   type WrittenExamDocument,
 } from '../../types/writtenExamDocument.types';
-import {
-  exportWrittenExamToPdf,
-  exportWrittenExamToWord,
-} from '../../utils/writtenExamExporter';
+import { exportWrittenExamToPdf } from '../../utils/writtenExamExporter';
 
 interface WrittenExamDocumentModalProps {
   document: WrittenExamDocument;
@@ -310,17 +306,6 @@ export const WrittenExamDocumentModal: React.FC<WrittenExamDocumentModalProps> =
           >
             <CheckCircle2 className="h-4 w-4" />
             PDF Solucionario
-          </button>
-
-          {/* Descargar Word (.doc) */}
-          <button
-            type="button"
-            onClick={() => exportWrittenExamToWord(rawDoc, showAnswers)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white shadow transition-all"
-            title="Descargar archivo editable en Microsoft Word (.doc)"
-          >
-            <FileDown className="h-4 w-4" />
-            Word (.doc)
           </button>
 
           <button

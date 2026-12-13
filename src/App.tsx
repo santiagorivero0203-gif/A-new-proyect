@@ -51,6 +51,11 @@ const DesignPaletteView = lazy(() =>
 const MathAlgebraView = lazy(() =>
   import('./components/tools/MathAlgebraView').then((m) => ({ default: m.MathAlgebraView }))
 );
+const PhysicsTrainerShell = lazy(() =>
+  import('./modules/physics-trainer/components/PhysicsTrainerShell').then((m) => ({
+    default: m.PhysicsTrainerShell,
+  }))
+);
 const UCVIntroCourseHub = lazy(() =>
   import('./components/academic/UCVIntroCourseHub').then((m) => ({ default: m.UCVIntroCourseHub }))
 );
@@ -175,6 +180,22 @@ const AppContent: React.FC = () => {
 
       case 'MATH_LAB':
         return <MathAlgebraView />;
+
+      case 'PHYSICS_TRAINER': {
+        const isMafeProfile =
+          academicProfile === 'mafe_diseno_ucab' ||
+          user?.academic_profile === 'mafe_diseno_ucab';
+        if (isMafeProfile) {
+          return (
+            <ModularWorkspaceDashboard
+              onStartExamWithQuestions={startExamWithQuestions}
+              onLaunchExam={startExam}
+              onNavigateToTab={navigateToTab}
+            />
+          );
+        }
+        return <PhysicsTrainerShell />;
+      }
 
       case 'SETTINGS':
       case 'TOOLS':

@@ -1,4 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  ArrowLeft,
+  Atom,
+  Calculator,
+  CheckSquare,
+  Compass,
+  Download,
+  Layers,
+  Square,
+} from 'lucide-react';
+import { getEnrichedGuide, buildCombinedGuide } from '../../services/guideTopicEnricher';
 import { useAuth } from '../../context/AuthContext';
 import {
   simadiBankService,
@@ -41,8 +53,8 @@ import {
   SANTIAGO_SEMESTER_1_QUESTIONS,
 } from '../../data/santiago_curriculum_hub';
 import {
-  exportGuideToWord,
   exportGuideToPdf,
+  exportSimadiGuideToPdf,
   OFFICIAL_NOTION_PDF_LINKS,
 } from '../../utils/documentExport';
 import {
@@ -52,6 +64,12 @@ import {
 import type { WrittenExamDocument } from '../../types/writtenExamDocument.types';
 import { WrittenExamDocumentModal } from '../exams/WrittenExamDocumentModal';
 import { ShareQuizButton } from '../common/ShareQuizButton';
+import {
+  NomenclatureMasterHub,
+  type NomenclatureHubTab,
+} from '../chemistry/NomenclatureMasterHub';
+import { PhysicsTrainerShell } from '../../modules/physics-trainer/components/PhysicsTrainerShell';
+import type { TrainerTabId } from '../../modules/physics-trainer/hooks/usePhysicsSession';
 
 export interface AcademicGuidesViewProps {
   onStartExamWithQuestions?: (questions: Question[], title: string) => void;
@@ -98,30 +116,36 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
   const [andresSubjectFilter, setAndresSubjectFilter] = useState<
     'TODAS' | 'Matemática' | 'Biología' | 'Física' | 'Castellano' | 'Diseño'
   >('TODAS');
-  // Filtro temático de asignaturas exclusivo para Santiago Rivero
-  const [santiagoSubjectFilter, setSantiagoSubjectFilter] = useState<
-    'TODAS' | 'Matemática I' | 'Principios de Química I' | 'Física I'
+  // Navegación en 2 etapas para Santiago Rivero: 3 materias separadas -> temas / combinador
+  const [santiagoSubjectStage, setSantiagoSubjectStage] = useState<
+    null | 'MATEMATICA' | 'QUIMICA' | 'FISICA' | 'COMBINAR_TODAS'
+  >(null);
+  const [selectedTopicIdsToCombine, setSelectedTopicIdsToCombine] = useState<string[]>([]);
+  // Filtro temático exclusivo para María Fernanda (Diseño Integral UCAB)
+  const [mafeSubjectFilter, setMafeSubjectFilter] = useState<
+    'TODAS' | 'HISTORIA_TEORIA' | 'COLOR' | 'MATEMATICA'
   >('TODAS');
 
-  // Estado para Guías Deconstruidas con Gemini IA
+  // Estado para Guías Deconstruidas (inicializa directo desde Calendario sin setState en useEffect)
   const [selectedDeconstructedGuide, setSelectedDeconstructedGuide] =
-    useState<DeconstructedAcademicGuide | null>(null);
+    useState<DeconstructedAcademicGuide | null>(() => {
+      if (typeof sessionStorage === 'undefined') return null;
+      const autoGuideId = sessionStorage.getItem('cpe_auto_open_guide_id');
+      if (!autoGuideId) return null;
+      sessionStorage.removeItem('cpe_auto_open_guide_id');
+      return (
+        SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId) ||
+        ALL_ANDRES_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId) ||
+        ALL_MAFE_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId) ||
+        null
+      );
+    });
   const [selectedWrittenExamDoc, setSelectedWrittenExamDoc] =
     useState<WrittenExamDocument | null>(null);
-
-  // Escuchar si hay una guía específica solicitada desde el Calendario
-  useEffect(() => {
-    const autoGuideId = sessionStorage.getItem('cpe_auto_open_guide_id');
-    if (autoGuideId) {
-      sessionStorage.removeItem('cpe_auto_open_guide_id');
-      const found = SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId)
-        || ALL_ANDRES_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId)
-        || ALL_MAFE_DECONSTRUCTED_GUIDES.find((g) => g.id === autoGuideId);
-      if (found) {
-        setSelectedDeconstructedGuide(found);
-      }
-    }
-  }, []);
+  const [nomenclatureHubTab, setNomenclatureHubTab] =
+    useState<NomenclatureHubTab | null>(null);
+  const [physicsTrainerTab, setPhysicsTrainerTab] =
+    useState<TrainerTabId | null>(null);
 
   // Estado del Selector de Temas
   const [selectedArea, setSelectedArea] = useState<string>('Razonamiento Lógico Numérico');
@@ -135,15 +159,45 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
       : activeTab
   );
 
-  // Obtener guías deconstruidas generadas por el usuario (incluyendo las oficiales de Mafe o Andrés)
+  // Obtener guías deconstruidas filtradas estrictamente según el estudiante activo
   const userDeconstructed = user ? geminiService.getDeconstructedGuides(user.id) : [];
   const deconstructedGuides = isMafe
-    ? [...ALL_MAFE_DECONSTRUCTED_GUIDES, ...userDeconstructed.filter(g => !g.id?.startsWith('mafe-'))]
+    ? [
+        ...ALL_MAFE_DECONSTRUCTED_GUIDES,
+        ...userDeconstructed.filter(
+          (g) =>
+            !g.id?.startsWith('mafe-') &&
+            !g.id?.startsWith('santiago-') &&
+            !g.id?.startsWith('andres-') &&
+            g.discipline !== 'science'
+        ),
+      ]
     : isAndres
-    ? [...ALL_ANDRES_DECONSTRUCTED_GUIDES, ...userDeconstructed.filter(g => !g.id?.startsWith('andres-'))]
+    ? [
+        ...ALL_ANDRES_DECONSTRUCTED_GUIDES,
+        ...userDeconstructed.filter(
+          (g) =>
+            !g.id?.startsWith('andres-') &&
+            !g.id?.startsWith('santiago-') &&
+            !g.id?.startsWith('mafe-')
+        ),
+      ]
     : isSantiago
-    ? [...SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES, ...userDeconstructed.filter(g => !g.id?.startsWith('santiago-'))]
-    : userDeconstructed;
+    ? [
+        ...SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES,
+        ...userDeconstructed.filter(
+          (g) =>
+            !g.id?.startsWith('santiago-') &&
+            !g.id?.startsWith('mafe-') &&
+            !g.id?.startsWith('andres-')
+        ),
+      ]
+    : userDeconstructed.filter(
+        (g) =>
+          !g.id?.startsWith('mafe-') &&
+          !g.id?.startsWith('santiago-') &&
+          !g.id?.startsWith('andres-')
+      );
 
   // Datos para el selector de temas
   const areasSummary = simadiBankService.getAreasSummary();
@@ -156,6 +210,99 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
       onStartExamWithQuestions(questions, `Práctica: ${guide.title}`);
     }
   };
+
+  /**
+   * Tarjeta de lanzamiento de la Guía Interactiva Especial de Nomenclatura Química Total.
+   * Nunca se muestra en perfiles exclusivos de Diseño (`isMafe`).
+   */
+  const renderNomenclatureSpecialCard = () => (
+    <div className="p-5 rounded-3xl bg-white border border-blue-200/90 shadow-soft-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0F52BA] border border-blue-200 text-[10px] font-mono font-bold uppercase">
+            Guía Interactiva Especial · AST + 118 Elementos
+          </span>
+        </div>
+        <h4 className="text-base font-extrabold text-slate-900">
+          Nomenclatura Química Total: Aprender, Excepciones y Simulador Infinito
+        </h4>
+        <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
+          Domina los 3 sistemas (IUPAC, Stock, Tradicional), Modo Rayos X, Tabla Periódica con Modo Examen, Balanceador de Cargas, Cazador de Trampas y ChemPad móvil.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => setNomenclatureHubTab('learn')}
+          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold cursor-pointer transition-all"
+        >
+          📘 Aprender
+        </button>
+        <button
+          type="button"
+          onClick={() => setNomenclatureHubTab('simulator')}
+          className="px-3.5 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-xs font-bold shadow-soft cursor-pointer transition-all"
+        >
+          ♾️ Simulador Infinito
+        </button>
+        <button
+          type="button"
+          onClick={() => setNomenclatureHubTab('exceptions')}
+          className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition-all"
+        >
+          ⚠️ Excepciones
+        </button>
+        <button
+          type="button"
+          onClick={() => setNomenclatureHubTab('progress')}
+          className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-all"
+        >
+          📊 Progreso
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderPhysicsTrainerSpecialCard = () => (
+    <div className="p-5 rounded-3xl bg-white border border-indigo-200/90 shadow-soft-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#0F52BA] border border-indigo-200 text-[10px] font-mono font-bold uppercase">
+            Entrenador Especial · Tipler &amp; Mosca Caps. 1–3 · Cero Cálculo
+          </span>
+        </div>
+        <h4 className="text-base font-extrabold text-slate-900">
+          Cinemática y Vectores Pro: 24 Arquetipos, Puente de Vectores y 5 Mecánicas de Fichas
+        </h4>
+        <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
+          Modo Dual (Guiado / Solo Datos / Examen Limpio), más de 1,500 problemas deterministas, validación angular de cuadrantes y fichas SVG.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => setPhysicsTrainerTab('kinematics')}
+          className="px-3.5 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-xs font-bold shadow-soft cursor-pointer transition-all"
+        >
+          ⚡ Cinemática
+        </button>
+        <button
+          type="button"
+          onClick={() => setPhysicsTrainerTab('vectors')}
+          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold cursor-pointer transition-all"
+        >
+          🧭 Vectores
+        </button>
+        <button
+          type="button"
+          onClick={() => setPhysicsTrainerTab('flashcards')}
+          className="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[#0F52BA] text-xs font-bold cursor-pointer transition-all"
+        >
+          🃏 Fichas Pro
+        </button>
+      </div>
+    </div>
+  );
 
   // Lanzar práctica desde el selector de temas
   const handleStartPracticeFromTopic = () => {
@@ -180,9 +327,10 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
       }
     }
 
+    const enriched = getEnrichedGuide(guide);
     let questions = convertDeconstructedToQuestions(
-      guide.generatedQuestions || [],
-      guide.guideMetadata.title,
+      enriched.generatedQuestions || [],
+      enriched.guideMetadata.title,
       user?.academic_profile
     );
 
@@ -232,14 +380,22 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
       <div className="pb-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900 tracking-tight font-sans">
-            Guías Académicas & Motor de Deconstrucción
+            {isMafe
+              ? 'Guías Oficiales UCAB · Diseño Integral'
+              : isSantiago
+              ? 'Guías Universitarias · Facultad de Ciencias UCV'
+              : 'Guías Académicas & Motor de Deconstrucción'}
           </h2>
           <span className="text-xs text-slate-500 font-mono mt-0.5 block">
-            11 guías temáticas oficiales • {deconstructedGuides.length} guías deconstruidas con Gemini AI
+            {isMafe
+              ? `${ALL_MAFE_DECONSTRUCTED_GUIDES.length} guías de diseño en pantalla completa • Descarga directa en PDF`
+              : isSantiago
+              ? `${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} guías Semestre I en pantalla completa • Gráficas, Química y Física Animada`
+              : `${deconstructedGuides.length} guías deconstruidas en pantalla completa • Descarga en PDF`}
           </span>
         </div>
 
-        {/* Pestañas de Categoría - Si es Andrés, mostrar EXCLUSIVAMENTE sus materias */}
+        {/* Pestañas de Categoría aisladas estrictamente por estudiante */}
         {isAndres ? (
           <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/70 dark:border-blue-900/40">
             {[
@@ -263,36 +419,67 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
               </button>
             ))}
           </div>
+        ) : isMafe ? (
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-rose-50/70 rounded-2xl border border-rose-200/70">
+            <button
+              onClick={() => setActiveTab('mafe_curriculum')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'mafe_curriculum'
+                  ? 'bg-rose-600 text-white shadow-soft-sm font-bold'
+                  : 'text-rose-800 hover:bg-rose-100'
+              }`}
+            >
+              <span>🎨 Mi Programa UCAB ({ALL_MAFE_DECONSTRUCTED_GUIDES.length} Guías)</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('AI_DECONSTRUCTED')}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'AI_DECONSTRUCTED'
+                  ? 'bg-slate-900 text-white shadow-soft-sm font-bold'
+                  : 'text-slate-700 hover:bg-white'
+              }`}
+            >
+              <SparklesIcon className="w-3.5 h-3.5" />
+              <span>Mis Guías IA ({deconstructedGuides.length})</span>
+            </button>
+          </div>
+        ) : isSantiago ? (
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/70">
+            <button
+              onClick={() => setActiveTab('santiago_curriculum')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'santiago_curriculum'
+                  ? 'bg-[#0F52BA] text-white shadow-soft-sm font-bold'
+                  : 'text-[#0F52BA] bg-blue-50/80 hover:bg-blue-100 border border-blue-200/80'
+              }`}
+            >
+              <span>{`⚛️ Semestre I Ciencias UCV (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Guías)`}</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('ucv_ciencias')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'ucv_ciencias'
+                  ? 'bg-[#0F52BA] text-white shadow-soft-sm font-bold'
+                  : 'text-blue-700 bg-blue-50/70 hover:bg-blue-100 border border-blue-200/60'
+              }`}
+            >
+              <AtomIcon className="w-3.5 h-3.5" />
+              <span>Curso UCV (7 Módulos)</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('AI_DECONSTRUCTED')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'AI_DECONSTRUCTED'
+                  ? 'bg-slate-900 text-white shadow-soft-sm font-bold'
+                  : 'text-slate-700 hover:bg-white'
+              }`}
+            >
+              <SparklesIcon className="w-3.5 h-3.5" />
+              <span>Mis Guías IA ({deconstructedGuides.length})</span>
+            </button>
+          </div>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/70">
-            {/* Si es Mafe, mostrar primero su pestaña destacada */}
-            {isMafe && (
-              <button
-                onClick={() => setActiveTab('mafe_curriculum')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                  activeTab === 'mafe_curriculum'
-                    ? 'bg-rose-600 text-white shadow-soft-sm font-bold'
-                    : 'text-rose-700 bg-rose-50/70 hover:bg-rose-100 border border-rose-200/60'
-                }`}
-              >
-                <span>🎨 Mi Programa UCAB ({ALL_MAFE_DECONSTRUCTED_GUIDES.length} Guías)</span>
-              </button>
-            )}
-
-                        {/* Si es Santiago, mostrar pestaña destacada de Semestre I UCV */}
-            {isSantiago && (
-              <button
-                onClick={() => setActiveTab('santiago_curriculum')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                  activeTab === 'santiago_curriculum'
-                    ? 'bg-[#0F52BA] text-white shadow-soft-sm font-bold'
-                    : 'text-[#0F52BA] bg-blue-50/80 hover:bg-blue-100 border border-blue-200/80'
-                }`}
-              >
-                <span>{`⚛️ Semestre I Ciencias UCV (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Guías)`}</span>
-              </button>
-            )}
-
             <button
               onClick={() => setActiveTab('ALL')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
@@ -302,17 +489,6 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
               }`}
             >
               Todas ({guides.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('ucv_ciencias')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
-                activeTab === 'ucv_ciencias'
-                  ? 'bg-[#0F52BA] text-white shadow-soft-sm font-bold'
-                  : 'text-blue-700 bg-blue-50/70 hover:bg-blue-100 border border-blue-200/60'
-              }`}
-            >
-              <AtomIcon className="w-3.5 h-3.5" />
-              <span>Curso UCV (7 Módulos)</span>
             </button>
             <button
               onClick={() => setActiveTab('verbal')}
@@ -371,216 +547,467 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
 
 
       {/* VISTA 0C: PROGRAMA EXCLUSIVO DE SANTIAGO RIVERO (SEMESTRE I · CIENCIAS UCV) */}
-      {activeTab === 'santiago_curriculum' && (
-        <div className="space-y-6 animate-fadeIn">
-          <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-blue-950 via-[#0a1835] to-slate-900 border-2 border-blue-600/40 shadow-soft-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40 font-mono">
-                  Licenciatura en Física · Facultad de Ciencias UCV
-                </span>
-                <span className="text-[10px] font-mono text-slate-300">
-                  Semestre I • {SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Guías Oficiales • {SANTIAGO_SEMESTER_1_QUESTIONS.length} Reactivos
-                </span>
+      {activeTab === 'santiago_curriculum' && (() => {
+        const mathGuides = SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+          g.guideMetadata.area.toLowerCase().includes('matemática i')
+        );
+        const chemGuides = SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+          g.guideMetadata.area.toLowerCase().includes('química i')
+        );
+        const physGuides = SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
+          g.guideMetadata.area.toLowerCase().includes('física')
+        );
+
+        const stageGuides =
+          santiagoSubjectStage === 'MATEMATICA'
+            ? mathGuides
+            : santiagoSubjectStage === 'QUIMICA'
+            ? chemGuides
+            : santiagoSubjectStage === 'FISICA'
+            ? physGuides
+            : SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES;
+
+        const stageTitle =
+          santiagoSubjectStage === 'MATEMATICA'
+            ? 'Matemática I · Pedro Alson'
+            : santiagoSubjectStage === 'QUIMICA'
+            ? 'Principios de Química I'
+            : santiagoSubjectStage === 'FISICA'
+            ? 'Física General I & Lab I'
+            : 'Combinador Interdisciplinario (3 Materias)';
+
+        const toggleCombineSelection = (guideId?: string) => {
+          if (!guideId) return;
+          setSelectedTopicIdsToCombine((prev) =>
+            prev.includes(guideId) ? prev.filter((id) => id !== guideId) : [...prev, guideId]
+          );
+        };
+
+        const selectedGuidesToCombine = SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter(
+          (g) => g.id && selectedTopicIdsToCombine.includes(g.id)
+        );
+
+        return (
+          <div className="space-y-6 animate-fadeIn">
+            <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-blue-950 via-[#0a1835] to-slate-900 border-2 border-blue-600/40 shadow-soft-lg flex flex-col md:flex-row md:items-center justify-between gap-4 text-white">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40 font-mono">
+                    Licenciatura en Física · Facultad de Ciencias UCV
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-300">
+                    3 Materias • {SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} Temas • 60+ Ejercicios y Todos los Casos por Guía
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-white tracking-tight font-sans">
+                  Mi Centro Académico · Primer Semestre UCV
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
+                  Selecciona una materia para explorar sus temas individuales con gráficas animadas, fórmulas KaTeX nítidas y simuladores, o marca varios temas para combinarlos en una sola guía de pantalla completa.
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-white tracking-tight font-sans">
-                Mi Centro Académico · Primer Semestre UCV
-              </h3>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
-                Temario oficial con guías de estudio deconstruidas en 7 pilares, recursos de video, audios, prompts de investigación y respaldo bibliográfico de Pedro Alson (P. 1–2), Petrucci (10ª Ed.), Chang (12ª Ed.) y Tipler-Mosca (6ª Ed. Vol. 1A + Solutions Manual).
-              </p>
-            </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={() =>
-                  onStartExamWithQuestions?.(
-                    SANTIAGO_SEMESTER_1_QUESTIONS,
-                    'Primer Semestre UCV · Simulacro Integral (Matemática I + Química I + Física I)'
-                  )
-                }
-                className="bg-[#0F52BA] hover:bg-[#0c4194] active:scale-[0.97] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-[0_0_20px_rgba(15,82,186,0.5)] flex items-center gap-1.5 transition-all cursor-pointer border border-blue-400/30"
-              >
-                <PlayIcon className="w-3.5 h-3.5 text-white" />
-                <span>Simular Examen Semestre I ({SANTIAGO_SEMESTER_1_QUESTIONS.length})</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Filtros de Asignatura de Semestre I para Santiago */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 w-fit">
-              {[
-                { id: 'TODAS', label: `Todas (${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length})` },
-                {
-                  id: 'Matemática I',
-                  label: `Matemática I · Pedro Alson (${
-                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
-                      g.guideMetadata.area.toLowerCase().includes('matemática i')
-                    ).length
-                  })`,
-                },
-                {
-                  id: 'Principios de Química I',
-                  label: `Principios de Química I (${
-                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
-                      g.guideMetadata.area.toLowerCase().includes('principios de química i')
-                    ).length
-                  })`,
-                },
-                {
-                  id: 'Física I',
-                  label: `Física I (${
-                    SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((g) =>
-                      g.guideMetadata.area.toLowerCase().includes('física i')
-                    ).length
-                  })`,
-                },
-              ].map((f) => (
+              <div className="flex items-center gap-2 shrink-0">
                 <button
-                  key={f.id}
-                  onClick={() => setSantiagoSubjectFilter(f.id as any)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    santiagoSubjectFilter === f.id
-                      ? 'bg-[#0F52BA] text-white shadow-soft-sm font-bold'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  type="button"
+                  onClick={() =>
+                    onStartExamWithQuestions?.(
+                      SANTIAGO_SEMESTER_1_QUESTIONS,
+                      'Primer Semestre UCV · Simulacro Integral (Matemática I + Química I + Física I)'
+                    )
+                  }
+                  className="bg-[#0F52BA] hover:bg-[#0c4194] active:scale-[0.97] text-white text-xs font-bold py-2.5 px-4 rounded-xl shadow-[0_0_20px_rgba(15,82,186,0.5)] flex items-center gap-1.5 transition-all cursor-pointer border border-blue-400/30"
                 >
-                  {f.label}
+                  <PlayIcon className="w-3.5 h-3.5 text-white" />
+                  <span>Simular Examen Semestre I ({SANTIAGO_SEMESTER_1_QUESTIONS.length})</span>
                 </button>
-              ))}
+              </div>
             </div>
 
-            <span className="text-xs text-slate-500 font-mono">
-              {santiagoSubjectFilter === 'TODAS'
-                ? `Mostrando las ${SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.length} guías`
-                : `Filtro activo: ${santiagoSubjectFilter}`}
-            </span>
-          </div>
-
-          {/* Grid de Guías Oficiales Deconstruidas de Semestre I */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {SANTIAGO_SEMESTER_1_DECONSTRUCTED_GUIDES.filter((guide) => {
-              if (santiagoSubjectFilter === 'TODAS') return true;
-              return guide.guideMetadata.area.toLowerCase().includes(santiagoSubjectFilter.toLowerCase());
-            }).map((guide) => {
-              const multimediaCount = guide.multimediaResources?.length || 0;
-              const hasPrompts = guide.researchPrompts && guide.researchPrompts.length > 0;
-
-              return (
-                <div
-                  key={guide.id}
-                  className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-blue-200/90 dark:border-blue-900/40 hover:border-[#0F52BA] transition-all shadow-soft flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/80 text-[#0F52BA] dark:text-blue-300 font-mono">
-                        {guide.guideMetadata.area}
-                      </span>
-                      <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
-                        {guide.generatedQuestions?.length || 5} Reactivos
-                      </span>
-                    </div>
-
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug font-sans">
-                      {guide.guideMetadata.title}
-                    </h3>
-
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3 font-sans">
-                      {guide.guideMetadata.summary}
-                    </p>
-
-                    {/* Píldoras de Multimedia y Prompts si aplican */}
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {multimediaCount > 0 && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 font-mono flex items-center gap-1">
-                          <span>🎬</span>
-                          <span>{multimediaCount} Multimedia</span>
+            {/* ETAPA 1: LAS 3 MATERIAS POR SEPARADO + ACCESO A COMBINADOR GLOBAL */}
+            {santiagoSubjectStage === null ? (
+              <div className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Tarjeta 1: Matemática I */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSantiagoSubjectStage('MATEMATICA');
+                      setSelectedTopicIdsToCombine([]);
+                    }}
+                    className="group text-left p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0F52BA] shadow-soft hover:shadow-soft-lg transition-all flex flex-col justify-between space-y-5 cursor-pointer"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#0F52BA] flex items-center justify-center group-hover:scale-105 transition-transform">
+                          <Calculator className="w-6 h-6" />
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-blue-50 text-[#0F52BA] text-[11px] font-mono font-bold">
+                          {mathGuides.length} Temas • {mathGuides.length * 60}+ Ejercicios
                         </span>
-                      )}
-                      {hasPrompts && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 font-mono flex items-center gap-1">
-                          <span>📋</span>
-                          <span>Prompt IA</span>
-                        </span>
-                      )}
+                      </div>
+                      <h4 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        Matemática I
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Método de Pedro Alson (P. 1–2): intervalos, plano cartesiano, curvas, rectas e hipérbolas, inecuaciones, transformaciones, límites y derivadas con graficador animado.
+                      </p>
                     </div>
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#0F52BA]">
+                      <span>Elegir tema o combinar</span>
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                  </button>
 
-                    <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-slate-400">
-                      <span>• {guide.glossary?.length || 0} términos</span>
-                      <span>• {guide.formulasAndStrategies?.coreFormulas?.length || 0} fórmulas</span>
-                      <span>• {guide.studyTechniquesHub?.activeRecallFlashcards?.length || 0} flashcards</span>
+                  {/* Tarjeta 2: Principios de Química I */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSantiagoSubjectStage('QUIMICA');
+                      setSelectedTopicIdsToCombine([]);
+                    }}
+                    className="group text-left p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-emerald-600 shadow-soft hover:shadow-soft-lg transition-all flex flex-col justify-between space-y-5 cursor-pointer"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                          <Atom className="w-6 h-6" />
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-mono font-bold">
+                          {chemGuides.length} Temas • {chemGuides.length * 60}+ Ejercicios
+                        </span>
+                      </div>
+                      <h4 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        Principios de Química I
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Petrucci &amp; Chang: estructura atómica, cuántica, tabla periódica, enlaces, VSEPR, nomenclatura EB-2026, estequiometría, gases ideales, disoluciones y termoquímica.
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-700">
+                      <span>Elegir tema o combinar</span>
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                  </button>
+
+                  {/* Tarjeta 3: Física General I & Lab I */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSantiagoSubjectStage('FISICA');
+                      setSelectedTopicIdsToCombine([]);
+                    }}
+                    className="group text-left p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-indigo-600 shadow-soft hover:shadow-soft-lg transition-all flex flex-col justify-between space-y-5 cursor-pointer"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                          <Compass className="w-6 h-6" />
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-mono font-bold">
+                          {physGuides.length} Temas • {physGuides.length * 60}+ Ejercicios
+                        </span>
+                      </div>
+                      <h4 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        Física General I &amp; Lab I
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Tipler-Mosca Vol. 1A: medidas, vectores y rotación, cinemática, leyes de Newton, trabajo y energía, momento lineal, torque y fluidos con problemas animados y formulario.
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-700">
+                      <span>Elegir tema o combinar</span>
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Acceso rápido al Combinador Interdisciplinario */}
+                <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-2xl bg-white border border-slate-200 text-[#0F52BA]">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                        ¿Prefieres combinar temas de distintas materias al mismo tiempo?
+                      </h4>
+                      <p className="text-xs text-slate-500">
+                        Abre el selector global para mezclar temas de Matemática I, Química I y Física I en una sola guía de estudio y examen.
+                      </p>
                     </div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSantiagoSubjectStage('COMBINAR_TODAS');
+                      setSelectedTopicIdsToCombine([]);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shrink-0 cursor-pointer transition-all"
+                  >
+                    Combinar entre las 3 materias →
+                  </button>
+                </div>
 
-                  {/* Barra de Acciones y Descarga de Documentos (PDF / Word) */}
-                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => exportGuideToPdf(guide)}
-                        className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-[#0F52BA] dark:text-blue-300 border border-blue-200/90 dark:border-blue-800/60 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
-                        title="Descargar o Guardar como PDF de alta resolución"
-                      >
-                        <span>📄 PDF (.pdf)</span>
-                      </button>
-                      <button
-                        onClick={() => exportGuideToWord(guide)}
-                        className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
-                        title="Descargar guía completa en formato Microsoft Word (.doc)"
-                      >
-                        <span>📝 Word (.doc)</span>
-                      </button>
-                    </div>
+                {/* Acceso directo a la Guía Interactiva Especial de Nomenclatura Química */}
+                {renderNomenclatureSpecialCard()}
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setSelectedDeconstructedGuide(guide)}
-                        className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white flex items-center justify-center gap-1.5 transition-all shadow-soft cursor-pointer active:scale-[0.98]"
-                      >
-                        <BookOpenIcon className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Ver Guía</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleStartExamFromDeconstructed(guide)}
-                        className="py-2 px-3.5 rounded-xl text-xs font-bold bg-[#0F52BA] hover:bg-[#0c4194] text-white shadow-soft flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
-                        title="Simular examen con preguntas de esta guía"
-                      >
-                        <PlayIcon className="w-3.5 h-3.5 text-white" />
-                        <span>Examen</span>
-                      </button>
-
-                      {guide.id && (
-                        <ShareQuizButton
-                          descriptor={{ kind: 'GUIDE', guideId: guide.id }}
-                          shareTitle={`Quiz: ${guide.guideMetadata.title}`}
-                          variant="icon"
-                        />
-                      )}
-                    </div>
-
+                {/* Acceso directo al Entrenador Especial de Cinemática y Vectores (Tipler & Mosca) */}
+                {renderPhysicsTrainerSpecialCard()}
+              </div>
+            ) : (
+              /* ETAPA 2: SELECCIÓN DE TEMAS O COMBINACIÓN DE TEMAS DENTRO DE LA MATERIA */
+              <div className="space-y-5">
+                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 shadow-soft-xs flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => {
-                        const doc = getWrittenExamForGuide(
-                          guide.id,
-                          `${guide.guideMetadata.title} ${guide.guideMetadata.area}`,
-                          'santiago_fisica_ucv'
-                        );
-                        if (doc) setSelectedWrittenExamDoc(doc);
+                        setSantiagoSubjectStage(null);
+                        setSelectedTopicIdsToCombine([]);
                       }}
-                      className="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                      title="Abrir Guía Previa y Evaluación Escrita (Formato Hoja de Examen 100 Pts)"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
                     >
-                      <span>📋 Hoja de Examen Escrito (100 pts)</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Volver a las 3 Materias</span>
                     </button>
+                    <div>
+                      <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        {stageTitle}
+                      </h4>
+                      <p className="text-[11px] text-slate-500 font-mono">
+                        {stageGuides.length} temas disponibles • Toca un tema para abrir en pantalla completa o marca casillas para combinar
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Cambio rápido entre materias sin salir */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: 'MATEMATICA', label: 'Matemática I' },
+                        { id: 'QUIMICA', label: 'Química I' },
+                        { id: 'FISICA', label: 'Física I' },
+                        { id: 'COMBINAR_TODAS', label: 'Todas' },
+                      ] as const
+                    ).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setSantiagoSubjectStage(m.id)}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          santiagoSubjectStage === m.id
+                            ? 'bg-[#0F52BA] text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
+
+                {/* Barra de Guía Interactiva Especial de Nomenclatura */}
+                {santiagoSubjectStage === 'QUIMICA' && renderNomenclatureSpecialCard()}
+
+                {/* Barra de Entrenador Especial de Cinemática y Vectores */}
+                {santiagoSubjectStage === 'FISICA' && renderPhysicsTrainerSpecialCard()}
+
+                {selectedGuidesToCombine.length > 0 && (
+                  <div className="p-4 rounded-2xl bg-blue-50 border-2 border-[#0F52BA]/40 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fadeIn">
+                    <div className="flex items-center gap-2.5">
+                      <Layers className="w-5 h-5 text-[#0F52BA] shrink-0" />
+                      <div>
+                        <p className="text-xs font-extrabold text-slate-900">
+                          {selectedGuidesToCombine.length} {selectedGuidesToCombine.length === 1 ? 'tema marcado' : 'temas marcados para combinar'}
+                        </p>
+                        <p className="text-[11px] text-slate-600">
+                          {selectedGuidesToCombine.length < 2
+                            ? 'Marca al menos 1 tema más para generar una Guía Combinada.'
+                            : selectedGuidesToCombine.map((g) => g.guideMetadata.title).join(' + ')}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTopicIdsToCombine([])}
+                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      >
+                        Limpiar
+                      </button>
+                      {selectedGuidesToCombine.length >= 2 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const combined = buildCombinedGuide(selectedGuidesToCombine, stageTitle);
+                              setSelectedDeconstructedGuide(combined);
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 shadow-soft cursor-pointer"
+                          >
+                            <BookOpenIcon className="w-3.5 h-3.5 text-blue-400" />
+                            <span>Abrir Guía Combinada Pantalla Completa</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const combined = buildCombinedGuide(selectedGuidesToCombine, stageTitle);
+                              const qs = convertDeconstructedToQuestions(
+                                combined.generatedQuestions,
+                                combined.guideMetadata.title,
+                                user?.academic_profile
+                              );
+                              onStartExamWithQuestions?.(qs, combined.guideMetadata.title);
+                            }}
+                            className="px-3.5 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0c4194] text-white text-xs font-bold flex items-center gap-1.5 shadow-soft cursor-pointer"
+                          >
+                            <PlayIcon className="w-3.5 h-3.5 text-white" />
+                            <span>Examen Combinado</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Grid de Temas de la Materia Elegida */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {stageGuides.map((rawGuide) => {
+                    const guide = getEnrichedGuide(rawGuide);
+                    const multimediaCount = guide.multimediaResources?.length || 0;
+                    const hasPrompts = guide.researchPrompts && guide.researchPrompts.length > 0;
+                    const isChecked = Boolean(guide.id && selectedTopicIdsToCombine.includes(guide.id));
+
+                    return (
+                      <div
+                        key={guide.id}
+                        className={`p-5 rounded-3xl bg-white dark:bg-slate-900 transition-all shadow-soft flex flex-col justify-between space-y-4 border ${
+                          isChecked
+                            ? 'border-[#0F52BA] ring-2 ring-[#0F52BA]/30'
+                            : 'border-blue-200/90 dark:border-blue-900/40 hover:border-[#0F52BA]'
+                        }`}
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => toggleCombineSelection(guide.id)}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                                isChecked
+                                  ? 'bg-[#0F52BA] text-white border-[#0F52BA]'
+                                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-[#0F52BA]'
+                              }`}
+                              title="Marcar para combinar con otros temas"
+                            >
+                              {isChecked ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+                              <span>{isChecked ? 'Seleccionado' : 'Combinar'}</span>
+                            </button>
+
+                            <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
+                              {guide.generatedQuestions?.length || 0} Ejercicios • {guide.stepByStepExamples?.length || 0} Casos
+                            </span>
+                          </div>
+
+                          <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/80 text-[#0F52BA] dark:text-blue-300 font-mono">
+                            {guide.guideMetadata.area}
+                          </span>
+
+                          <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug font-sans">
+                            {guide.guideMetadata.title}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3 font-sans">
+                            {guide.guideMetadata.summary}
+                          </p>
+
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {multimediaCount > 0 && (
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 font-mono flex items-center gap-1">
+                                <span>🎬</span>
+                                <span>{multimediaCount} Multimedia</span>
+                              </span>
+                            )}
+                            {hasPrompts && (
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 font-mono flex items-center gap-1">
+                                <span>📋</span>
+                                <span>Prompt IA</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="pt-1 flex flex-wrap gap-1 text-[10px] font-mono text-slate-400">
+                            <span>• {guide.glossary?.length || 0} términos</span>
+                            <span>• {guide.formulasAndStrategies?.coreFormulas?.length || 0} fórmulas</span>
+                            <span>• {guide.studyTechniquesHub?.activeRecallFlashcards?.length || 0} flashcards</span>
+                          </div>
+                        </div>
+
+                        {/* Barra de Acciones y Descarga Exclusiva en PDF */}
+                        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => exportGuideToPdf(guide)}
+                              className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-[#0F52BA] dark:text-blue-300 border border-blue-200/90 dark:border-blue-800/60 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
+                              title="Descargar o Guardar como PDF de alta resolución"
+                            >
+                              <span>📄 Descargar PDF</span>
+                            </button>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => setSelectedDeconstructedGuide(guide)}
+                              className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white flex items-center justify-center gap-1.5 transition-all shadow-soft cursor-pointer active:scale-[0.98]"
+                            >
+                              <BookOpenIcon className="w-3.5 h-3.5 text-blue-400" />
+                              <span>Ver Guía Pantalla Completa</span>
+                            </button>
+
+                            <button
+                              onClick={() => handleStartExamFromDeconstructed(guide)}
+                              className="py-2 px-3.5 rounded-xl text-xs font-bold bg-[#0F52BA] hover:bg-[#0c4194] text-white shadow-soft flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+                              title="Simular examen con 60+ preguntas de este tema"
+                            >
+                              <PlayIcon className="w-3.5 h-3.5 text-white" />
+                              <span>Examen</span>
+                            </button>
+
+                            {guide.id && (
+                              <ShareQuizButton
+                                descriptor={{ kind: 'GUIDE', guideId: guide.id }}
+                                shareTitle={`Quiz: ${guide.guideMetadata.title}`}
+                                variant="icon"
+                              />
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const doc = getWrittenExamForGuide(
+                                guide.id,
+                                `${guide.guideMetadata.title} ${guide.guideMetadata.area}`,
+                                'santiago_fisica_ucv'
+                              );
+                              if (doc) setSelectedWrittenExamDoc(doc);
+                            }}
+                            className="w-full py-1.5 px-3 rounded-xl text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                            title="Abrir Guía Previa y Evaluación Escrita (Formato Hoja de Examen 100 Pts)"
+                          >
+                            <span>📋 Hoja de Examen Escrito (100 pts)</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* VISTA 0: PROGRAMA EXCLUSIVO DE MARÍA FERNANDA (DISEÑO INTEGRAL UCAB) */}
       {activeTab === 'mafe_curriculum' && (
@@ -596,10 +1023,10 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                 </span>
               </div>
               <h3 className="text-lg font-bold text-slate-900 tracking-tight font-sans">
-                Mi Centro Académico & Exámenes de Diseño
+                Mi Centro Académico &amp; Exámenes de Diseño
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed max-w-3xl">
-                Temario oficial de Teoría del Diseño (Semiótica, Gestalt, Usabilidad, Actor-Red), Teoría del Color (Clase 4 de escalas de 15 a 9 pasos) y Matemática para el Diseño (Geometría, Retículas, Sistemas de Ecuaciones Lineales y Ángulos con aplicaciones en diseño).
+                Temario exclusivo de Diseño Integral UCAB: Historia del Diseño Moderno (1890–1980), Teoría del Diseño (Semiótica, Gestalt, Usabilidad, Actor-Red), Teoría del Color (Clase 4) y Matemática Aplicada al Diseño. Lectura inmersiva en pantalla completa y descarga exclusiva en PDF.
               </p>
             </div>
 
@@ -619,9 +1046,44 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
             </div>
           </div>
 
+          {/* Filtros exclusivos de Diseño UCAB */}
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/80 w-fit">
+            {[
+              { id: 'TODAS', label: `Todas UCAB (${ALL_MAFE_DECONSTRUCTED_GUIDES.length})` },
+              { id: 'HISTORIA_TEORIA', label: 'Historia & Teoría del Diseño' },
+              { id: 'COLOR', label: 'Color & Percepción' },
+              { id: 'MATEMATICA', label: 'Matemática del Diseño' },
+            ].map((f) => (
+              <button
+                key={f.id}
+                onClick={() => setMafeSubjectFilter(f.id as any)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  mafeSubjectFilter === f.id
+                    ? 'bg-rose-600 text-white shadow-soft-sm font-bold'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
           {/* Grid de las Guías Oficiales Deconstruidas de María Fernanda */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {ALL_MAFE_DECONSTRUCTED_GUIDES.map((guide) => (
+            {ALL_MAFE_DECONSTRUCTED_GUIDES.filter((guide) => {
+              if (mafeSubjectFilter === 'TODAS') return true;
+              const hay = `${guide.id} ${guide.guideMetadata.area} ${guide.guideMetadata.title}`.toLowerCase();
+              if (mafeSubjectFilter === 'HISTORIA_TEORIA') {
+                return hay.includes('historia') || hay.includes('design-theory') || hay.includes('teoría');
+              }
+              if (mafeSubjectFilter === 'COLOR') return hay.includes('color');
+              return hay.includes('math') || hay.includes('matemática');
+            }).map((guide) => {
+              const validNotionPdfs = (
+                guide.id && OFFICIAL_NOTION_PDF_LINKS[guide.id] ? OFFICIAL_NOTION_PDF_LINKS[guide.id] : []
+              ).filter((p) => p.url.toLowerCase().endsWith('.pdf'));
+
+              return (
               <div
                 key={guide.id}
                 className="p-5 rounded-3xl bg-white border border-rose-200/90 hover:border-rose-400 transition-all shadow-soft flex flex-col justify-between space-y-4"
@@ -651,49 +1113,38 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                   </div>
                 </div>
 
-                {/* Barra de Acciones y Descarga de Documentos (PDF / Word) */}
+                {/* Barra de Acciones y Descarga Exclusiva en PDF */}
                 <div className="pt-3 border-t border-slate-100 space-y-2">
                   <div className="flex items-center gap-2">
-                    {/* Botón Descargar PDF Oficial (Funcional para todas las guías) */}
                     <button
                       onClick={() => exportGuideToPdf(guide)}
                       className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-[#0F52BA] border border-blue-200/90 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
                       title="Descargar o Guardar como PDF de alta resolución"
                     >
-                      <span>📄 PDF (.pdf)</span>
+                      <span>📄 Descargar PDF</span>
                     </button>
 
-                    {/* Botón Descargar Word */}
-                    <button
-                      onClick={() => exportGuideToWord(guide)}
-                      className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
-                      title="Descargar guía completa en formato Microsoft Word (.doc)"
-                    >
-                      <span>📝 Word (.doc)</span>
-                    </button>
-
-                    {/* Botón PDF Original Notion si existe */}
-                    {guide.id && OFFICIAL_NOTION_PDF_LINKS[guide.id] && OFFICIAL_NOTION_PDF_LINKS[guide.id].length > 0 && (
+                    {validNotionPdfs.length > 0 && (
                       <a
-                        href={OFFICIAL_NOTION_PDF_LINKS[guide.id][0].url}
+                        href={validNotionPdfs[0].url}
                         target="_blank"
                         rel="noreferrer"
-                        download={OFFICIAL_NOTION_PDF_LINKS[guide.id][0].filename}
+                        download={validNotionPdfs[0].filename}
                         className="py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 flex items-center justify-center gap-1 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
-                        title="Abrir o descargar archivo PDF original de Notion"
+                        title="Abrir o descargar PDF original de clase"
                       >
-                        <span>Notion</span>
+                        <span>PDF Original</span>
                       </a>
                     )}
                   </div>
 
-                    {guide.id && OFFICIAL_NOTION_PDF_LINKS[guide.id] && OFFICIAL_NOTION_PDF_LINKS[guide.id].length > 1 && (
+                    {validNotionPdfs.length > 1 && (
                       <div className="pt-2 border-t border-slate-100 space-y-1.5">
                         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                          Guías originales de Notion ({OFFICIAL_NOTION_PDF_LINKS[guide.id].length} archivos adjuntos):
+                          Guías originales en PDF ({validNotionPdfs.length} archivos):
                         </span>
                         <div className="flex flex-wrap gap-1">
-                          {OFFICIAL_NOTION_PDF_LINKS[guide.id].map((pdf, pIdx) => (
+                          {validNotionPdfs.map((pdf, pIdx) => (
                             <a
                               key={pIdx}
                               href={pdf.url}
@@ -717,7 +1168,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                       className="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white flex items-center justify-center gap-1.5 transition-all shadow-soft cursor-pointer active:scale-[0.98]"
                     >
                       <BookOpenIcon className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Ver Guía Editorial</span>
+                      <span>Ver Pantalla Completa</span>
                     </button>
 
                     <button
@@ -755,17 +1206,8 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                   </button>
                 </div>
               </div>
-            ))}
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-            <span>¿Quieres consultar contenidos de bachillerato o de la UCV? Cambia a la pestaña <strong>«Todas»</strong> en la barra superior.</span>
-            <button
-              onClick={() => setActiveTab('ALL')}
-              className="text-[#0F52BA] font-bold hover:underline"
-            >
-              Ver todas las guías →
-            </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -793,7 +1235,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                 </span>
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed max-w-3xl">
-                Guías de estudio estructuradas con el Método de 7 Pilares (Conceptos clave, Fórmulas, Ejemplos resueltos, Errores comunes, Mnemotecnias, Cornell, Flashcards y Examen de 14–20 preguntas por tema). Descarga en Word o PDF para llevar al colegio.
+                Guías de estudio estructuradas con el Método de 7 Pilares (Conceptos clave, Fórmulas, Ejemplos resueltos, Errores comunes, Mnemotecnias, Cornell, Flashcards y Examen de 14–20 preguntas por tema). Lectura inmersiva en pantalla completa y descarga exclusiva en PDF.
               </p>
             </div>
 
@@ -848,7 +1290,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                   </div>
                 </div>
 
-                {/* Barra de Acciones y Descarga de Documentos (PDF / Word) */}
+                {/* Barra de Acciones y Descarga Exclusiva en PDF */}
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
                   <div className="flex items-center gap-2">
                     <button
@@ -856,14 +1298,7 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                       className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 text-[#0F52BA] dark:text-[#38bdf8] border border-blue-200/90 dark:border-blue-800/50 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
                       title="Descargar o Guardar como PDF de alta resolución"
                     >
-                      <span>📄 PDF (.pdf)</span>
-                    </button>
-                    <button
-                      onClick={() => exportGuideToWord(guide)}
-                      className="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center gap-1.5 transition-all shadow-soft-xs active:scale-[0.98] cursor-pointer"
-                      title="Descargar guía completa en formato Microsoft Word (.doc)"
-                    >
-                      <span>📝 Word (.doc)</span>
+                      <span>📄 Descargar PDF</span>
                     </button>
                   </div>
 
@@ -1107,8 +1542,12 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
         />
       ) : (
         /* VISTA 3: GRID DE GUÍAS DE ESTUDIO OFICIALES */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {guides.map((guide) => (
+        <div className="space-y-6">
+          {!isMafe && !isAndres && !isSantiago && (activeTab === 'ALL' || activeTab === 'ciencia' || activeTab === 'ucv_ciencias') &&
+            renderNomenclatureSpecialCard()}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {guides.map((guide) => (
             <div
               key={guide.id}
               className="app-card p-5 flex flex-col justify-between hover:border-slate-300 transition-all bg-white border border-slate-200/80 shadow-soft space-y-4"
@@ -1163,73 +1602,90 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
               </div>
             </div>
           ))}
+          </div>
         </div>
       )}
 
-      {/* MODAL DETALLE DE GUÍA OFICIAL (SIMADI) */}
-      {selectedGuide && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
-            {/* Cabecera del Modal */}
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between gap-4">
-              <div>
-                <span className="text-[10px] font-mono text-[#0F52BA] font-semibold uppercase">
-                  {selectedGuide.categoryLabel}
-                </span>
-                <h3 className="text-base font-bold text-slate-900 font-sans mt-0.5">
-                  {selectedGuide.title}
-                </h3>
-              </div>
+      {/* LECTOR PANTALLA COMPLETA DE GUÍA OFICIAL (SIMADI via Portal sobre toda la ventana) */}
+      {selectedGuide &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] w-screen h-screen bg-[#f8fafc] flex flex-col overflow-hidden">
+          {/* Cabecera Pantalla Completa */}
+          <div className="px-4 sm:px-8 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+            <div className="min-w-0">
+              <span className="text-[11px] font-mono text-[#0F52BA] font-bold uppercase">
+                {selectedGuide.categoryLabel}
+              </span>
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 font-sans mt-0.5 truncate">
+                {selectedGuide.title}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => exportSimadiGuideToPdf(selectedGuide)}
+                className="py-2 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Descargar o Guardar como PDF oficial"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Descargar PDF</span>
+              </button>
 
               <button
+                type="button"
                 onClick={() => setSelectedGuide(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                className="p-2 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                title="Cerrar guía"
               >
                 <XIcon className="w-5 h-5" />
               </button>
             </div>
+          </div>
 
-            {/* Pestañas del Detalle */}
-            <div className="px-5 pt-3 border-b border-slate-100 flex items-center gap-2">
-              <button
-                onClick={() => setDetailTab('THEORY')}
-                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-                  detailTab === 'THEORY'
-                    ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                Teoría & Estrategias
-              </button>
+          {/* Pestañas del Detalle */}
+          <div className="px-4 sm:px-8 pt-2 border-b border-slate-200 bg-white flex items-center gap-3 shrink-0">
+            <button
+              onClick={() => setDetailTab('THEORY')}
+              className={`px-3 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+                detailTab === 'THEORY'
+                  ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Teoría & Estrategias
+            </button>
 
-              <button
-                onClick={() => setDetailTab('EXAMS')}
-                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-                  detailTab === 'EXAMS'
-                    ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                Ejemplos de Examen ({selectedGuide.pastExams.length})
-              </button>
+            <button
+              onClick={() => setDetailTab('EXAMS')}
+              className={`px-3 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+                detailTab === 'EXAMS'
+                  ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Ejemplos de Examen ({selectedGuide.pastExams.length})
+            </button>
 
-              <button
-                onClick={() => setDetailTab('REFERENCES')}
-                className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-                  detailTab === 'REFERENCES'
-                    ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                Referencias ({selectedGuide.references.length})
-              </button>
-            </div>
+            <button
+              onClick={() => setDetailTab('REFERENCES')}
+              className={`px-3 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+                detailTab === 'REFERENCES'
+                  ? 'border-[#0F52BA] text-[#0F52BA] font-bold'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Referencias ({selectedGuide.references.length})
+            </button>
+          </div>
 
-            {/* Contenido Scrolleable */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-4">
+          {/* Contenido Scrolleable Amplio */}
+          <div className="flex-1 overflow-y-auto px-4 sm:px-8 lg:px-14 py-8">
+            <div className="max-w-5xl mx-auto space-y-5">
               {detailTab === 'THEORY' && (
                 <div
-                  className="prose prose-sm max-w-none text-slate-700 text-xs leading-relaxed font-sans space-y-3"
+                  className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-soft prose prose-base max-w-none text-slate-800 leading-relaxed font-sans space-y-4"
                   dangerouslySetInnerHTML={{ __html: renderLatexToHtml(selectedGuide.theory) }}
                 />
               )}
@@ -1239,23 +1695,23 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                   {selectedGuide.pastExams.map((exam, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-3 text-xs"
+                      className="p-5 rounded-2xl border border-slate-200/90 bg-white shadow-soft-xs space-y-3 text-sm"
                     >
                       <div
                         className="font-semibold text-slate-900 leading-relaxed"
                         dangerouslySetInnerHTML={{ __html: renderLatex(exam.pregunta, false) }}
                       />
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {exam.opciones.map((opt, oIdx) => {
                           const isCorrect = opt.trim() === exam.correcta.trim();
                           return (
                             <div
                               key={oIdx}
-                              className={`p-2.5 rounded-lg border text-xs font-mono flex items-center justify-between ${
+                              className={`p-3 rounded-xl border text-xs font-mono flex items-center justify-between ${
                                 isCorrect
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold'
-                                  : 'bg-white border-slate-200 text-slate-600'
+                                  : 'bg-slate-50 border-slate-200 text-slate-700'
                               }`}
                             >
                               <div className="flex items-center gap-1.5 flex-1">
@@ -1268,10 +1724,10 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                         })}
                       </div>
 
-                      <div className="p-3 bg-white border border-slate-200 rounded-lg text-slate-600 space-y-1">
-                        <strong className="text-slate-800">Resolución Paso a Paso:</strong>
+                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 space-y-1 text-xs">
+                        <strong className="text-slate-900">Resolución Paso a Paso:</strong>
                         <div
-                          className="leading-relaxed text-[11px]"
+                          className="leading-relaxed"
                           dangerouslySetInnerHTML={{ __html: renderLatex(exam.resolucion, false) }}
                         />
                       </div>
@@ -1281,15 +1737,15 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
               )}
 
               {detailTab === 'REFERENCES' && (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {selectedGuide.references.map((ref, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs"
+                      className="p-4 rounded-2xl border border-slate-200 bg-white flex items-center justify-between text-xs shadow-soft-2xs"
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-[#0F52BA]">📄</span>
-                        <span className="font-medium text-slate-800">{ref.guideName}</span>
+                        <span className="font-semibold text-slate-800">{ref.guideName}</span>
                       </div>
                       <span className="font-mono text-[11px] text-slate-500">{ref.pages}</span>
                     </div>
@@ -1297,44 +1753,42 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
                 </div>
               )}
             </div>
-
-            {/* Pie del Modal */}
-            <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <span className="text-xs text-slate-400 font-mono">
-                {selectedGuide.practiceTopics.join(' • ')}
-              </span>
-
-              <button
-                onClick={() => {
-                  handleStartPracticeFromGuide(selectedGuide);
-                  setSelectedGuide(null);
-                }}
-                className="bg-[#0F52BA] hover:bg-[#0c4396] text-white text-xs font-bold py-2 px-4 rounded-xl shadow-soft flex items-center gap-2 transition-colors cursor-pointer"
-              >
-                <PlayIcon className="w-3.5 h-3.5 text-white" />
-                <span>Practicar este Tema Ahora</span>
-              </button>
-            </div>
           </div>
-        </div>
-      )}
 
-      {/* MODAL DETALLE DE GUÍA HIPER-COMPLEJA DECONSTRUIDA CON IA */}
-      {selectedDeconstructedGuide && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 animate-fadeIn">
-          <div className="max-w-4xl w-full max-h-[96vh] flex flex-col">
-            <DeconstructedGuideView
-              guide={selectedDeconstructedGuide}
-              onClose={() => setSelectedDeconstructedGuide(null)}
-              onStartExamWithQuestions={(qs, title) => {
-                setSelectedDeconstructedGuide(null);
-                if (onStartExamWithQuestions) {
-                  onStartExamWithQuestions(qs, title);
-                }
+          {/* Pie de Acción */}
+          <div className="px-4 sm:px-8 py-3.5 border-t border-slate-200 flex items-center justify-between bg-white shrink-0">
+            <span className="text-xs text-slate-400 font-mono">
+              {selectedGuide.practiceTopics.join(' • ')}
+            </span>
+
+            <button
+              onClick={() => {
+                handleStartPracticeFromGuide(selectedGuide);
+                setSelectedGuide(null);
               }}
-            />
+              className="bg-[#0F52BA] hover:bg-[#0c4396] text-white text-xs font-bold py-2.5 px-5 rounded-xl shadow-soft flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <PlayIcon className="w-3.5 h-3.5 text-white" />
+              <span>Practicar este Tema Ahora</span>
+            </button>
           </div>
-        </div>
+        </div>,
+          document.body
+        )}
+
+      {/* LECTOR PANTALLA COMPLETA DE GUÍA HIPER-COMPLEJA DECONSTRUIDA CON IA */}
+      {selectedDeconstructedGuide && (
+        <DeconstructedGuideView
+          key={selectedDeconstructedGuide.id || selectedDeconstructedGuide.guideMetadata.title}
+          guide={selectedDeconstructedGuide}
+          onClose={() => setSelectedDeconstructedGuide(null)}
+          onStartExamWithQuestions={(qs, title) => {
+            setSelectedDeconstructedGuide(null);
+            if (onStartExamWithQuestions) {
+              onStartExamWithQuestions(qs, title);
+            }
+          }}
+        />
       )}
 
       {selectedWrittenExamDoc && (
@@ -1343,6 +1797,21 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
           availableDocuments={getWrittenExamsForProfile(selectedWrittenExamDoc.profileId)}
           onSelectDocument={(doc) => setSelectedWrittenExamDoc(doc)}
           onClose={() => setSelectedWrittenExamDoc(null)}
+        />
+      )}
+
+      {nomenclatureHubTab && !isMafe && (
+        <NomenclatureMasterHub
+          initialTab={nomenclatureHubTab}
+          onClose={() => setNomenclatureHubTab(null)}
+        />
+      )}
+
+      {physicsTrainerTab && !isMafe && (
+        <PhysicsTrainerShell
+          initialTab={physicsTrainerTab}
+          isFullscreenPortal
+          onClose={() => setPhysicsTrainerTab(null)}
         />
       )}
     </div>

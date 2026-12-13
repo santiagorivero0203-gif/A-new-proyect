@@ -278,7 +278,13 @@ export function useExamSimulator() {
     }
 
     if (config.shuffleQuestions) {
-      pool.sort(() => Math.random() - 0.5);
+      // Barajado Fisher-Yates uniforme para aleatoriedad auténtica sin sesgos
+      for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
     }
 
     // Asegurar que totalQuestions sea al menos 1 y no exceda la disponibilidad

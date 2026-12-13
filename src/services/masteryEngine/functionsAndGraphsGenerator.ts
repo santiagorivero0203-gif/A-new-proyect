@@ -895,7 +895,7 @@ export function generateFunctionsAnalysisVariants(
         { text: '+∞' },
         { text: '-5/3' },
       ],
-      explanation: 'Cuando x → -∞, e^(-x) → +∞ (exponencial domina a |x|), e^x → 0 y -3√|x| → -∞. Al dividir +5e^(-x) entre -3√|x|, la exponencial crece más rápido que la potencia con signo negativo: resultado -∞.',
+      explanation: 'Cuando $x \\to -\\infty$, $e^{-x} \\to +\\infty$ (exponencial domina a $|x|$), $e^x \\to 0$ y $-3\\sqrt{|x|} \\to -\\infty$. Al dividir $+5e^{-x}$ entre $-3\\sqrt{|x|}$, la exponencial crece más rápido que la potencia con signo negativo: resultado $-\\infty$.',
       steps: [
         'x \\to -\\infty \\implies u = -x \\to +\\infty',
         '\\lim_{u \\to +\\infty} \\frac{-u + 5e^u}{e^{-u} - 3\\sqrt{u}} = -\\infty',
@@ -1307,7 +1307,7 @@ export function generateCartesianGraphVariants(sourcePackId: string): MasteryExe
         options,
         correctOptionId,
         acceptedDirectAnswers: [correctLatex],
-        explanationText: `Al leer los desplazamientos desde el origen (h = ${spec.h} en X, k = ${spec.k} en Y) y la orientación (a = ${spec.a}), la ecuación corresponde exactamente a ${correctLatex}.`,
+        explanationText: `Al leer los desplazamientos desde el origen ($h = ${spec.h}$ en X, $k = ${spec.k}$ en Y) y la orientación ($a = ${spec.a}$), la ecuación corresponde exactamente a $${correctLatex}$.`,
         stepByStepLatex: [
           `\\text{Desplazamiento horizontal: } h = ${spec.h} \\Rightarrow (${formatShiftInsideX(spec.h)})`,
           `\\text{Desplazamiento vertical: } k = ${spec.k}`,

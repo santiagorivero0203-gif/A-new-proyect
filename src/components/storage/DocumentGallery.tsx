@@ -496,22 +496,19 @@ export const DocumentGallery: React.FC<DocumentGalleryProps> = ({
         />
       )}
 
-      {/* Modal de Guía Hiper-Compleja Deconstruida (7 Pilares) */}
+      {/* Lector Pantalla Completa de Guía Deconstruida (7 Pilares) */}
       {activeDeconstructedGuide && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-          <div className="max-w-4xl w-full">
-            <DeconstructedGuideView
-              guide={activeDeconstructedGuide}
-              onClose={() => setActiveDeconstructedGuide(null)}
-              onStartExamWithQuestions={(qs, title) => {
-                setActiveDeconstructedGuide(null);
-                if (onStartExamWithQuestions) {
-                  onStartExamWithQuestions(qs, title);
-                }
-              }}
-            />
-          </div>
-        </div>
+        <DeconstructedGuideView
+          key={activeDeconstructedGuide.id || activeDeconstructedGuide.guideMetadata.title}
+          guide={activeDeconstructedGuide}
+          onClose={() => setActiveDeconstructedGuide(null)}
+          onStartExamWithQuestions={(qs, title) => {
+            setActiveDeconstructedGuide(null);
+            if (onStartExamWithQuestions) {
+              onStartExamWithQuestions(qs, title);
+            }
+          }}
+        />
       )}
     </div>
   );

@@ -9,7 +9,7 @@
  */
 
 import React, { useState } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, FlaskConical, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, FlaskConical, ShieldAlert, Shuffle, XCircle } from 'lucide-react';
 import { OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS } from '../../../services/masteryEngine/nomenclatureGenerator';
 import { normalizeFormulaText } from '../../../services/masteryEngine/seededRandom';
 import { renderLatex } from '../../../utils/latexRenderer';
@@ -18,7 +18,9 @@ import { renderLatex } from '../../../utils/latexRenderer';
  * Taller interactivo de verificación y corrección de fórmulas químicas (Hojas 2 y 3 UCV).
  */
 export const FormulaDiagnosticWorkshop: React.FC = () => {
-  const [index, setIndex] = useState<number>(0);
+  const [index, setIndex] = useState<number>(() =>
+    Math.floor(Math.random() * OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS.length)
+  );
   const [userValidityChoice, setUserValidityChoice] = useState<boolean | null>(null);
   const [correctionInput, setCorrectionInput] = useState<string>('');
   const [checked, setChecked] = useState<boolean>(false);
@@ -97,6 +99,15 @@ export const FormulaDiagnosticWorkshop: React.FC = () => {
         <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
           <span>Fuente: {item.sourceLabel}</span>
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => goTo(Math.floor(Math.random() * OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS.length))}
+              className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0F52BA] font-sans font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+              title="Saltar a un ejercicio aleatorio"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Aleatorio</span>
+            </button>
             <button
               onClick={() => goTo(index - 1)}
               className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
@@ -199,11 +210,20 @@ export const FormulaDiagnosticWorkshop: React.FC = () => {
                 ) : (
                   <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
-                <span className="text-xs font-bold text-slate-900">
-                  {item.isValid
-                    ? `Fórmula VÁLIDA: ${item.correctedFormulaPlain}`
-                    : `Fórmula INCORRECTA → Corrección: ${item.correctedFormulaPlain}`}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-900">
+                  <span>{item.isValid ? 'Fórmula VÁLIDA:' : 'Fórmula INCORRECTA → Corrección:'}</span>
+                  <span
+                    className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-sm"
+                    dangerouslySetInnerHTML={{
+                      __html: renderLatex(item.correctedFormulaLatex, false),
+                    }}
+                  />
+                  {!item.isValid && (
+                    <span className="text-[11px] font-mono font-normal text-slate-500">
+                      (teclado: {item.correctedFormulaPlain})
+                    </span>
+                  )}
+                </div>
               </div>
 
               <button

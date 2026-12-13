@@ -79,7 +79,7 @@ export function gcd(a: number, b: number): number {
   return x || 1;
 }
 
-const SUBSCRIPT_MAP: Record<string, string> = {
+const SUBSCRIPT_TO_ASCII: Record<string, string> = {
   '₀': '0',
   '₁': '1',
   '₂': '2',
@@ -104,13 +104,93 @@ const SUBSCRIPT_MAP: Record<string, string> = {
   '⁻': '-',
 };
 
+const ASCII_TO_SUBSCRIPT: Record<string, string> = {
+  '0': '₀',
+  '1': '₁',
+  '2': '₂',
+  '3': '₃',
+  '4': '₄',
+  '5': '₅',
+  '6': '₆',
+  '7': '₇',
+  '8': '₈',
+  '9': '₉',
+};
+
+const ASCII_TO_SUPERSCRIPT: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '₆'.replace('₆', '⁶'),
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+  '+': '⁺',
+  '-': '⁻',
+};
+
+/**
+ * Convierte cualquier exponente o carga numérica (ej. `-6`, `2+`, `3-`) en superíndices Unicode legibles (`⁻⁶`, `²⁺`, `³⁻`).
+ */
+export function toUnicodeSuperscript(raw: string | number): string {
+  return String(raw)
+    .trim()
+    .replace(/[0-9+-]/g, (ch) => ASCII_TO_SUPERSCRIPT[ch] ?? ch);
+}
+
+/**
+ * Formatea una fórmula química o iónica en texto Unicode legible para humanos
+ * (ej. `Al2(SO4)3` -> `Al₂(SO₄)₃`, `SO4(2-)` -> `SO₄²⁻`, `[Fe(CN)6]4-` -> `[Fe(CN)₆]⁴⁻`),
+ * respetando coeficientes estequiométricos iniciales o tras punto medio (`CuSO4·5H2O` -> `CuSO₄·5H₂O`).
+ */
+export function formatHumanChemicalFormula(plain: string): string {
+  if (!plain) return '';
+  let formatted = plain.trim();
+
+  // 1. Cargas encerradas entre paréntesis al final o antes de espacio: SO4(2-), Hg2(2+), NH4(+)
+  formatted = formatted.replace(/\(([1-9]?\d?[+-])\)/g, (_, charge) =>
+    toUnicodeSuperscript(charge)
+  );
+
+  // 2. Cargas explícitas al cierre tras corchete o subíndice/símbolo: [Fe(CN)6]4-, O2(2-)
+  formatted = formatted.replace(/\]([1-9]?\d?[+-])$/g, (_, charge) => `]${toUnicodeSuperscript(charge)}`);
+
+  // 3. Cargas con acento circunflejo: ^2+, ^3-, ^+, ^-
+  formatted = formatted.replace(/\^\{?([1-9]?\d?[+-])\}?/g, (_, charge) =>
+    toUnicodeSuperscript(charge)
+  );
+
+  // 4. Signo suelto final o dígito+signo de carga tras elemento/subíndice (ej. Fe3+, Cl-, NH4+)
+  formatted = formatted.replace(/([+-])$/, (sign) => toUnicodeSuperscript(sign));
+  formatted = formatted.replace(/(\d+)([⁺⁻])$/, (_, digits, supSign) => {
+    // Si termina en dígito + signo (ej. Fe3⁺), distinguir subíndice en H4+ vs carga Fe3+
+    // Cuando hay exactamente 1 dígito de carga tras letra mayúscula/minúscula sin paréntesis: Fe3+ -> Fe³⁺,
+    // pero en casos como NH4+ ya sería NH4⁺ -> convertir el 4 en subíndice si es 4 de amonio o similar,
+    // aquí solo dejamos el dígito para que la regla de subíndices lo procese salvo que venga de paréntesis/corchete.
+    return `${digits}${supSign}`;
+  });
+
+  // 5. Convertir dígitos que siguen a letras o cierres `)` / `]` en subíndices Unicode
+  formatted = formatted.replace(/(?<=[A-Za-z)\]])(\d+)/g, (digits) =>
+    digits
+      .split('')
+      .map((d) => ASCII_TO_SUBSCRIPT[d] ?? d)
+      .join('')
+  );
+
+  return formatted;
+}
+
 /**
  * Normaliza subíndices/superíndices Unicode, espacios repetidos y símbolos matemáticos básicos.
  */
 export function normalizeStudyInput(raw: string): string {
   const replaced = raw
     .trim()
-    .replace(/[₀-₉⁰-⁹⁺⁻]/g, (ch) => SUBSCRIPT_MAP[ch] ?? ch)
+    .replace(/[₀-₉⁰-⁹⁺⁻]/g, (ch) => SUBSCRIPT_TO_ASCII[ch] ?? ch)
     .replace(/∞/g, 'inf')
     .replace(/−/g, '-')
     .replace(/\s+/g, ' ');

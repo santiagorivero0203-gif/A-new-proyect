@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { BookOpen } from 'lucide-react';
 import type { ExamSessionState } from '../../types/exam.types';
 import { TimerIcon, PauseIcon, PlayIcon } from '../common/Icons';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { ExamTimerBadge } from './ExamTimerBadge';
 import { proctoringSystem } from '../../services/proctoringSystem';
 import { useProctoringCamera } from '../../hooks/useProctoringCamera';
+import { PhysicsFormulaSheetModal } from '../academic/mastery/PhysicsFormulaSheetModal';
 
 interface ExamRunnerProps {
   session: ExamSessionState;
@@ -28,6 +30,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
   onFinish,
 }) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showPhysicsFormulas, setShowPhysicsFormulas] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { isActive, startCamera, stopCamera, videoRef } = useProctoringCamera();
 
@@ -94,7 +97,21 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
         </div>
 
         {/* Cronómetro y Controles */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {(currentQuestion.subject === 'Física' ||
+            session.config.title.toLowerCase().includes('física') ||
+            session.config.title.toLowerCase().includes('fisica')) && (
+            <button
+              type="button"
+              onClick={() => setShowPhysicsFormulas(true)}
+              className="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Consultar Guía de Fórmulas de Física sin salir del examen"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Fórmulas</span>
+            </button>
+          )}
+
           {session.config.allowPause && (
             <button
               onClick={onTogglePause}
@@ -262,6 +279,12 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
             </div>
           </div>
         </div>
+      )}
+      {showPhysicsFormulas && (
+        <PhysicsFormulaSheetModal
+          mode="modal"
+          onClose={() => setShowPhysicsFormulas(false)}
+        />
       )}
     </div>
   );

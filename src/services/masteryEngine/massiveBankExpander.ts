@@ -13,6 +13,7 @@
  * ==============================================================================
  */
 
+import { buildBreakdownForMasterySpec } from '../../lib/chemistry/pedagogicalBreakdown.ts';
 import type {
   CartesianSceneSpec,
   IntervalNotationStyle,
@@ -33,10 +34,12 @@ import {
 } from './functionsAndGraphsGenerator.ts';
 import {
   buildFourOptions,
+  formatHumanChemicalFormula,
   formatShiftInsideX,
   formatSignedTerm,
   gcd,
   hashSeed,
+  toUnicodeSuperscript,
 } from './seededRandom.ts';
 import { buildVectorScene } from './vectorsPhysicsGenerator.ts';
 
@@ -131,7 +134,7 @@ function formatScientificPair(value: number, unitText: string, unitLatex: string
     };
   }
   return {
-    text: `${mant}×10^(${exp}) ${unitText}`,
+    text: `${mant} × 10${toUnicodeSuperscript(exp)} ${unitText}`,
     latex: `${mant} \\times 10^{${exp}}\\,${unitLatex}`,
     compact: `${mant}e${exp}`,
   };
@@ -367,13 +370,13 @@ export function expandElementsSoloBank(sourcePackId: string): MasteryExerciseVar
             microSkillId: 'atom:neutrons_count',
             difficulty: 'Básico',
             interactionKind: 'DIRECT_INPUT',
-            promptText: `¿Cuántos **neutrones ($n^0$)** contiene en su núcleo el isótopo ${nuclideLatex}?`,
+            promptText: `¿Cuántos **neutrones ($n^0$)** contiene en su núcleo el isótopo $${nuclideLatex}$?`,
             featuredLatex: `${nuclideLatex} \\quad (A = ${massNumber},\\; Z = ${nuc.z})`,
             options,
             correctOptionId,
             acceptedDirectAnswers: [String(neutrons)],
             directInputPlaceholder: 'Ej. 16',
-            explanationText: `El número másico A = p+ + n0 = ${massNumber}. Despejando n0 = A - Z = ${massNumber} - ${nuc.z} = ${neutrons}.`,
+            explanationText: `El número másico es $A = p^+ + n^0 = ${massNumber}$. Despejando $n^0 = A - Z = ${massNumber} - ${nuc.z} = ${neutrons}$.`,
             stepByStepLatex: [`n^0 = ${massNumber} - ${nuc.z} = ${neutrons}`],
             sourcePackId,
           });
@@ -395,6 +398,14 @@ export function expandElementsSoloBank(sourcePackId: string): MasteryExerciseVar
       (g) => ({ text: `Carga -${g + 5}` })
     );
 
+    const maskedIonLatex = (() => {
+      if (ion.formulaLatex.endsWith('}')) {
+        const replaced = ion.formulaLatex.replace(/\^\{?[+-]?\d*[+-]?\}?\}$/, '^{?}}');
+        if (replaced !== ion.formulaLatex) return replaced;
+      }
+      return `${ion.formulaLatex.replace(/\^\{?[+-]?\d*[+-]?\}?$/, '')}^{?}`;
+    })();
+
     variants.push({
       id: `elem-exp-ichg-${String(idx + 1).padStart(3, '0')}`,
       seed,
@@ -405,12 +416,12 @@ export function expandElementsSoloBank(sourcePackId: string): MasteryExerciseVar
       difficulty: 'Básico',
       interactionKind: 'DIRECT_INPUT',
       promptText: `Indica la **carga neta exacta** del **${ion.name}** indispensable para cruzar fórmulas sin error:`,
-      featuredLatex: `\\text{${ion.name}} \\;\\;\\equiv\\;\\; ${ion.formulaLatex.replace(/\^\{?[+-]?\d*[+-]?\}?$/, '^{?}')}`,
+      featuredLatex: `\\text{${ion.name}} \\;\\;\\equiv\\;\\; ${maskedIonLatex}`,
       options,
       correctOptionId,
       acceptedDirectAnswers: [chgLabel, `${Math.abs(ion.charge)}${ion.charge > 0 ? '+' : '-'}`],
       directInputPlaceholder: 'Ej. -2, 2-, +1',
-      explanationText: `El ${ion.name} (${ion.formulaPlain}) posee carga neta ${chgLabel}.`,
+      explanationText: `El ${ion.name} ($${ion.formulaLatex}$) posee carga neta ${chgLabel}.`,
       stepByStepLatex: [`${ion.formulaLatex} \\implies q = ${chgLabel}`],
       sourcePackId,
     });
@@ -573,6 +584,27 @@ export function expandNomenclatureBank(sourcePackId: string): MasteryExerciseVar
       const difficulty: MasteryDifficulty =
         cat.fixedValence && !an.polyatomic ? 'Básico' : cat.fixedValence ? 'Intermedio' : 'Avanzado';
 
+      const centralElementName = cat.stockPart
+        .replace(/^de\s+/i, '')
+        .replace(/\s*\([^)]+\)\s*$/, '')
+        .trim();
+      const catChargeLatex = `\\mathrm{${cat.latex}^{${cat.charge === 1 ? '+' : `${cat.charge}+`}}}`;
+      const anChargeLatex = `\\mathrm{${an.latex}^{${an.charge === 1 ? '-' : `${an.charge}-`}}}`;
+      const breakdownStock = buildBreakdownForMasterySpec({
+        formulaPlain: formula.plain,
+        formulaLatex: formula.latex,
+        familyLabel,
+        stockName,
+        traditionalName: tradName,
+        centralSymbol: cat.plain,
+        centralElementName,
+        centralOxidationState: cat.charge,
+        isFixedValence: cat.fixedValence,
+        anionName: an.anionName,
+        chargeBalanceLatex: `${formula.cSub}(+${cat.charge}) + ${formula.aSub}(-${an.charge}) = 0`,
+        focusSystem: 'STOCK',
+      });
+
       // Variantes Fórmula -> Nombre Stock (360)
       {
         const id = `nom-exp-f2n-${cat.id}-${an.id}`;
@@ -612,11 +644,8 @@ export function expandNomenclatureBank(sourcePackId: string): MasteryExerciseVar
           correctOptionId,
           acceptedDirectAnswers: [stockName, tradName],
           directInputPlaceholder: 'Ej. Sulfato de hierro (III)',
-          explanationText: `El catión ${cat.plain}^(${cat.charge}+) se neutraliza con ${formula.aSub} anión(es) ${an.plain}^(${an.charge}-) formando ${formula.plain}: ${stockName}${cat.fixedValence ? ' (valencia fija: no lleva paréntesis romano)' : ''}.`,
-          stepByStepLatex: [
-            `${formula.cSub}(+${cat.charge}) + ${formula.aSub}(-${an.charge}) = 0`,
-            `\\text{${stockName} / ${tradName}}`,
-          ],
+          explanationText: `${breakdownStock.compactExamParagraphLatex}\n**Especies iónicas:** $${catChargeLatex}$ combinado con ${formula.aSub} × $${anChargeLatex}$.`,
+          stepByStepLatex: breakdownStock.structuredStepsLatex,
           sourcePackId,
         });
       }
@@ -631,17 +660,17 @@ export function expandNomenclatureBank(sourcePackId: string): MasteryExerciseVar
         const wrong3 = buildSaltFormula(cat, an, 2, 3);
 
         const { options, correctOptionId } = ensureUniqueFourOptions(
-          { text: formula.plain, latex: formula.latex },
+          { text: formatHumanChemicalFormula(formula.plain), latex: formula.latex },
           [
-            { text: wrongSub1.plain, latex: wrongSub1.latex },
-            { text: wrongSub2.plain, latex: wrongSub2.latex },
-            { text: swapped.plain, latex: swapped.latex },
-            { text: wrong3.plain, latex: wrong3.latex },
+            { text: formatHumanChemicalFormula(wrongSub1.plain), latex: wrongSub1.latex },
+            { text: formatHumanChemicalFormula(wrongSub2.plain), latex: wrongSub2.latex },
+            { text: formatHumanChemicalFormula(swapped.plain), latex: swapped.latex },
+            { text: formatHumanChemicalFormula(wrong3.plain), latex: wrong3.latex },
           ],
           seed,
           (g) => {
             const alt = buildSaltFormula(cat, an, g + 1, g + 2);
-            return { text: alt.plain, latex: alt.latex };
+            return { text: formatHumanChemicalFormula(alt.plain), latex: alt.latex };
           }
         );
 
@@ -658,12 +687,14 @@ export function expandNomenclatureBank(sourcePackId: string): MasteryExerciseVar
           featuredLatex: `\\text{${stockName}}`,
           options,
           correctOptionId,
-          acceptedDirectAnswers: [formula.plain],
+          acceptedDirectAnswers: [formula.plain, formatHumanChemicalFormula(formula.plain)],
           caseSensitiveFormula: true,
           directInputPlaceholder: 'Ej. Al2(SO4)3, FeCl3...',
-          explanationText: `Al cruzar las cargas +${cat.charge} (${cat.plain}) y -${an.charge} (${an.plain}) y dividir entre su MCD = ${gcd(cat.charge, an.charge)}, quedan subíndices ${formula.cSub}:${formula.aSub} ⇒ ${formula.plain}.`,
+          explanationText: `${breakdownStock.compactExamParagraphLatex}\n**Cruce de cargas:** $+${cat.charge}$ ($${catChargeLatex}$) y $-${an.charge}$ ($${anChargeLatex}$) divididos por $\\mathrm{MCD} = ${gcd(cat.charge, an.charge)}$ $\\Rightarrow$ proporción ${formula.cSub}:${formula.aSub} ($${formula.latex}$).`,
           stepByStepLatex: [
+            `\\text{Tipo: ${familyLabel}}`,
             `\\text{Cargas: } (+${cat.charge}) \\text{ y } (-${an.charge}) \\xrightarrow{\\text{cruce + MCD}} ${formula.latex}`,
+            `\\text{Stock: ${stockName}} \\;|\\; \\text{Tradicional: ${tradName}}`,
           ],
           sourcePackId,
         });
@@ -809,7 +840,7 @@ export function expandConversionsAndPonderalBank(
         correctOptionId,
         acceptedDirectAnswers: [ans.compact, String(kg)],
         directInputPlaceholder: 'Ej. 2.5e-4',
-        explanationText: `Cada ${cfg.unit} equivale a 10^(${Math.round(Math.log10(cfg.factorToKg))}) kg, resultando ${ans.text}.`,
+        explanationText: `Cada ${cfg.unit} equivale a $10^{${Math.round(Math.log10(cfg.factorToKg))}}\\,\\mathrm{kg}$, resultando $${ans.latex}$.`,
         stepByStepLatex: [`${val}\\,${cfg.latexUnit} = ${ans.latex}`],
         sourcePackId,
       });
@@ -1014,13 +1045,13 @@ export function expandConversionsAndPonderalBank(
         microSkillId: `stoich:${sub.id}:moles_from_mass`,
         difficulty: moles >= 1 && Number.isInteger(mass) ? 'Básico' : 'Intermedio',
         interactionKind: 'DIRECT_INPUT',
-        promptText: `¿Cuántos **moles ($n$)** hay exactamente en **$${mass}\\,\\mathrm{g}$** de ${sub.name} (${sub.formulaLatex}, $M = ${sub.molarMass}\\,\\mathrm{g/mol}$)?`,
+        promptText: `¿Cuántos **moles ($n$)** hay exactamente en **$${mass}\\,\\mathrm{g}$** de ${sub.name} ($${sub.formulaLatex}$, $M = ${sub.molarMass}\\,\\mathrm{g/mol}$)?`,
         featuredLatex: `n = \\frac{m}{M} = \\frac{${mass}\\,\\mathrm{g}}{${sub.molarMass}\\,\\mathrm{g/mol}}`,
         options,
         correctOptionId,
         acceptedDirectAnswers: [String(moles)],
         directInputPlaceholder: 'Ej. 2.5',
-        explanationText: `Dividiendo la masa entre la masa molar de ${sub.formulaPlain}: n = ${mass} / ${sub.molarMass} = ${moles} mol.`,
+        explanationText: `Dividiendo la masa entre la masa molar de $${sub.formulaLatex}$: $n = ${mass} / ${sub.molarMass} = ${moles}\\,\\mathrm{mol}$.`,
         stepByStepLatex: [`n = \\frac{${mass}}{${sub.molarMass}} = ${moles}\\,\\mathrm{mol}`],
         sourcePackId,
       });
@@ -1556,7 +1587,7 @@ export function expandCartesianGraphsBank(sourcePackId: string): MasteryExercise
         options,
         correctOptionId,
         acceptedDirectAnswers: [ptStr],
-        explanationText: `Al leer f(x) = ${correctLatex}, la traslación ubica al punto de referencia en (${spec.h}, ${spec.k}).`,
+        explanationText: `Al leer $${correctLatex}$, la traslación ubica al punto de referencia en $(${spec.h}, ${spec.k})$.`,
         stepByStepLatex: [correctLatex, `(h, k) = ${ptStr}`],
         sourcePackId,
       });

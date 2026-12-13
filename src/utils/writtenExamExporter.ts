@@ -1,6 +1,6 @@
 /**
  * @fileoverview Exportador y Generador de Hojas de Evaluación Escrita y Guía de Estudio Previa
- * en el formato exacto de 5 Partes / 100 Puntos (PDF / Impresión A4 y Word .doc).
+ * en el formato exacto de 5 Partes / 100 Puntos (exclusivamente en PDF A4).
  *
  * Reproduce fielmente la maquetación académica del documento modelo:
  * - Título principal en azul marino con línea divisoria gruesa (#1e40af)
@@ -17,6 +17,7 @@ import {
   type NormalizedWrittenExamDocument,
   type WrittenExamDocument,
 } from '../types/writtenExamDocument.types';
+import { printHtmlAsPdf } from './documentExport';
 
 function escapeHtml(text: string): string {
   return text
@@ -492,52 +493,10 @@ export function generateWrittenExamHtml(
 }
 
 /**
- * Abre la ventana de impresión / Guardar como PDF (A4) con la Hoja de Examen en Blanco o el Solucionario.
+ * Abre el diálogo nativo de impresión / Guardar como PDF (A4) mediante un iframe aislado
+ * con la Hoja de Examen en Blanco o el Solucionario (nunca descarga archivos `.html` ni `.doc`).
  */
 export function exportWrittenExamToPdf(doc: WrittenExamDocument, showAnswers = false): void {
   const html = generateWrittenExamHtml(doc, { showAnswers });
-  const printWindow = window.open('', '_blank', 'width=1024,height=840');
-  if (!printWindow) {
-    // Fallback: descarga como HTML imprimible si el navegador bloquea popups
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${doc.id}${showAnswers ? '-solucionario' : '-examen'}.html`;
-    link.click();
-    URL.revokeObjectURL(url);
-    return;
-  }
-
-  printWindow.document.open();
-  printWindow.document.write(html);
-  printWindow.document.close();
-  printWindow.focus();
-  setTimeout(() => {
-    printWindow.print();
-  }, 350);
-}
-
-/**
- * Descarga el documento de evaluación escrita en formato Microsoft Word (.doc) editable.
- */
-export function exportWrittenExamToWord(doc: WrittenExamDocument, showAnswers = false): void {
-  const html = generateWrittenExamHtml(doc, { showAnswers });
-  const wordHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">${html.replace(
-    '<!DOCTYPE html>\n<html lang="es">',
-    ''
-  )}`;
-
-  const blob = new Blob(['\ufeff', wordHtml], {
-    type: 'application/msword;charset=utf-8',
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  const suffix = showAnswers ? 'SOLUCIONARIO' : 'HOJA_EXAMEN';
-  link.href = url;
-  link.download = `${doc.subject.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]+/g, '_')}_${suffix}.doc`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  printHtmlAsPdf(html);
 }

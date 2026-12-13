@@ -1,6 +1,7 @@
 import React from 'react';
 import type { MainTabType } from './Sidebar';
 import { useAuth } from '../../context/AuthContext';
+import { Compass } from 'lucide-react';
 import {
   TimerIcon,
   BookOpenIcon,
@@ -66,6 +67,11 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({ currentTab, 
       id: 'MATH_LAB',
       label: 'Cálculo',
       icon: <CalculatorIcon className="w-6 h-6" />,
+    },
+    {
+      id: 'PHYSICS_TRAINER',
+      label: 'Física',
+      icon: <Compass className="w-6 h-6 text-[#0F52BA]" />,
     },
     {
       id: 'SCIENCE_LAB',

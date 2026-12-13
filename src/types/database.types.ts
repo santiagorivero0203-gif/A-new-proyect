@@ -170,6 +170,112 @@ export interface Database {
           created_at?: string;
         };
       };
+      nomenclature_mastery: {
+        Row: {
+          id: string;
+          user_id: string;
+          family_type: string;
+          system_type: 'systematic' | 'stock' | 'traditional' | 'formula_building';
+          error_tag: string | null;
+          attempts: number;
+          correct_count: number;
+          streak: number;
+          last_practiced_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          family_type: string;
+          system_type: 'systematic' | 'stock' | 'traditional' | 'formula_building';
+          error_tag?: string | null;
+          attempts?: number;
+          correct_count?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          family_type?: string;
+          system_type?: 'systematic' | 'stock' | 'traditional' | 'formula_building';
+          error_tag?: string | null;
+          attempts?: number;
+          correct_count?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+      };
+      physics_attempts: {
+        Row: {
+          id: string;
+          user_id: string;
+          problem_id: string;
+          archetype_id: string;
+          section: 'kinematics' | 'vectors';
+          domain: string;
+          assist_mode: 'guided' | 'data-only' | 'exam';
+          used_vector_bridge: boolean;
+          hints_revealed: number;
+          is_correct: boolean;
+          time_spent_seconds: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          problem_id: string;
+          archetype_id: string;
+          section: 'kinematics' | 'vectors';
+          domain: string;
+          assist_mode: 'guided' | 'data-only' | 'exam';
+          used_vector_bridge?: boolean;
+          hints_revealed?: number;
+          is_correct: boolean;
+          time_spent_seconds?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          problem_id?: string;
+          archetype_id?: string;
+          section?: 'kinematics' | 'vectors';
+          domain?: string;
+          assist_mode?: 'guided' | 'data-only' | 'exam';
+          used_vector_bridge?: boolean;
+          hints_revealed?: number;
+          is_correct?: boolean;
+          time_spent_seconds?: number | null;
+          created_at?: string;
+        };
+      };
+      physics_archetype_mastery: {
+        Row: {
+          user_id: string;
+          archetype_id: string;
+          guided_solves: number;
+          clean_exam_solves: number;
+          streak: number;
+          is_mastered: boolean;
+          last_practiced_at: string;
+        };
+        Insert: {
+          user_id: string;
+          archetype_id: string;
+          guided_solves?: number;
+          clean_exam_solves?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          archetype_id?: string;
+          guided_solves?: number;
+          clean_exam_solves?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+      };
     };
   };
 }

@@ -223,7 +223,7 @@ export const ModularWorkspaceDashboard: React.FC<ModularWorkspaceDashboardProps>
               </button>
 
               <button
-                onClick={() => onNavigateToTab?.('HUMANITIES_LAB')}
+                onClick={() => onNavigateToTab?.('GUIDES')}
                 className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50/60 border border-slate-200/80 hover:border-purple-300 text-left transition-all group active:scale-[0.98]"
               >
                 <div className="flex items-center justify-between mb-2">
@@ -232,8 +232,8 @@ export const ModularWorkspaceDashboard: React.FC<ModularWorkspaceDashboardProps>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 group-hover:text-purple-950">Humanidades & Lenguaje</div>
-                <div className="text-[10px] text-slate-500 group-hover:text-purple-700">Sintaxis & Leitner</div>
+                <div className="text-xs font-bold text-slate-900 group-hover:text-purple-950">Guías UCAB 7 Pilares</div>
+                <div className="text-[10px] text-slate-500 group-hover:text-purple-700">Diseño Moderno, Teoría & Color</div>
               </button>
 
               <button
@@ -459,8 +459,8 @@ export const ModularWorkspaceDashboard: React.FC<ModularWorkspaceDashboardProps>
           </div>
         )}
 
-        {/* Módulo: Laboratorio Vectorial & KaTeX */}
-        {isModuleActive('latex_lab') && (
+        {/* Módulo: Laboratorio Vectorial & KaTeX (oculto para Diseño UCAB) */}
+        {isModuleActive('latex_lab') && user?.academic_profile !== 'mafe_diseno_ucab' && (
           <div className="lg:col-span-12 rounded-3xl overflow-hidden shadow-soft transition-all">
             <LatexLabWidget />
           </div>

@@ -299,11 +299,14 @@ export const QuizSummaryReview: React.FC<QuizSummaryReviewProps> = ({
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F52BA]">
                       Explicación Paso a Paso
                     </p>
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      {rec.variant.explanationText}
-                    </p>
+                    <div
+                      className="text-xs text-slate-700 leading-relaxed space-y-1"
+                      dangerouslySetInnerHTML={{
+                        __html: renderLatex(rec.variant.explanationText, false),
+                      }}
+                    />
                     {rec.variant.stepByStepLatex.length > 0 && (
-                      <div className="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                      <div className="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
                         {rec.variant.stepByStepLatex.map((st, sIdx) => (
                           <div
                             key={sIdx}

@@ -186,22 +186,19 @@ export const GeminiAiWidget: React.FC<GeminiAiWidgetProps> = ({
         </div>
       )}
 
-      {/* Modal con la Guía Hiper-Compleja Completa */}
+      {/* Lector Pantalla Completa con la Guía Hiper-Compleja */}
       {isFullGuideOpen && deconstructedGuide && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-          <div className="max-w-4xl w-full">
-            <DeconstructedGuideView
-              guide={deconstructedGuide}
-              onClose={() => setIsFullGuideOpen(false)}
-              onStartExamWithQuestions={(qs, title) => {
-                setIsFullGuideOpen(false);
-                if (onStartExamWithQuestions) {
-                  onStartExamWithQuestions(qs, title);
-                }
-              }}
-            />
-          </div>
-        </div>
+        <DeconstructedGuideView
+          key={deconstructedGuide.id || deconstructedGuide.guideMetadata.title}
+          guide={deconstructedGuide}
+          onClose={() => setIsFullGuideOpen(false)}
+          onStartExamWithQuestions={(qs, title) => {
+            setIsFullGuideOpen(false);
+            if (onStartExamWithQuestions) {
+              onStartExamWithQuestions(qs, title);
+            }
+          }}
+        />
       )}
     </div>
   );

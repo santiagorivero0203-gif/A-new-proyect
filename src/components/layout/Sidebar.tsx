@@ -12,7 +12,7 @@ import {
   PlusIcon,
   AtomIcon,
 } from '../common/Icons';
-import { Sliders, Settings, FlaskConical } from 'lucide-react';
+import { Sliders, Settings, FlaskConical, Compass } from 'lucide-react';
 import { ProfileQuickSwitcher } from '../auth/ProfileQuickSwitcher';
 import { SidebarCustomizerModal } from './SidebarCustomizerModal';
 
@@ -84,6 +84,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       name: 'Cálculo & Vectores',
       icon: <CalculatorIcon className="w-5 h-5" />,
       badge: '2D/3D',
+    },
+    {
+      id: 'PHYSICS_TRAINER',
+      name: 'Física · Cinemática',
+      icon: <Compass className="w-5 h-5 text-[#0F52BA]" />,
+      badge: 'Tipler',
     },
     {
       id: 'SCIENCE_LAB',

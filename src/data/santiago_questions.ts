@@ -233,7 +233,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Factorizamos el 3: y = 3(x^2 - 4x) + 5. Completamos el cuadrado: la mitad de -4 es -2, al cuadrado es 4. Sumamos y restamos 4: y = 3[(x - 2)^2 - 4] + 5 = 3(x - 2)^2 - 12 + 5 = 3(x - 2)^2 - 7.',
+      'Factorizamos el 3: $y = 3(x^2 - 4x) + 5$. Completamos el cuadrado: la mitad de $-4$ es $-2$, al cuadrado es $4$. Sumamos y restamos $4$: $y = 3[(x - 2)^2 - 4] + 5 = 3(x - 2)^2 - 12 + 5 = 3(x - 2)^2 - 7$.',
   },
   {
     id: 'santiago-q-mat1-004',
@@ -309,7 +309,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'La cadena directa es x -> [-0.23] -> [()^2] -> [tan] -> 0.36. La última operación aplicada a la expresión completa es la tangente. Por tanto, para marchar en reversa se aplica primero la función inversa arcotangente: (x - 0.23)^2 = arctan(0.36).',
+      'La cadena directa es $x \\to [-0.23] \\to [()^2] \\to [\\tan] \\to 0.36$. La última operación aplicada a la expresión completa es la tangente. Por tanto, para marchar en reversa se aplica primero la función inversa arcotangente: $(x - 0.23)^2 = \\arctan(0.36)$.',
   },
   {
     id: 'santiago-q-mat1-008',
@@ -328,7 +328,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Las ecuaciones trascendentes no admiten despeje algebraico directo. Al separar en la exponencial decreciente e^-x y la parábola x^2 - 2, las intersecciones geométricas corresponden exactamente a las soluciones reales del problema.',
+      'Las ecuaciones trascendentes no admiten despeje algebraico directo. Al separar en la exponencial decreciente $e^{-x}$ y la parábola $x^2 - 2$, las intersecciones geométricas corresponden exactamente a las soluciones reales del problema.',
   },
   {
     id: 'santiago-q-mat1-009',
@@ -366,7 +366,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'El cociente incremental es lim_{h->0} |h|/h. Por la derecha (h > 0) vale +1, y por la izquierda (h < 0) vale -1. Al no coincidir las derivadas laterales, la derivada no existe y la gráfica presenta un vértice o punto anguloso.',
+      'El cociente incremental es $\\lim_{h\\to 0} |h|/h$. Por la derecha ($h > 0$) vale $+1$, y por la izquierda ($h < 0$) vale $-1$. Al no coincidir las derivadas laterales, la derivada no existe y la gráfica presenta un vértice o punto anguloso.',
   },
 
   // =========================================================================
@@ -408,7 +408,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'El cobre presenta una anomalía cuántica de estabilidad termodinámica: promociona un electrón del subnivel 4s para completar la subcapa 3d10 (completamente llena). Su configuración real es [Ar] 4s1 3d10. El orbital 4s contiene 1 electrón solitario, por lo que tiene exactamente 1 electrón desapareado (paramagnético).',
+      'El cobre presenta una anomalía cuántica de estabilidad termodinámica: promociona un electrón del subnivel $4s$ para completar la subcapa $3d^{10}$ (completamente llena). Su configuración real es $[\\text{Ar}]\\,4s^1\\,3d^{10}$. El orbital $4s$ contiene 1 electrón solitario, por lo que tiene exactamente 1 electrón desapareado (paramagnético).',
   },
   {
     id: 'santiago-q-qgi-003',
@@ -427,7 +427,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'En especies isoelectrónicas el apantallamiento es idéntico. La atracción sobre los 10 electrones depende exclusivamente de los protones del núcleo. El Na+ tiene 11 protones atrayendo 10 electrones, lo que genera la mayor carga nuclear efectiva Z_ef y contrae fuertemente la nube electrónica, haciéndolo el más pequeño de la serie.',
+      'En especies isoelectrónicas el apantallamiento es idéntico. La atracción sobre los 10 electrones depende exclusivamente de los protones del núcleo. El $\\mathrm{Na^+}$ tiene 11 protones atrayendo 10 electrones, lo que genera la mayor carga nuclear efectiva $Z_{\\text{ef}}$ y contrae fuertemente la nube electrónica, haciéndolo el más pequeño de la serie.',
   },
   {
     id: 'santiago-q-qgi-004',
@@ -465,7 +465,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Comparamos la relación moles/coeficiente: Para N2: 2.0 / 1 = 2.0. Para H2: 3.0 / 3 = 1.0. Como 1.0 < 2.0, el H2 es el reactivo limitante. Los 3.0 moles de H2 limitante producen: 3.0 moles H2 * (2 moles NH3 / 3 moles H2) = 2.0 moles de NH3 teóricos.',
+      'Comparamos la relación moles/coeficiente: para $\\mathrm{N_2}$ es $2.0 / 1 = 2.0$, y para $\\mathrm{H_2}$ es $3.0 / 3 = 1.0$. Como $1.0 < 2.0$, el $\\mathrm{H_2}$ es el reactivo limitante. Los $3.0\\,\\text{moles}$ de $\\mathrm{H_2}$ producen $3.0 \\times \\frac{2}{3} = 2.0\\,\\text{moles}$ de $\\mathrm{NH_3}$ teóricos.',
   },
   {
     id: 'santiago-q-qgi-006',
@@ -484,7 +484,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'El descenso crioscópico es directamente proporcional al producto m * i. A igual molalidad (0.10 m), la sal que produzca mayor número de iones libres generará el mayor descenso de temperatura. El AlCl3 se disocia en 1 Al(3+) y 3 Cl(-), dando i = 4. Esto produce el mayor Delta Tf y por tanto el punto de congelación más bajo bajo cero.',
+      'El descenso crioscópico es directamente proporcional al producto $m \\cdot i$. A igual molalidad ($0.10\\,\\text{m}$), la sal que produzca mayor número de iones libres generará el mayor descenso de temperatura. El $\\mathrm{AlCl_3}$ se disocia en $1\\,\\mathrm{Al^{3+}}$ y $3\\,\\mathrm{Cl^-}$, dando $i = 4$, el mayor $\\Delta T_f$ y el punto de congelación más bajo.',
   },
   {
     id: 'santiago-q-qgi-007',
@@ -541,7 +541,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Al contener el radical poliatómico tetraoxosulfato, la IUPAC y la Escuela de Química de la UCV exigen usar el prefijo multiplicativo griego tris-: tris[tetraoxosulfato] de dihierro.',
+      '**Tipo de compuesto:** Oxisal neutra (ternaria) formada por $\\mathrm{Fe^{3+}}$ y $\\mathrm{SO_4^{2-}}$.\n**Por qué usa esos prefijos:** Al haber 3 grupos poliatómicos $\\mathrm{SO_4^{2-}}$ encerrados entre paréntesis, la IUPAC exige el prefijo multiplicativo **tris-** fuera del corchete (evitando chocar con *tetraoxo-* interno) y **di-** para los 2 átomos de hierro: *tris[tetraoxosulfato] de dihierro* (Stock: *Sulfato de hierro (III)*; Tradicional: *Sulfato férrico* con raíz latina *ferr-* + *-ico*).',
   },
   {
     id: 'santiago-q-qgi-010',
@@ -560,7 +560,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Balanceamos 4 oxígenos con 4 H2O a la derecha, 8 hidrógenos con 8 H+ a la izquierda. Carga neta a la izquierda: -1 + 8 = +7; a la derecha: +2. Se requieren 5 electrones a la izquierda para igualar.',
+      'Balanceamos 4 oxígenos con $4\\,\\mathrm{H_2O}$ a la derecha y 8 hidrógenos con $8\\,\\mathrm{H^+}$ a la izquierda. Carga neta a la izquierda: $-1 + 8 = +7$; a la derecha: $+2$. Se requieren $5\\,e^-$ a la izquierda para igualar las cargas.',
   },
   {
     id: 'santiago-q-qgi-011',
@@ -579,7 +579,7 @@ export const SANTIAGO_SEMESTER_1_QUESTIONS: Question[] = [
     ]),
     correctOptionId: 'opt-a',
     explanation:
-      'Por la ley de Dalton: P(seco) = P_total - P(H2O) = 760.0 mmHg - 17.5 mmHg = 742.5 mmHg.',
+      'Por la ley de Dalton: $P_{\\text{seco}} = P_{\\text{total}} - P_{\\mathrm{H_2O}} = 760.0\\,\\text{mmHg} - 17.5\\,\\text{mmHg} = 742.5\\,\\text{mmHg}$.',
   },
   {
     id: 'santiago-q-qgi-012',

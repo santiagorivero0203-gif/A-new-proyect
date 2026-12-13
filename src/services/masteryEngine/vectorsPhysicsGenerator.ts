@@ -335,7 +335,7 @@ export function generateVectorsPhysicsVariants(sourcePackId: string): MasteryExe
             options,
             correctOptionId,
             acceptedDirectAnswers: [String(modSum)],
-            explanationText: `En la base rotada ${thetaDeg}°, B apunta completamente sobre +x' (${magB} î'), mientras A forma ${thetaDeg}° con -y' (A_x' = -${magA} sin ${thetaDeg}° = ${axPrime}, A_y' = -${magA} cos ${thetaDeg}° = ${ayPrime}). Aunque las componentes cambian, el módulo √((${sumXPrime})² + (${sumYPrime})²) = ${modSum} m permanece invariante.`,
+            explanationText: `En la base rotada $${thetaDeg}^\\circ$, $\\vec{B}$ apunta completamente sobre $+x'$ ($${magB}\\,\\hat{\\imath}'$), mientras $\\vec{A}$ forma $${thetaDeg}^\\circ$ con $-y'$ ($A_x' = -${magA}\\sin ${thetaDeg}^\\circ = ${axPrime}$, $A_y' = -${magA}\\cos ${thetaDeg}^\\circ = ${ayPrime}$). Aunque las componentes cambian, el módulo $\\sqrt{(${sumXPrime})^2 + (${sumYPrime})^2} = ${modSum}\\,\\mathrm{m}$ permanece invariante.`,
             stepByStepLatex: [
               `\\vec{B}' = ${magB}\\,\\hat{\\imath}'\\,\\mathrm{m}`,
               ansLatex,

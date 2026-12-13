@@ -45,6 +45,7 @@ import {
 } from '../lib/questionBank';
 import { masteryEngineService } from '../services/masteryEngine/index';
 import { shuffleDeterministic } from '../services/masteryEngine/seededRandom';
+import { getEnrichedGuide } from '../services/guideTopicEnricher';
 
 /** Dominios aceptados en enlaces del Motor Procedural. */
 export type ProceduralShareDomain = 'ALL_DOMAINS' | MasteryDomain;
@@ -381,10 +382,11 @@ export function resolveSharedQuiz(
     } else if (guide.id === 'mafe-math-design-ucab') {
       questions = [...NOTION_MATH_QUESTIONS];
     } else {
+      const enriched = getEnrichedGuide(guide);
       questions = convertDeconstructedToQuestions(
-        guide.generatedQuestions || [],
-        guide.guideMetadata.title,
-        guide.userId as any
+        enriched.generatedQuestions || [],
+        enriched.guideMetadata.title,
+        enriched.userId as any
       );
       if (questions.length === 0) {
         if (guide.id?.startsWith('santiago-mat1-')) {

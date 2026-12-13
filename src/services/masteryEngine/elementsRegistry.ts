@@ -14,6 +14,7 @@
 import type { MasteryExerciseVariant } from '../../types/masteryEngine.types.ts';
 import {
   buildFourOptions,
+  formatHumanChemicalFormula,
   hashSeed,
   pickDistractors,
   shuffleDeterministic,
@@ -318,13 +319,13 @@ export function generateElementSoloVariants(sourcePackId: string): MasteryExerci
         difficulty: el.oxidationStates.length >= 3 ? 'Avanzado' : difficulty,
         interactionKind: 'MULTIPLE_CHOICE',
         promptText: `¿Cuáles son los estados de oxidación más frecuentes de **${el.name}** ($\\mathrm{${el.symbol}}$) en compuestos inorgánicos?`,
-        featuredLatex: `\\mathrm{${el.symbol}} \\quad (${el.familyLabel})`,
+        featuredLatex: `\\mathrm{${el.symbol}} \\quad \\text{(${el.familyLabel})}`,
         options,
         correctOptionId,
         acceptedDirectAnswers: [oxString],
         explanationText: `${el.name} (${el.symbol}) pertenece al grupo ${el.group} (${el.familyLabel}) y actúa principalmente con estados de oxidación ${oxString}.${el.amphotericNote ? ` ${el.amphotericNote}` : ''}`,
         stepByStepLatex: [
-          `\\text{Grupo periódico: } ${el.group} \\; (${el.classification})`,
+          `\\text{Grupo periódico: } ${el.group} \\; \\text{(${el.classification})}`,
           `\\text{Estados de oxidación habituales: } ${oxString}`,
         ],
         sourcePackId,
@@ -411,7 +412,7 @@ export function generateElementSoloVariants(sourcePackId: string): MasteryExerci
         acceptedDirectAnswers: [ion.name, ion.name.replace(/^Ion\s+/i, ''), ...(ion.systematicName ? [ion.systematicName] : [])],
         directInputPlaceholder: 'Ej. Ion sulfato, Ion amonio, Permanganato...',
         caseSensitiveFormula: false,
-        explanationText: `La especie ${ion.formulaPlain} corresponde a ${ion.name} con carga neta ${chargeText}${ion.systematicName ? ` (sistemática Guía EB: ${ion.systematicName})` : ''}.`,
+        explanationText: `La especie $${ion.formulaLatex}$ corresponde a ${ion.name} con carga neta ${chargeText}${ion.systematicName ? ` (sistemática Guía EB: ${ion.systematicName})` : ''}.`,
         stepByStepLatex: [
           `${ion.formulaLatex} \\rightarrow \\text{${ion.name}}`,
           `\\text{Carga neta del ion: } ${chargeText}`,
@@ -430,8 +431,11 @@ export function generateElementSoloVariants(sourcePackId: string): MasteryExerci
         seed
       );
       const { options, correctOptionId } = buildFourOptions(
-        { text: ion.formulaPlain, latex: ion.formulaLatex },
-        distractors.map((d) => ({ text: d.formulaPlain, latex: d.formulaLatex })),
+        { text: formatHumanChemicalFormula(ion.formulaPlain), latex: ion.formulaLatex },
+        distractors.map((d) => ({
+          text: formatHumanChemicalFormula(d.formulaPlain),
+          latex: d.formulaLatex,
+        })),
         seed
       );
 
@@ -448,9 +452,9 @@ export function generateElementSoloVariants(sourcePackId: string): MasteryExerci
         featuredLatex: `\\text{${ion.name}}`,
         options,
         correctOptionId,
-        acceptedDirectAnswers: [ion.formulaPlain],
+        acceptedDirectAnswers: [ion.formulaPlain, formatHumanChemicalFormula(ion.formulaPlain)],
         caseSensitiveFormula: true,
-        explanationText: `El ${ion.name} se formula exactamente como ${ion.formulaPlain} (carga ${chargeText}).`,
+        explanationText: `El ${ion.name} se formula exactamente como $${ion.formulaLatex}$ (carga ${chargeText}).`,
         stepByStepLatex: [`\\text{${ion.name}} \\equiv ${ion.formulaLatex}`],
         sourcePackId,
       });

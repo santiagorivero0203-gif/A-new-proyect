@@ -14,7 +14,7 @@ import type {
   MasteryDifficulty,
   MasteryExerciseVariant,
 } from '../../types/masteryEngine.types.ts';
-import { buildFourOptions, hashSeed } from './seededRandom.ts';
+import { buildFourOptions, hashSeed, toUnicodeSuperscript } from './seededRandom.ts';
 
 interface ConversionItemSpec {
   id: string;
@@ -702,7 +702,7 @@ export function generateConversionsAndPonderalVariants(
         { text: '28,0 g de Mg' },
         { text: '18,5 g de Mg' },
       ],
-      explanation: 'Por la Ley de Proporciones Definidas (Proust): m_Mg = 2.60 × 9.27 g = 24.1 g.',
+      explanation: 'Por la Ley de Proporciones Definidas (Proust): $m_{\\mathrm{Mg}} = 2.60 \\times 9.27\\,\\mathrm{g} = 24.1\\,\\mathrm{g}$.',
       steps: ['m_{\\mathrm{Mg}} = 2.60 \\cdot 9.27\\,\\mathrm{g} = 24.1\\,\\mathrm{g}'],
     },
     {
@@ -864,7 +864,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{2Al + 3H_2SO_4 \\rightarrow Al_2(SO_4)_3 + 3H_2}',
       coeffs: '2, 3, 1, 3',
       distractors: ['2, 2, 1, 2', '1, 3, 1, 3', '2, 3, 2, 3'],
-      explanation: 'Se requieren 2 Al para Al2(SO4)3 y 3 grupos SO4(2-) provenientes de 3 H2SO4, liberando 3 H2.',
+      explanation: 'Se requieren $2\\,\\mathrm{Al}$ para $\\mathrm{Al_2(SO_4)_3}$ y $3$ grupos $\\mathrm{SO_4^{2-}}$ provenientes de $3\\,\\mathrm{H_2SO_4}$, liberando $3\\,\\mathrm{H_2}$.',
     },
     {
       id: 'bal-fe-hcl',
@@ -872,7 +872,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{2Fe + 6HCl \\rightarrow 2FeCl_3 + 3H_2}',
       coeffs: '2, 6, 2, 3',
       distractors: ['1, 3, 1, 1', '2, 3, 2, 3', '1, 6, 1, 3'],
-      explanation: 'El número impar de Cl en FeCl3 (3) y par de H en H2 (2) exige m.c.m = 6 HCl.',
+      explanation: 'El número impar de $\\mathrm{Cl}$ en $\\mathrm{FeCl_3}$ (3) y par de $\\mathrm{H}$ en $\\mathrm{H_2}$ (2) exige $\\mathrm{m.c.m.} = 6\\,\\mathrm{HCl}$.',
     },
     {
       id: 'bal-al2o3-h2so4',
@@ -880,7 +880,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{Al_2O_3 + 3H_2SO_4 \\rightarrow Al_2(SO_4)_3 + 3H_2O}',
       coeffs: '1, 3, 1, 3',
       distractors: ['1, 3, 1, 1', '2, 3, 1, 3', '1, 2, 1, 2'],
-      explanation: '3 iones sulfato en Al2(SO4)3 requieren 3 H2SO4, que aportan 6 H+ para formar 3 H2O con los 3 O de Al2O3.',
+      explanation: '$3$ iones sulfato en $\\mathrm{Al_2(SO_4)_3}$ requieren $3\\,\\mathrm{H_2SO_4}$, que aportan $6\\,\\mathrm{H^+}$ para formar $3\\,\\mathrm{H_2O}$ con los $3\\,\\mathrm{O}$ de $\\mathrm{Al_2O_3}$.',
     },
     {
       id: 'bal-baoh2-p4o10',
@@ -888,7 +888,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{6Ba(OH)_2 + P_4O_{10} \\rightarrow 2Ba_3(PO_4)_2 + 6H_2O}',
       coeffs: '6, 1, 2, 6',
       distractors: ['3, 1, 1, 3', '6, 2, 2, 6', '4, 1, 2, 4'],
-      explanation: 'P4O10 aporta 4 fósforos -> 2 Ba3(PO4)2 -> 6 Ba(OH)2 -> 12 H+ forman 6 H2O.',
+      explanation: '$\\mathrm{P_4O_{10}}$ aporta $4$ fósforos $\\rightarrow 2\\,\\mathrm{Ba_3(PO_4)_2} \\rightarrow 6\\,\\mathrm{Ba(OH)_2} \\rightarrow 12\\,\\mathrm{H^+}$ forman $6\\,\\mathrm{H_2O}$.',
     },
     {
       id: 'bal-hcl-kmno4',
@@ -896,7 +896,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{16HCl + 2KMnO_4 \\rightarrow 2KCl + 2MnCl_2 + 8H_2O + 5Cl_2}',
       coeffs: '16, 2, 2, 2, 8, 5',
       distractors: ['8, 1, 1, 1, 4, 2', '14, 2, 2, 2, 7, 5', '12, 2, 2, 2, 6, 4'],
-      explanation: 'Balanceo redox: Mn(+7) → Mn(+2) gana 5 e⁻ y 2 Cl⁻ → Cl2 pierde 2 e⁻. Relación 2 MnO4⁻ : 5 Cl2 y 16 H+.',
+      explanation: 'Balanceo redox: $\\mathrm{Mn(+7) \\rightarrow Mn(+2)}$ gana $5\\,e^-$ y $2\\,\\mathrm{Cl^- \\rightarrow Cl_2}$ pierde $2\\,e^-$. Relación $2\\,\\mathrm{MnO_4^-} : 5\\,\\mathrm{Cl_2}$ y $16\\,\\mathrm{H^+}$.',
     },
     {
       id: 'bal-cu-hno3-no2',
@@ -904,7 +904,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{Cu + 4HNO_3 \\rightarrow Cu(NO_3)_2 + 2H_2O + 2NO_2}',
       coeffs: '1, 4, 1, 2, 2',
       distractors: ['1, 2, 1, 1, 1', '3, 8, 3, 4, 2', '2, 6, 2, 3, 2'],
-      explanation: 'Cu → Cu2+ (2 e⁻) y 2 NO3⁻ → 2 NO2 (2 e⁻), más 2 NO3⁻ para Cu(NO3)2 = 4 HNO3.',
+      explanation: '$\\mathrm{Cu \\rightarrow Cu^{2+}}$ ($2\\,e^-$) y $2\\,\\mathrm{NO_3^- \\rightarrow 2\\,NO_2}$ ($2\\,e^-$), más $2\\,\\mathrm{NO_3^-}$ para $\\mathrm{Cu(NO_3)_2} = 4\\,\\mathrm{HNO_3}$.',
     },
     {
       id: 'bal-cu-hno3-no',
@@ -912,7 +912,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{3Cu + 8HNO_3 \\rightarrow 3Cu(NO_3)_2 + 4H_2O + 2NO}',
       coeffs: '3, 8, 3, 4, 2',
       distractors: ['1, 4, 1, 2, 2', '2, 6, 2, 3, 2', '3, 6, 3, 3, 2'],
-      explanation: '3 Cu ceden 6 e⁻ que reducen 2 NO3⁻ (N +5 → N +2 en NO), más 6 NO3⁻ espectadores = 8 HNO3.',
+      explanation: '$3\\,\\mathrm{Cu}$ ceden $6\\,e^-$ que reducen $2\\,\\mathrm{NO_3^-}$ ($\\mathrm{N}: +5 \\rightarrow +2$ en $\\mathrm{NO}$), más $6\\,\\mathrm{NO_3^-}$ espectadores $= 8\\,\\mathrm{HNO_3}$.',
     },
     {
       id: 'bal-zns-o2',
@@ -920,7 +920,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{2ZnS + 3O_2 \\rightarrow 2ZnO + 2SO_2}',
       coeffs: '2, 3, 2, 2',
       distractors: ['1, 2, 1, 1', '2, 2, 2, 2', '1, 3, 1, 1'],
-      explanation: 'Cada par de ZnS produce 2 ZnO y 2 SO2, consumiendo 6 átomos de O = 3 O2.',
+      explanation: 'Cada par de $\\mathrm{ZnS}$ produce $2\\,\\mathrm{ZnO}$ y $2\\,\\mathrm{SO_2}$, consumiendo $6$ átomos de $\\mathrm{O} = 3\\,\\mathrm{O_2}$.',
     },
     {
       id: 'bal-kclo3',
@@ -928,7 +928,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{2KClO_3 \\rightarrow 2KCl + 3O_2}',
       coeffs: '2, 2, 3',
       distractors: ['1, 1, 3', '2, 1, 3', '3, 3, 2'],
-      explanation: 'El m.c.m. entre 3 O (en KClO3) y 2 O (en O2) es 6 oxígenos: 2 KClO3 → 2 KCl + 3 O2.',
+      explanation: 'El $\\mathrm{m.c.m.}$ entre $3\\,\\mathrm{O}$ (en $\\mathrm{KClO_3}$) y $2\\,\\mathrm{O}$ (en $\\mathrm{O_2}$) es $6$ oxígenos: $2\\,\\mathrm{KClO_3 \\rightarrow 2\\,KCl + 3\\,O_2}$.',
     },
     {
       id: 'bal-naoh-cucl2',
@@ -936,7 +936,7 @@ export function generateConversionsAndPonderalVariants(
       balancedLatex: '\\mathrm{2NaOH + CuCl_2 \\rightarrow Cu(OH)_2 + 2NaCl}',
       coeffs: '2, 1, 1, 2',
       distractors: ['1, 1, 1, 1', '2, 2, 1, 2', '1, 2, 1, 2'],
-      explanation: '2 grupos OH⁻ y 2 Cl⁻ requieren 2 NaOH y forman 2 NaCl.',
+      explanation: '$2$ grupos $\\mathrm{OH^-}$ y $2\\,\\mathrm{Cl^-}$ requieren $2\\,\\mathrm{NaOH}$ y forman $2\\,\\mathrm{NaCl}$.',
     },
   ];
 
@@ -975,14 +975,14 @@ export function generateConversionsAndPonderalVariants(
     const sciExp = Math.floor(Math.log10(kg));
     const mantissa = Number((kg / 10 ** sciExp).toFixed(2));
     const seed = hashSeed(`conv-param-mg-kg-${mg}`);
-    const ansText = `${mantissa}×10^(${sciExp}) kg`;
+    const ansText = `${mantissa} × 10${toUnicodeSuperscript(sciExp)} kg`;
     const ansLatex = `${mantissa} \\times 10^{${sciExp}}\\,\\mathrm{kg}`;
     const { options, correctOptionId } = buildFourOptions(
       { text: ansText, latex: ansLatex },
       [
-        { text: `${mantissa}×10^(${sciExp + 3}) kg`, latex: `${mantissa} \\times 10^{${sciExp + 3}}\\,\\mathrm{kg}` },
-        { text: `${mantissa}×10^(${sciExp - 2}) kg`, latex: `${mantissa} \\times 10^{${sciExp - 2}}\\,\\mathrm{kg}` },
-        { text: `${mantissa}×10^(${sciExp + 1}) kg`, latex: `${mantissa} \\times 10^{${sciExp + 1}}\\,\\mathrm{kg}` },
+        { text: `${mantissa} × 10${toUnicodeSuperscript(sciExp + 3)} kg`, latex: `${mantissa} \\times 10^{${sciExp + 3}}\\,\\mathrm{kg}` },
+        { text: `${mantissa} × 10${toUnicodeSuperscript(sciExp - 2)} kg`, latex: `${mantissa} \\times 10^{${sciExp - 2}}\\,\\mathrm{kg}` },
+        { text: `${mantissa} × 10${toUnicodeSuperscript(sciExp + 1)} kg`, latex: `${mantissa} \\times 10^{${sciExp + 1}}\\,\\mathrm{kg}` },
       ],
       seed
     );
@@ -1000,7 +1000,7 @@ export function generateConversionsAndPonderalVariants(
       options,
       correctOptionId,
       acceptedDirectAnswers: [String(kg), `${mantissa}e${sciExp}`],
-      explanationText: `1 mg = 10⁻³ g = 10⁻⁶ kg. Por tanto ${mg} × 10⁻⁶ kg = ${mantissa} × 10^(${sciExp}) kg.`,
+      explanationText: `$1\\,\\mathrm{mg} = 10^{-3}\\,\\mathrm{g} = 10^{-6}\\,\\mathrm{kg}$. Por tanto $${mg} \\times 10^{-6}\\,\\mathrm{kg} = ${ansLatex}$.`,
       stepByStepLatex: [`${mg}\\,\\mathrm{mg} \\cdot 10^{-6}\\,\\frac{\\mathrm{kg}}{\\mathrm{mg}} = ${ansLatex}`],
       sourcePackId,
     });

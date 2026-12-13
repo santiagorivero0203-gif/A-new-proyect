@@ -20,8 +20,10 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   Atom,
   Award,
+  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   ChevronLeft,
@@ -33,6 +35,7 @@ import {
   Layers,
   Play,
   RotateCcw,
+  Shuffle,
   Sliders,
   Sparkles,
   Target,
@@ -56,6 +59,8 @@ import { IonFormulaBuilderLab } from './IonFormulaBuilderLab';
 import { UnitConversionLab } from './UnitConversionLab';
 import { QuizSummaryReview, type QuizAnswerRecord } from './QuizSummaryReview';
 import { ShareQuizButton } from '../../common/ShareQuizButton';
+import { PhysicsFormulaSheetModal } from './PhysicsFormulaSheetModal';
+import { AnimatedPhysicsProblemsLab } from './AnimatedPhysicsProblemsLab';
 
 interface MasteryPracticeStudioProps {
   initialFocus?: 'CHEMISTRY' | 'MATH' | 'PHYSICS' | 'ALL';
@@ -74,7 +79,9 @@ type PracticeMode =
   | 'ION_BUILDER'
   | 'DIAGNOSTIC_WORKSHOP'
   | 'CONVERSION_LAB'
-  | 'VECTOR_LAB';
+  | 'VECTOR_LAB'
+  | 'PHYSICS_ANIMATED_LAB'
+  | 'PHYSICS_FORMULA_SHEET';
 
 const DOMAIN_TABS: ReadonlyArray<{
   id: MasteryDomain;
@@ -129,6 +136,10 @@ interface PendingQuizDraft {
   selectedCoord?: { x: number; y: number } | null;
 }
 
+/** Genera una semilla aleatoria criptográficamente suficiente para variar cada lote. */
+const drawRandomSessionSeed = (): number =>
+  Math.floor(Math.random() * 9_000_000) + 100_000;
+
 /**
  * Estudio interactivo de práctica intensiva conectado al Motor Procedural SM-2.
  */
@@ -149,7 +160,8 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
   const [subtopicFilter, setSubtopicFilter] = useState<string>('ALL');
   const [questionCount, setQuestionCount] = useState<number>(15);
   const [practiceMode, setPracticeMode] = useState<PracticeMode>(defaultMode);
-  const [sessionSeed, setSessionSeed] = useState<number>(101);
+  const [sessionSeed, setSessionSeed] = useState<number>(() => drawRandomSessionSeed());
+  const [seenVariantIds, setSeenVariantIds] = useState<string[]>([]);
   const [batchIndex, setBatchIndex] = useState<number>(0);
 
   // Lote explícito cuando se reintentan exclusivamente preguntas falladas
@@ -178,6 +190,7 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
   const sessionStartMsRef = useRef<number | null>(null);
 
   const [progressRevision, setProgressRevision] = useState<number>(0);
+  const [showPhysicsFormulaModal, setShowPhysicsFormulaModal] = useState<boolean>(false);
 
   const orderedTabs = useMemo(() => {
     if (initialFocus === 'MATH') {
@@ -215,6 +228,7 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
       subtopic: subtopicFilter === 'ALL' ? undefined : subtopicFilter,
       limit: questionCount,
       sessionSeed,
+      excludeVariantIds: seenVariantIds.length > 0 ? new Set(seenVariantIds) : undefined,
     });
   }, [
     retryPool,
@@ -224,6 +238,7 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
     subtopicFilter,
     questionCount,
     sessionSeed,
+    seenVariantIds,
   ]);
 
   const overview = useMemo(() => {
@@ -247,12 +262,20 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
     setSubmissionState(null);
   };
 
-  const resetFullSessionState = () => {
+  const resetFullSessionState = (recordCurrentAsSeen = false) => {
+    if (recordCurrentAsSeen && activeBatch.length > 0) {
+      const currentIds = activeBatch.map((v) => v.id);
+      setSeenVariantIds((prev) => {
+        const merged = Array.from(new Set([...prev, ...currentIds]));
+        return merged.slice(-180);
+      });
+    }
     setRetryPool(null);
     setBatchIndex(0);
     setSessionRecords([]);
     setQuizDrafts({});
     setCompletedQuizSummary(null);
+    setSessionSeed(drawRandomSessionSeed());
     sessionStartMsRef.current = null;
     resetExerciseState();
   };
@@ -283,7 +306,12 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
       !isNextChem
     ) {
       setPracticeMode('GUIDED');
-    } else if (practiceMode === 'VECTOR_LAB' && !isNextPhys) {
+    } else if (
+      (practiceMode === 'VECTOR_LAB' ||
+        practiceMode === 'PHYSICS_ANIMATED_LAB' ||
+        practiceMode === 'PHYSICS_FORMULA_SHEET') &&
+      !isNextPhys
+    ) {
       setPracticeMode('GUIDED');
     }
   };
@@ -324,8 +352,7 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
         : sessionRecords.length * 12;
       setCompletedQuizSummary({ records: sessionRecords, elapsedSeconds: elapsed });
     } else {
-      setSessionSeed((prev) => prev + 37);
-      resetFullSessionState();
+      resetFullSessionState(true);
     }
   };
 
@@ -839,33 +866,69 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
             )}
 
             {isPhysicsDomain && (
-              <button
-                onClick={() => handleSelectMode('VECTOR_LAB')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  practiceMode === 'VECTOR_LAB'
-                    ? 'bg-[#0F52BA] text-white'
-                    : 'bg-blue-50/70 hover:bg-blue-100/70 text-[#0F52BA] border border-blue-200/80'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span>Rotación de Ejes 32° (Guía 1)</span>
-              </button>
+              <>
+                <button
+                  onClick={() => handleSelectMode('PHYSICS_ANIMATED_LAB')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    practiceMode === 'PHYSICS_ANIMATED_LAB'
+                      ? 'bg-[#0F52BA] text-white'
+                      : 'bg-blue-50/70 hover:bg-blue-100/70 text-[#0F52BA] border border-blue-200/80'
+                  }`}
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Problemas Animados (Física)</span>
+                </button>
+                <button
+                  onClick={() => handleSelectMode('PHYSICS_FORMULA_SHEET')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    practiceMode === 'PHYSICS_FORMULA_SHEET'
+                      ? 'bg-[#0F52BA] text-white'
+                      : 'bg-blue-50/70 hover:bg-blue-100/70 text-[#0F52BA] border border-blue-200/80'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>Guía de Fórmulas (Física)</span>
+                </button>
+                <button
+                  onClick={() => handleSelectMode('VECTOR_LAB')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                    practiceMode === 'VECTOR_LAB'
+                      ? 'bg-[#0F52BA] text-white'
+                      : 'bg-blue-50/70 hover:bg-blue-100/70 text-[#0F52BA] border border-blue-200/80'
+                  }`}
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Rotación de Ejes 32°</span>
+                </button>
+              </>
             )}
           </div>
 
-          {overview.totalAttempts > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
             <button
-              onClick={() => {
-                masteryEngineService.resetUserMasteryProgress(userId);
-                setProgressRevision((prev) => prev + 1);
-                resetFullSessionState();
-              }}
-              className="text-[11px] font-semibold text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors"
+              onClick={() => resetFullSessionState(true)}
+              title="Generar un nuevo lote aleatorio sin repetir los ejercicios recién vistos"
+              className="px-3 py-1.5 rounded-xl text-[11px] font-bold text-[#0F52BA] bg-blue-50/70 hover:bg-blue-100/80 border border-blue-200/80 flex items-center gap-1.5 transition-colors"
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reiniciar métricas SM-2</span>
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Nuevos Ejercicios</span>
             </button>
-          )}
+
+            {overview.totalAttempts > 0 && (
+              <button
+                onClick={() => {
+                  masteryEngineService.resetUserMasteryProgress(userId);
+                  setProgressRevision((prev) => prev + 1);
+                  setSeenVariantIds([]);
+                  resetFullSessionState(false);
+                }}
+                className="text-[11px] font-semibold text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reiniciar métricas SM-2</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -892,8 +955,7 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
             resetExerciseState();
           }}
           onNewQuiz={() => {
-            setSessionSeed((prev) => prev + 53);
-            resetFullSessionState();
+            resetFullSessionState(true);
             setPracticeMode('QUIZ_EXAM');
           }}
           onBackToPractice={() => {
@@ -913,6 +975,10 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
         <AlsonStepByStepGrapher />
       ) : practiceMode === 'VECTOR_LAB' && isPhysicsDomain ? (
         <VectorRotationLab />
+      ) : practiceMode === 'PHYSICS_ANIMATED_LAB' && isPhysicsDomain ? (
+        <AnimatedPhysicsProblemsLab />
+      ) : practiceMode === 'PHYSICS_FORMULA_SHEET' && isPhysicsDomain ? (
+        <PhysicsFormulaSheetModal mode="inline" />
       ) : currentExercise ? (
         /* ===================================================================== */
         /* TARJETA PRINCIPAL DE EJERCICIO ACTIVO (GUIADO / QUIZ / DIRECT / FLASH)*/
@@ -938,6 +1004,17 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
+              {currentExercise.subject === 'Física' && (
+                <button
+                  type="button"
+                  onClick={() => setShowPhysicsFormulaModal(true)}
+                  className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#0F52BA] text-[11px] font-bold hover:bg-blue-100 transition-colors flex items-center gap-1 cursor-pointer"
+                >
+                  <BookOpen className="w-3 h-3" />
+                  <span>Fórmulas Física</span>
+                </button>
+              )}
+
               {sessionRecords.length > 0 && practiceMode !== 'QUIZ_EXAM' && (
                 <button
                   onClick={() => {
@@ -1277,9 +1354,12 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
                     </button>
                   </div>
 
-                  <p className="text-xs text-slate-700 leading-relaxed">
-                    {currentExercise.explanationText}
-                  </p>
+                  <div
+                    className="text-xs text-slate-700 leading-relaxed space-y-1"
+                    dangerouslySetInnerHTML={{
+                      __html: renderLatex(currentExercise.explanationText, false),
+                    }}
+                  />
 
                   {currentExercise.stepByStepLatex.length > 0 && (
                     <div className="p-3 rounded-xl bg-white/80 border border-slate-200/70 space-y-1.5">
@@ -1322,6 +1402,12 @@ export const MasteryPracticeStudio: React.FC<MasteryPracticeStudioProps> = ({
             ))}
           </div>
         </div>
+      )}
+      {showPhysicsFormulaModal && (
+        <PhysicsFormulaSheetModal
+          mode="modal"
+          onClose={() => setShowPhysicsFormulaModal(false)}
+        />
       )}
     </div>
   );

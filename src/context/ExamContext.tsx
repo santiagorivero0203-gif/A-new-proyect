@@ -59,7 +59,7 @@ export const ExamProvider: React.FC<ExamProviderProps> = ({ children }) => {
         totalQuestions: questions.length,
         timeLimitSeconds: Math.max(questions.length * 3 * 60, 10 * 60),
         allowPause: true,
-        shuffleQuestions: false,
+        shuffleQuestions: true,
         customQuestions: questions,
       };
       simulator.startExam(config, questions);

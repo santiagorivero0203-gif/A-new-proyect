@@ -47,6 +47,12 @@ for (const v of all) {
   assert.ok(!/\bundefined\b/.test(combined), `undefined detectado en ${v.id}`);
   assert.ok(!combined.includes('x - -'), `Signo doble "x - -" en ${v.id}`);
   assert.ok(!combined.includes('+ -'), `Signo doble "+ -" en ${v.id}`);
+  assert.ok(!/10\^\([^)]+\)/.test(combined), `Exponente crudo 10^(...) en ${v.id}`);
+  const promptStripped = v.promptText.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+?\$/g, '');
+  const explStripped = v.explanationText.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+?\$/g, '');
+  assert.ok(!/\\mathrm\{/.test(promptStripped), `\\mathrm sin delimitadores $ en promptText de ${v.id}`);
+  assert.ok(!/\\mathrm\{/.test(explStripped), `\\mathrm sin delimitadores $ en explanationText de ${v.id}`);
+  assert.ok(!/(?<!\\)mathrm\{/.test(combined), `mathrm sin barra invertida en ${v.id}`);
 
   assert.equal(v.options.length, 4, `Variante ${v.id} no tiene 4 opciones (${v.options.length})`);
   const optKeys = new Set(v.options.map((o) => `${o.text}::${o.latex ?? ''}`));

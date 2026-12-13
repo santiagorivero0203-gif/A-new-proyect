@@ -12,7 +12,7 @@ import {
   CalendarIcon,
   AtomIcon,
 } from '../common/Icons';
-import { RotateCcw, Sliders, X, Sparkles, UserCheck, Check } from 'lucide-react';
+import { RotateCcw, Sliders, X, Sparkles, UserCheck, Check, Compass } from 'lucide-react';
 
 interface SidebarCustomizerModalProps {
   isOpen: boolean;
@@ -127,6 +127,14 @@ export const SidebarCustomizerModal: React.FC<SidebarCustomizerModalProps> = ({
       description: 'Calculadora científica de alta precisión, solucionador de ecuaciones 2x2 y visualizador vectorial 2D/3D.',
       icon: <CalculatorIcon className="w-5 h-5 text-blue-600" />,
       recommendedFor: ['santiago_fisica_ucv', 'andres_bachillerato_1'],
+    },
+    {
+      id: 'PHYSICS_TRAINER',
+      title: 'Física · Cinemática & Vectores',
+      badge: 'Tipler',
+      description: '24 arquetipos deterministas (>1,500 problemas), Puente de Vectores, Modo Dual y 5 mecánicas de Fichas Pro.',
+      icon: <Compass className="w-5 h-5 text-[#0F52BA]" />,
+      recommendedFor: ['santiago_fisica_ucv', 'prima_bachillerato_5'],
     },
     {
       id: 'SCIENCE_LAB',

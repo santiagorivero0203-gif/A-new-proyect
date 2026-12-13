@@ -42,15 +42,26 @@ function getHydratedProfile(profileId: AcademicProfileId): UserProfile {
         ? [...parsed.sidebar_tabs]
         : [...DEFAULT_PROFILE_SIDEBAR_TABS[profileId]];
       
-      // Auto-reparar caché local de Santiago para asegurar que siempre tenga acceso al Curso UCV
-      if (profileId === 'santiago_fisica_ucv' && !tabs.includes('UCV_COURSE')) {
-        tabs.splice(1, 0, 'UCV_COURSE');
+      // Auto-reparar caché local de Santiago para asegurar acceso UCV/Física y bloquear pestañas de Diseño
+      if (profileId === 'santiago_fisica_ucv') {
+        const cleaned = tabs.filter((t) => t !== 'CREATIVE_BOARD' && t !== 'DESIGN_PALETTE');
+        if (!cleaned.includes('UCV_COURSE')) cleaned.splice(1, 0, 'UCV_COURSE');
+        if (!cleaned.includes('PHYSICS_TRAINER')) cleaned.splice(2, 0, 'PHYSICS_TRAINER');
+        tabs.splice(0, tabs.length, ...cleaned);
       }
 
-      // Auto-reparar caché local de Mafe para asegurar acceso a Guías y Exámenes
+      // Auto-reparar caché local de Mafe: aislar Diseño UCAB (sin Química/Física/Matemática UCV)
       if (profileId === 'mafe_diseno_ucab') {
-        if (!tabs.includes('GUIDES')) tabs.splice(1, 0, 'GUIDES');
-        if (!tabs.includes('EXAMS')) tabs.splice(2, 0, 'EXAMS');
+        const cleaned = tabs.filter(
+          (t) =>
+            t !== 'SCIENCE_LAB' &&
+            t !== 'MATH_LAB' &&
+            t !== 'PHYSICS_TRAINER' &&
+            t !== 'UCV_COURSE'
+        );
+        if (!cleaned.includes('GUIDES')) cleaned.splice(1, 0, 'GUIDES');
+        if (!cleaned.includes('EXAMS')) cleaned.splice(2, 0, 'EXAMS');
+        tabs.splice(0, tabs.length, ...cleaned);
       }
 
       // Auto-reparar caché local de Andrés: simplificar su vista escondiendo módulos universitarios complejos
@@ -83,6 +94,9 @@ function getHydratedProfile(profileId: AcademicProfileId): UserProfile {
   ];
   if (profileId === 'santiago_fisica_ucv' && !defaultTabs.includes('UCV_COURSE')) {
     defaultTabs.splice(1, 0, 'UCV_COURSE');
+  }
+  if (profileId === 'santiago_fisica_ucv' && !defaultTabs.includes('PHYSICS_TRAINER')) {
+    defaultTabs.splice(2, 0, 'PHYSICS_TRAINER');
   }
   if (profileId === 'mafe_diseno_ucab') {
     if (!defaultTabs.includes('GUIDES')) defaultTabs.splice(1, 0, 'GUIDES');

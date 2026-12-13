@@ -18,6 +18,7 @@ export type MainTabType =
   | 'HUMANITIES_LAB'
   | 'DESIGN_PALETTE'
   | 'MATH_LAB'
+  | 'PHYSICS_TRAINER'
   | 'SETTINGS'
   | 'TOOLS'
   | 'UCV_COURSE';

@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 
+import { buildBreakdownForMasterySpec } from '../../lib/chemistry/pedagogicalBreakdown.ts';
 import type {
   MasteryDifficulty,
   MasteryExerciseVariant,
@@ -16,6 +17,7 @@ import type {
 } from '../../types/masteryEngine.types.ts';
 import {
   buildFourOptions,
+  formatHumanChemicalFormula,
   gcd,
   hashSeed,
   pickDistractors,
@@ -1393,7 +1395,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{NaHSO_3}',
     acceptedNames: ['Bisulfito de sodio', 'Hidrogenosulfito de sodio', 'Sulfito de sodio'],
     officialName: 'Bisulfito de sodio (o hidrogenosulfito de sodio)',
-    justification: 'El ion bisulfito (HSO3-) ya retiene un H+ y tiene carga 1-, por lo que solo requiere un catión Na+ (1+). La alternativa neutra sin H sería Na2SO3.',
+    justification:
+      '**Tipo de compuesto:** Sal ácida (hidrogenosal cuaternaria).\n**Por qué usa esos prefijos/sufijos:** El prefijo tradicional «bi-» (o IUPAC «hidrogeno-») indica la conservación de un $\\mathrm{H^+}$ ácido en $\\mathrm{HSO_3^-}$, y el sufijo «-ito» proviene del ácido sulfuroso ($\\mathrm{H_2SO_3}$, $-oso \\to -ito$).\n**Balance:** $\\mathrm{HSO_3^-}$ tiene carga $-1$, por lo que solo requiere un catión $\\mathrm{Na^+}$ ($+1$) formando $\\mathrm{NaHSO_3}$ (la sal neutra sin H sería $\\mathrm{Na_2SO_3}$).',
     distractorFormulas: [
       { plain: 'Na2HSO3', latex: '\\mathrm{Na_2HSO_3}' },
       { plain: 'Na(HSO3)2', latex: '\\mathrm{Na(HSO_3)_2}' },
@@ -1410,7 +1413,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{ZnS}',
     acceptedNames: ['Sulfuro de cinc', 'Sulfuro de zinc'],
     officialName: 'Sulfuro de cinc',
-    justification: 'Fórmula correcta: el cinc actúa con su estado fijo +2 (Zn2+) y el sulfuro es S2-, simplificándose 2:2 a proporción 1:1.',
+    justification:
+      '**Tipo de compuesto:** Sal binaria neutra.\n**Por qué usa esos prefijos/sufijos:** «Sulfuro» toma la raíz latina *sulfur-* con terminación «-uro» para el anión monoatómico $\\mathrm{S^{2-}}$; en Stock se omite el romano porque el cinc tiene valencia fija $+2$.\n**Balance:** $\\mathrm{Zn^{2+}}$ y $\\mathrm{S^{2-}}$ se simplifican 2:2 $\\to$ 1:1 formando $\\mathrm{ZnS}$.',
     distractorFormulas: [
       { plain: 'Zn2S', latex: '\\mathrm{Zn_2S}' },
       { plain: 'ZnS2', latex: '\\mathrm{ZnS_2}' },
@@ -1427,7 +1431,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{HNO_3}',
     acceptedNames: ['Ácido nítrico', 'Trioxonitrato (V) de hidrógeno'],
     officialName: 'Ácido nítrico',
-    justification: 'Fórmula correcta: H+ (1+) neutraliza al ion nitrato NO3- (1-), donde N actúa con +5.',
+    justification:
+      '**Tipo de compuesto:** Oxácido simple (ternario).\n**Por qué usa esos prefijos/sufijos:** En Tradicional termina en «-ico» porque el nitrógeno actúa con su mayor valencia ácida ($+5$, frente a $+3$ nitroso); en IUPAC «trioxo-» indica 3 oxígenos y «(V)» la valencia $+5$.\n**Balance:** $\\mathrm{H^+}$ ($+1$) neutraliza 1:1 al ion nitrato $\\mathrm{NO_3^-}$ ($-1$) formando $\\mathrm{HNO_3}$.',
     distractorFormulas: [
       { plain: 'H2NO3', latex: '\\mathrm{H_2NO_3}' },
       { plain: 'HNO4', latex: '\\mathrm{HNO_4}' },
@@ -1444,7 +1449,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{CaO}',
     acceptedNames: ['Óxido de calcio', 'Óxido cálcico'],
     officialName: 'Óxido de calcio (óxido cálcico)',
-    justification: 'El calcio es alcalinotérreo (estado fijo +2) y el oxígeno es -2. Las cargas 2:2 se simplifican 1:1 -> CaO.',
+    justification:
+      '**Tipo de compuesto:** Óxido básico (metálico binario).\n**Por qué usa esos prefijos/sufijos:** En Stock omite el número romano por ser valencia fija $+2$ (Grupo 2); en IUPAC «monóxido de calcio» omite *mono-* en calcio.\n**Balance:** $\\mathrm{Ca^{2+}}$ y $\\mathrm{O^{2-}}$ se simplifican 2:2 $\\to$ 1:1 formando $\\mathrm{CaO}$.',
     distractorFormulas: [
       { plain: 'Ca2O', latex: '\\mathrm{Ca_2O}' },
       { plain: 'CaO3', latex: '\\mathrm{CaO_3}' },
@@ -1461,7 +1467,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Al_2(SO_4)_3}',
     acceptedNames: ['Sulfato de aluminio', 'Sulfato alumínico'],
     officialName: 'Sulfato de aluminio',
-    justification: 'El aluminio tiene carga fija +3 y el sulfato SO4(2-) tiene carga 2-. Al cruzar las cargas resulta Al2(SO4)3.',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Sulfato» cambia «-ico» del ácido sulfúrico ($\\mathrm{H_2SO_4}$) por «-ato»; en Stock omite romano (Al siempre es $+3$); en IUPAC lleva «tris-» para indicar 3 grupos poliatómicos $\\mathrm{SO_4^{2-}}$.\n**Balance:** Cruzando $\\mathrm{Al^{3+}}$ y $\\mathrm{SO_4^{2-}}$ resulta $\\mathrm{Al_2(SO_4)_3}$.',
     distractorFormulas: [
       { plain: 'AlSO4', latex: '\\mathrm{AlSO_4}' },
       { plain: 'Al3(SO4)2', latex: '\\mathrm{Al_3(SO_4)_2}' },
@@ -1478,7 +1485,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Pb(OH)_2}',
     acceptedNames: ['Hidróxido de plomo (II)', 'Hidróxido plumboso'],
     officialName: 'Hidróxido de plomo (II) / hidróxido plumboso',
-    justification: 'Fórmula correcta: el plomo admite estados +2 y +4; frente a dos grupos OH- (1-) actúa con +2.',
+    justification:
+      '**Tipo de compuesto:** Hidróxido (base ternaria).\n**Por qué usa esos prefijos/sufijos:** En Stock lleva **(II)** por la valencia variable del plomo ($+2, +4$); en Tradicional usa la raíz latina *plumb-* + sufijo «-oso» (menor valencia $+2$); en IUPAC «dihidróxido» refleja los 2 grupos $\\mathrm{OH^-}$.\n**Balance:** $\\mathrm{Pb^{2+}}$ con dos $\\mathrm{OH^-}$ ($-1$) forma $\\mathrm{Pb(OH)_2}$.',
     distractorFormulas: [
       { plain: 'PbOH', latex: '\\mathrm{PbOH}' },
       { plain: 'Pb2OH', latex: '\\mathrm{Pb_2OH}' },
@@ -1495,7 +1503,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{HClO_4}',
     acceptedNames: ['Ácido perclórico', 'Ácido tetraoxoclórico (VII)'],
     officialName: 'Ácido perclórico',
-    justification: 'Fórmula correcta: el cloro con +7 forma el oxianión perclorato ClO4- (1-) unido a un protón H+.',
+    justification:
+      '**Tipo de compuesto:** Oxácido simple (ternario).\n**Por qué usa esos prefijos/sufijos:** El cloro tiene 4 valencias positivas ($+1, +3, +5, +7$); al usar la máxima ($+7$), Tradicional exige «per-...-ico» (*perclórico*), y IUPAC usa «tetraoxo-» por los 4 oxígenos.\n**Balance:** $\\mathrm{H^+}$ neutraliza 1:1 al ion perclorato $\\mathrm{ClO_4^-}$ ($-1$) en $\\mathrm{HClO_4}$.',
     distractorFormulas: [
       { plain: 'H2ClO4', latex: '\\mathrm{H_2ClO_4}' },
       { plain: 'HClO5', latex: '\\mathrm{HClO_5}' },
@@ -1512,7 +1521,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Fe_2O_3}',
     acceptedNames: ['Óxido de hierro (III)', 'Óxido férrico', 'Óxido de hierro (II)', 'Óxido ferroso'],
     officialName: 'Óxido de hierro (III) [férrico] (o FeO ferroso)',
-    justification: 'El hierro solo tiene estados +2 y +3 (nunca +1). Las fórmulas válidas son FeO (+2) o Fe2O3 (+3).',
+    justification:
+      '**Tipo de compuesto:** Óxido básico (metálico binario).\n**Por qué usa esos prefijos/sufijos:** En Stock lleva **(III)** (valencia $+3$ de Fe); en Tradicional usa raíz latina *ferr-* + «-ico» (mayor de $+2, +3$); en IUPAC «trióxido de dihierro» lee 3 O y 2 Fe.\n**Balance:** El hierro solo actúa con $+2$ o $+3$ (nunca $+1$): las fórmulas válidas son $\\mathrm{FeO}$ ($+2$) o $\\mathrm{Fe_2O_3}$ ($+3$).',
     distractorFormulas: [
       { plain: 'Fe2O', latex: '\\mathrm{Fe_2O}' },
       { plain: 'FeO3', latex: '\\mathrm{FeO_3}' },
@@ -1529,7 +1539,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Co(NO_3)_2 \\cdot 6H_2O}',
     acceptedNames: ['Nitrato de cobalto (II) hexahidratado', 'Nitrato cobaltoso hexahidratado'],
     officialName: 'Nitrato de cobalto (II) hexahidratado',
-    justification: 'Fórmula correcta: Co2+ se neutraliza con 2 iones nitrato NO3- y enlaza 6 moléculas de agua de cristalización.',
+    justification:
+      '**Tipo de compuesto:** Compuesto hidratado (oxisal neutra hidratada).\n**Por qué usa esos prefijos/sufijos:** «Nitrato» viene del ácido nítrico ($-ico \\to -ato$), **(II)** / «cobaltoso» indican la menor valencia del Co ($+2$), y «hexahidratado» expresa las $6\\,\\mathrm{H_2O}$ de cristalización.\n**Balance:** $\\mathrm{Co^{2+}}$ se neutraliza con 2 iones $\\mathrm{NO_3^-}$ formando $\\mathrm{Co(NO_3)_2 \\cdot 6H_2O}$.',
     distractorFormulas: [
       { plain: 'CoNO3.6H2O', latex: '\\mathrm{CoNO_3 \\cdot 6H_2O}' },
       { plain: 'Co2(NO3)3.6H2O', latex: '\\mathrm{Co_2(NO_3)_3 \\cdot 6H_2O}' },
@@ -1546,7 +1557,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{BaCO_3}',
     acceptedNames: ['Carbonato de bario', 'Carbonato bárico'],
     officialName: 'Carbonato de bario',
-    justification: 'Tanto Ba2+ como CO3(2-) tienen carga de magnitud 2. Se simplifican 2:2 -> 1:1, dando BaCO3.',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Carbonato» proviene del ácido carbónico ($\\mathrm{H_2CO_3}$, $-ico \\to -ato$), y omite romano en Stock porque el bario es alcalinotérreo (valencia fija $+2$).\n**Balance:** $\\mathrm{Ba^{2+}}$ y $\\mathrm{CO_3^{2-}}$ tienen carga de magnitud 2; se simplifican 2:2 $\\to$ 1:1 en $\\mathrm{BaCO_3}$.',
     distractorFormulas: [
       { plain: 'Ba3(CO3)2', latex: '\\mathrm{Ba_3(CO_3)_2}' },
       { plain: 'Ba2CO3', latex: '\\mathrm{Ba_2CO_3}' },
@@ -1563,7 +1575,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{CsOH}',
     acceptedNames: ['Hidróxido de cesio', 'Hidróxido césico'],
     officialName: 'Hidróxido de cesio',
-    justification: 'Fórmula correcta: el cesio (Grupo 1) siempre es +1 y neutraliza 1:1 al ion hidróxido OH-.',
+    justification:
+      '**Tipo de compuesto:** Hidróxido (base ternaria).\n**Por qué usa esos prefijos/sufijos:** Se nombra como «Hidróxido» por el ion $\\mathrm{OH^-}$ y se omite número romano en Stock porque el cesio (Grupo 1) posee valencia fija $+1$.\n**Balance:** $\\mathrm{Cs^+}$ ($+1$) neutraliza 1:1 al grupo $\\mathrm{OH^-}$ ($-1$) formando $\\mathrm{CsOH}$.',
     distractorFormulas: [
       { plain: 'Cs(OH)2', latex: '\\mathrm{Cs(OH)_2}' },
       { plain: 'Cs2OH', latex: '\\mathrm{Cs_2OH}' },
@@ -1580,7 +1593,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{AgClO_4}',
     acceptedNames: ['Perclorato de plata', 'Tetraoxoclorato (VII) de plata'],
     officialName: 'Perclorato de plata',
-    justification: 'Fórmula correcta: Ag+ (+1) y el ion perclorato ClO4- (1-) se combinan en proporción 1:1.',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Perclorato» deriva del ácido perclórico ($\\mathrm{HClO_4}$ con Cl $+7$: *per-...-ico* pasa a *per-...-ato*); en Stock omite romano porque Ag siempre es $+1$.\n**Balance:** $\\mathrm{Ag^+}$ ($+1$) y $\\mathrm{ClO_4^-}$ ($-1$) combinan 1:1 en $\\mathrm{AgClO_4}$.',
     distractorFormulas: [
       { plain: 'Ag(ClO4)2', latex: '\\mathrm{Ag(ClO_4)_2}' },
       { plain: 'Ag2ClO4', latex: '\\mathrm{Ag_2ClO_4}' },
@@ -1597,7 +1611,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Li_2O}',
     acceptedNames: ['Óxido de litio', 'Óxido lítico'],
     officialName: 'Óxido de litio',
-    justification: 'Fórmula correcta: dos cationes Li+ (+1) neutralizan al anión óxido O2-.',
+    justification:
+      '**Tipo de compuesto:** Óxido básico (metálico binario).\n**Por qué usa esos prefijos/sufijos:** En IUPAC «óxido de dilitio» indica 2 átomos de Li (se omite *mono-* en oxígeno); en Stock no lleva romano porque Li (Grupo 1) es valencia fija $+1$.\n**Balance:** Dos cationes $\\mathrm{Li^+}$ ($+1$) neutralizan al anión $\\mathrm{O^{2-}}$ formando $\\mathrm{Li_2O}$.',
     distractorFormulas: [
       { plain: 'LiO', latex: '\\mathrm{LiO}' },
       { plain: 'LiO2', latex: '\\mathrm{LiO_2}' },
@@ -1614,7 +1629,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{MgH_2}',
     acceptedNames: ['Hidruro de magnesio', 'Dihidruro de magnesio'],
     officialName: 'Hidruro de magnesio',
-    justification: 'El magnesio es alcalinotérreo (siempre +2) y en hidruros metálicos el hidrógeno es -1, por lo que requiere 2 hidrógenos: MgH2.',
+    justification:
+      '**Tipo de compuesto:** Hidruro metálico binario.\n**Por qué usa esos prefijos/sufijos:** Termina en «-uro» (*hidruro*) por actuar H con estado $-1$; en IUPAC «dihidruro» lee los 2 H, y en Stock omite romano por valencia fija $+2$ del Mg.\n**Balance:** $\\mathrm{Mg^{2+}}$ exige 2 iones hidruro $\\mathrm{H^-}$ formando $\\mathrm{MgH_2}$.',
     distractorFormulas: [
       { plain: 'MgH', latex: '\\mathrm{MgH}' },
       { plain: 'Mg2H', latex: '\\mathrm{Mg_2H}' },
@@ -1632,7 +1648,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{KHSO_4}',
     acceptedNames: ['Bisulfato de potasio', 'Hidrogenosulfato de potasio'],
     officialName: 'Bisulfato de potasio / hidrogenosulfato de potasio',
-    justification: 'K+ es 1+ y el bisulfato HSO4- es 1-, por lo que se neutralizan 1:1 en KHSO4.',
+    justification:
+      '**Tipo de compuesto:** Sal ácida (hidrogenosal cuaternaria).\n**Por qué usa esos prefijos/sufijos:** El prefijo tradicional «bi-» (o IUPAC «hidrogeno-») indica el H retenido del ácido sulfúrico ($\\mathrm{H_2SO_4}$), y «-ato» proviene de «-ico» ($-ico \\to -ato$).\n**Balance:** $\\mathrm{K^+}$ ($+1$) y bisulfato $\\mathrm{HSO_4^-}$ ($-1$) se neutralizan 1:1 formando $\\mathrm{KHSO_4}$.',
     distractorFormulas: [
       { plain: 'K(HSO4)2', latex: '\\mathrm{K(HSO_4)_2}' },
       { plain: 'K2HSO4', latex: '\\mathrm{K_2HSO_4}' },
@@ -1649,7 +1666,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{BaS}',
     acceptedNames: ['Sulfuro de bario', 'Sulfuro bárico'],
     officialName: 'Sulfuro de bario',
-    justification: 'Fórmula correcta: Ba2+ y S2- tienen cargas opuestas de igual magnitud y se simplifican 1:1.',
+    justification:
+      '**Tipo de compuesto:** Sal binaria neutra.\n**Por qué usa esos prefijos/sufijos:** Usa la raíz latina *sulfur-* + sufijo «-uro» para el anión $\\mathrm{S^{2-}}$, y omite romano en Stock porque Ba (Grupo 2) tiene valencia fija $+2$.\n**Balance:** $\\mathrm{Ba^{2+}}$ y $\\mathrm{S^{2-}}$ se simplifican 2:2 $\\to$ 1:1 en $\\mathrm{BaS}$.',
     distractorFormulas: [
       { plain: 'Ba2S', latex: '\\mathrm{Ba_2S}' },
       { plain: 'BaS2', latex: '\\mathrm{BaS_2}' },
@@ -1666,7 +1684,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{HClO_3}',
     acceptedNames: ['Ácido clórico', 'Ácido trioxoclórico (V)'],
     officialName: 'Ácido clórico',
-    justification: 'El ion clorato (ClO3-) tiene Cl con +5 (impar) y carga 1-, por lo que solo admite un protón H+ ⇒ HClO3.',
+    justification:
+      '**Tipo de compuesto:** Oxácido simple (ternario).\n**Por qué usa esos prefijos/sufijos:** Entre las 4 valencias del Cl ($+1,+3,+5,+7$), $+5$ corresponde a «-ico» (*ácido clórico*); en IUPAC «trioxo-» indica 3 oxígenos y **(V)** la valencia $+5$.\n**Balance:** El anión clorato $\\mathrm{ClO_3^-}$ tiene carga $-1$, por lo que solo enlaza un $\\mathrm{H^+}$ formando $\\mathrm{HClO_3}$.',
     distractorFormulas: [
       { plain: 'H2ClO3', latex: '\\mathrm{H_2ClO_3}' },
       { plain: 'HClO2', latex: '\\mathrm{HClO_2}' },
@@ -1683,7 +1702,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{CuO}',
     acceptedNames: ['Óxido de cobre (II)', 'Óxido cúprico', 'Óxido de cobre (I)', 'Óxido cuproso'],
     officialName: 'Óxido de cobre (II) [cúprico] (o Cu2O cuproso)',
-    justification: 'El cobre solo presenta estados de oxidación +1 y +2 en óxidos simples (nunca +3). Correctas: CuO o Cu2O.',
+    justification:
+      '**Tipo de compuesto:** Óxido básico (metálico binario).\n**Por qué usa esos prefijos/sufijos:** El cobre (raíz latina *cupr-*) solo admite $+1$ (*cuproso*, Stock (I)) y $+2$ (*cúprico*, Stock (II)), nunca $+3$.\n**Balance:** Sus óxidos válidos son $\\mathrm{Cu_2O}$ (dicobre $+1$) o $\\mathrm{CuO}$ ($+2$ simplificado 2:2 $\\to$ 1:1).',
     distractorFormulas: [
       { plain: 'Cu2O3', latex: '\\mathrm{Cu_2O_3}' },
       { plain: 'CuO2', latex: '\\mathrm{CuO_2}' },
@@ -1700,7 +1720,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Ni(OH)_2}',
     acceptedNames: ['Hidróxido de níquel (II)', 'Hidróxido niqueloso'],
     officialName: 'Hidróxido de níquel (II) / hidróxido niqueloso',
-    justification: 'Fórmula correcta: el níquel (+2, +3) se neutraliza aquí con dos aniones OH- actuando con +2.',
+    justification:
+      '**Tipo de compuesto:** Hidróxido (base ternaria).\n**Por qué usa esos prefijos/sufijos:** Lleva **(II)** en Stock y «-oso» en Tradicional porque el níquel actúa con su menor valencia ($+2$ frente a $+3$); en IUPAC «dihidróxido» lee 2 grupos $\\mathrm{OH^-}$.\n**Balance:** $\\mathrm{Ni^{2+}}$ requiere dos grupos $\\mathrm{OH^-}$ ($-1$) formando $\\mathrm{Ni(OH)_2}$.',
     distractorFormulas: [
       { plain: 'NiOH', latex: '\\mathrm{NiOH}' },
       { plain: 'Ni2OH', latex: '\\mathrm{Ni_2OH}' },
@@ -1717,7 +1738,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{AlPO_4}',
     acceptedNames: ['Fosfato de aluminio', 'Fosfato alumínico'],
     officialName: 'Fosfato de aluminio',
-    justification: 'Al3+ y PO4(3-) tienen cargas 3+ y 3-, por lo que se simplifican 3:3 -> 1:1 en AlPO4.',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Fosfato» viene del ácido ortofosfórico ($\\mathrm{H_3PO_4}$, $-ico \\to -ato$), y omite romano en Stock porque el aluminio posee valencia fija $+3$.\n**Balance:** $\\mathrm{Al^{3+}}$ y $\\mathrm{PO_4^{3-}}$ tienen cargas de magnitud 3 y se simplifican 3:3 $\\to$ 1:1 en $\\mathrm{AlPO_4}$.',
     distractorFormulas: [
       { plain: 'Al4(PO4)5', latex: '\\mathrm{Al_4(PO_4)_5}' },
       { plain: 'Al3(PO4)2', latex: '\\mathrm{Al_3(PO_4)_2}' },
@@ -1735,7 +1757,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{AgCl}',
     acceptedNames: ['Cloruro de plata'],
     officialName: 'Cloruro de plata',
-    justification: 'La plata (Ag) tiene estado de oxidación fijo +1 y el cloruro es -1, formando AgCl.',
+    justification:
+      '**Tipo de compuesto:** Sal binaria neutra.\n**Por qué usa esos prefijos/sufijos:** El cloro más electronegativo lleva sufijo «-uro» (*cloruro*); Stock omite el romano porque la plata tiene valencia fija $+1$ (en Tradicional *argéntico*).\n**Balance:** $\\mathrm{Ag^+}$ ($+1$) y $\\mathrm{Cl^-}$ ($-1$) combinan 1:1 formando $\\mathrm{AgCl}$.',
     distractorFormulas: [
       { plain: 'AgCl2', latex: '\\mathrm{AgCl_2}' },
       { plain: 'Ag2Cl', latex: '\\mathrm{Ag_2Cl}' },
@@ -1752,7 +1775,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Ca(OH)_2}',
     acceptedNames: ['Hidróxido de calcio', 'Hidróxido cálcico'],
     officialName: 'Hidróxido de calcio',
-    justification: 'El calcio es +2 y el ion hidróxido OH- es -1; requiere dos OH- entre paréntesis: Ca(OH)2.',
+    justification:
+      '**Tipo de compuesto:** Hidróxido (base ternaria).\n**Por qué usa esos prefijos/sufijos:** «Hidróxido» identifica al ion $\\mathrm{OH^-}$; omite romano en Stock (valencia fija $+2$) y en IUPAC «dihidróxido» exige encerrar $\\mathrm{OH}$ entre paréntesis.\n**Balance:** $\\mathrm{Ca^{2+}}$ requiere dos $\\mathrm{OH^-}$ ($-1$) formando $\\mathrm{Ca(OH)_2}$.',
     distractorFormulas: [
       { plain: 'CaOH', latex: '\\mathrm{CaOH}' },
       { plain: 'CaOH2', latex: '\\mathrm{CaOH_2}' },
@@ -1769,7 +1793,8 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaLatex: '\\mathrm{Zn(NO_3)_2}',
     acceptedNames: ['Nitrato de cinc', 'Nitrato de zinc'],
     officialName: 'Nitrato de cinc',
-    justification: 'El cinc siempre es +2 (nunca +3) y el nitrato NO3- es -1, por lo que corresponde Zn(NO3)2.',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Nitrato» viene de $\\mathrm{HNO_3}$ ($-ico \\to -ato$); Stock omite romano porque el cinc tiene valencia fija $+2$ (nunca $+3$), y IUPAC usa «bis-» por los 2 grupos $\\mathrm{NO_3^-}$.\n**Balance:** $\\mathrm{Zn^{2+}}$ con dos nitratos $\\mathrm{NO_3^-}$ ($-1$) forma $\\mathrm{Zn(NO_3)_2}$.',
     distractorFormulas: [
       { plain: 'Zn(NO3)3', latex: '\\mathrm{Zn(NO_3)_3}' },
       { plain: 'ZnNO3', latex: '\\mathrm{ZnNO_3}' },
@@ -1785,8 +1810,9 @@ export const OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS: readonly FormulaDiagnosticSpec[]
     correctedFormulaPlain: 'PbMnO4',
     correctedFormulaLatex: '\\mathrm{PbMnO_4}',
     acceptedNames: ['Manganato de plomo (II)', 'Manganato plumboso'],
-    officialName: 'Manganato de plomo (II) (anión MnO4 2-)',
-    justification: 'Válida como manganato de plomo(II): Pb2+ y el anión manganato MnO4(2-) (Mn con +6) se neutralizan 1:1. (Si fuese permanganato MnO4- llevaría paréntesis: Pb(MnO4)2).',
+    officialName: 'Manganato de plomo (II) (anión MnO₄²⁻)',
+    justification:
+      '**Tipo de compuesto:** Oxisal neutra (ternaria).\n**Por qué usa esos prefijos/sufijos:** «Manganato» ($\\mathrm{Mn}$ con $+6$) lleva sufijo «-ato» sin «per-» porque su carga es $-2$ ($\\mathrm{MnO_4^{2-}}$), a diferencia del permanganato ($\\mathrm{MnO_4^-}$, $\\mathrm{Mn}$ $+7$); **(II)** / «plumboso» señalan $\\mathrm{Pb^{2+}}$.\n**Balance:** $\\mathrm{Pb^{2+}}$ y $\\mathrm{MnO_4^{2-}}$ neutralizan 2:2 $\\to$ 1:1 en $\\mathrm{PbMnO_4}$ (si fuese permanganato sería $\\mathrm{Pb(MnO_4)_2}$).',
     distractorFormulas: [
       { plain: 'Pb2MnO4', latex: '\\mathrm{Pb_2MnO_4}' },
       { plain: 'Pb(MnO4)3', latex: '\\mathrm{Pb(MnO_4)_3}' },
@@ -1832,6 +1858,20 @@ export function generateNomenclatureVariants(
   const enabled = new Set(preferredSystems);
 
   for (const comp of INORGANIC_COMPOUNDS_CATALOG) {
+    const baseBreakdownParams = {
+      formulaPlain: comp.formulaPlain,
+      formulaLatex: comp.formulaLatex,
+      familyLabel: comp.family,
+      stockName: comp.stockName,
+      iupacName: comp.iupacName,
+      traditionalName: comp.traditionalName,
+      centralSymbol: comp.centralSymbol,
+      centralElementName: comp.centralElementName,
+      centralOxidationState: comp.centralOxidationState,
+      chargeBalanceLatex: comp.chargeBalanceLatex,
+      isPeroxide: comp.family === 'Peróxido',
+    };
+
     // -------------------------------------------------------------------------
     // 1. Fórmula -> Nomenclatura Stock
     // -------------------------------------------------------------------------
@@ -1847,6 +1887,10 @@ export function generateNomenclatureVariants(
         distractors.map((d) => ({ text: d.stockName })),
         seed
       );
+      const bd = buildBreakdownForMasterySpec({
+        ...baseBreakdownParams,
+        focusSystem: 'STOCK',
+      });
 
       variants.push({
         id: `nom-stock-${comp.id}`,
@@ -1864,12 +1908,8 @@ export function generateNomenclatureVariants(
         acceptedDirectAnswers: [comp.stockName],
         directInputPlaceholder: 'Ej. Óxido de hierro (III)',
         caseSensitiveFormula: false,
-        explanationText: `En nomenclatura Stock se indica la función química seguida del nombre del elemento y su estado de oxidación (${comp.centralOxidationState > 0 ? `+${comp.centralOxidationState}` : comp.centralOxidationState}) en números romanos si tiene más de una valencia.`,
-        stepByStepLatex: [
-          `\\text{Fórmula: } ${comp.formulaLatex} \\quad (${comp.family})`,
-          `\\text{Balance de carga: } ${comp.chargeBalanceLatex}`,
-          `\\text{Nombre Stock: } \\text{${comp.stockName}}`,
-        ],
+        explanationText: bd.compactExamParagraphLatex,
+        stepByStepLatex: bd.structuredStepsLatex,
         sourcePackId,
       });
     }
@@ -1889,6 +1929,10 @@ export function generateNomenclatureVariants(
         distractors.map((d) => ({ text: d.iupacName })),
         seed
       );
+      const bd = buildBreakdownForMasterySpec({
+        ...baseBreakdownParams,
+        focusSystem: 'IUPAC',
+      });
 
       variants.push({
         id: `nom-iupac-${comp.id}`,
@@ -1904,11 +1948,8 @@ export function generateNomenclatureVariants(
         options,
         correctOptionId,
         acceptedDirectAnswers: [comp.iupacName],
-        explanationText: `La nomenclatura sistemática IUPAC utiliza prefijos multiplicativos griegos (mono-, di-, tri-, tetra-, penta-, hepta-) según los subíndices visibles en la fórmula.`,
-        stepByStepLatex: [
-          `\\text{Fórmula analizada: } ${comp.formulaLatex}`,
-          `\\text{Nombre IUPAC: } \\text{${comp.iupacName}}`,
-        ],
+        explanationText: bd.compactExamParagraphLatex,
+        stepByStepLatex: bd.structuredStepsLatex,
         sourcePackId,
       });
     }
@@ -1928,6 +1969,10 @@ export function generateNomenclatureVariants(
         distractors.map((d) => ({ text: d.traditionalName })),
         seed
       );
+      const bd = buildBreakdownForMasterySpec({
+        ...baseBreakdownParams,
+        focusSystem: 'TRADITIONAL',
+      });
 
       variants.push({
         id: `nom-trad-${comp.id}`,
@@ -1943,10 +1988,11 @@ export function generateNomenclatureVariants(
         options,
         correctOptionId,
         acceptedDirectAnswers: [comp.traditionalName],
-        explanationText: `La nomenclatura tradicional emplea prefijos y sufijos (hipo-...-oso, -oso, -ico, per-...-ico) según el estado de oxidación relativo del átomo central (${comp.centralSymbol}: ${comp.centralOxidationState > 0 ? `+${comp.centralOxidationState}` : comp.centralOxidationState}).`,
+        explanationText: bd.compactExamParagraphLatex,
         stepByStepLatex: [
+          `\\text{Tipo: ${comp.family}} \\quad (${comp.formulaLatex})`,
           `\\text{Estado de oxidación de } \\mathrm{${comp.centralSymbol}}: ${comp.centralOxidationState > 0 ? `+${comp.centralOxidationState}` : comp.centralOxidationState}`,
-          `\\text{Tradicional: } \\text{${comp.traditionalName}}`,
+          `\\text{Tradicional: ${comp.traditionalName}}`,
         ],
         sourcePackId,
       });
@@ -1963,10 +2009,17 @@ export function generateNomenclatureVariants(
         seed
       );
       const { options, correctOptionId } = buildFourOptions(
-        { text: comp.formulaPlain, latex: comp.formulaLatex },
-        distractors.map((d) => ({ text: d.formulaPlain, latex: d.formulaLatex })),
+        { text: formatHumanChemicalFormula(comp.formulaPlain), latex: comp.formulaLatex },
+        distractors.map((d) => ({
+          text: formatHumanChemicalFormula(d.formulaPlain),
+          latex: d.formulaLatex,
+        })),
         seed
       );
+      const bd = buildBreakdownForMasterySpec({
+        ...baseBreakdownParams,
+        focusSystem: 'FORMULA',
+      });
 
       variants.push({
         id: `nom-form-${comp.id}`,
@@ -1981,11 +2034,12 @@ export function generateNomenclatureVariants(
         featuredLatex: `\\text{${comp.stockName}}`,
         options,
         correctOptionId,
-        acceptedDirectAnswers: [comp.formulaPlain],
+        acceptedDirectAnswers: [comp.formulaPlain, formatHumanChemicalFormula(comp.formulaPlain)],
         directInputPlaceholder: 'Ej. Fe2O3, Cu(OH)2, H2SO4',
         caseSensitiveFormula: true,
-        explanationText: `Al cruzar los estados de oxidación y simplificar los subíndices por su máximo común divisor, el compuesto neutro resulta ${comp.formulaPlain}.`,
+        explanationText: bd.compactExamParagraphLatex,
         stepByStepLatex: [
+          `\\text{Tipo: ${comp.family}}`,
           `\\text{Balance neutro: } ${comp.chargeBalanceLatex}`,
           `\\text{Fórmula final: } ${comp.formulaLatex}`,
         ],
@@ -2010,6 +2064,10 @@ export function generateNomenclatureVariants(
         distractorLabels.map((lbl) => ({ text: lbl })),
         seed
       );
+      const bd = buildBreakdownForMasterySpec({
+        ...baseBreakdownParams,
+        focusSystem: 'OXIDATION',
+      });
 
       variants.push({
         id: `nom-ox-${comp.id}`,
@@ -2025,10 +2083,10 @@ export function generateNomenclatureVariants(
         options,
         correctOptionId,
         acceptedDirectAnswers: [oxLabel, String(targetOx)],
-        explanationText: `En toda especie neutra la suma algebraica de los estados de oxidación es cero: ${comp.chargeBalanceLatex}.`,
+        explanationText: bd.compactExamParagraphLatex,
         stepByStepLatex: [
-          `\\sum \\text{estados de oxidación} = 0`,
-          comp.chargeBalanceLatex,
+          `\\text{Tipo: ${comp.family}} \\quad (${comp.formulaLatex})`,
+          `\\sum \\text{estados de oxidación} = 0 \\;\\Rightarrow\\; ${comp.chargeBalanceLatex}`,
           `\\mathrm{EO(${comp.centralSymbol})} = ${oxLabel}`,
         ],
         sourcePackId,
@@ -2041,18 +2099,22 @@ export function generateNomenclatureVariants(
   // ---------------------------------------------------------------------------
   for (const diag of OFFICIAL_FORMULA_DIAGNOSTIC_ITEMS) {
     const seed = hashSeed(`nom-diag-${diag.id}`);
+    const humanCorrect = formatHumanChemicalFormula(diag.correctedFormulaPlain);
     const correctLabel = diag.isValid
-      ? `Correcta (${diag.correctedFormulaPlain}) — ${diag.officialName}`
-      : `Incorrecta → ${diag.correctedFormulaPlain} (${diag.officialName})`;
+      ? `Correcta (${humanCorrect}) — ${diag.officialName}`
+      : `Incorrecta → ${humanCorrect} (${diag.officialName})`;
 
-    const distractors = diag.distractorFormulas.slice(0, 3).map((d, i) => ({
-      text:
-        diag.isValid && i === 0
-          ? `Incorrecta → ${d.plain}`
-          : !diag.isValid && d.plain === diag.givenFormulaPlain
-            ? `Correcta (${d.plain})`
-            : `Incorrecta → ${d.plain}`,
-    }));
+    const distractors = diag.distractorFormulas.slice(0, 3).map((d, i) => {
+      const humanD = formatHumanChemicalFormula(d.plain);
+      return {
+        text:
+          diag.isValid && i === 0
+            ? `Incorrecta → ${humanD}`
+            : !diag.isValid && d.plain === diag.givenFormulaPlain
+              ? `Correcta (${humanD})`
+              : `Incorrecta → ${humanD}`,
+      };
+    });
 
     const { options, correctOptionId } = buildFourOptions(
       { text: correctLabel },
@@ -2073,7 +2135,7 @@ export function generateNomenclatureVariants(
       featuredLatex: diag.givenFormulaLatex,
       options,
       correctOptionId,
-      acceptedDirectAnswers: [diag.correctedFormulaPlain],
+      acceptedDirectAnswers: [diag.correctedFormulaPlain, humanCorrect],
       directInputPlaceholder: 'Escribe la fórmula correcta (ej. Al2(SO4)3)',
       caseSensitiveFormula: true,
       explanationText: diag.justification,
@@ -2130,7 +2192,7 @@ export function generateNomenclatureVariants(
         'Hidróxido de cobre (I) — el Cu tiene +1 y +2 y sí requiere romano',
       ],
       explanation:
-        'En la cátedra UCV, los elementos con número de oxidación constante (Grupos 1, 2, Al3+, Zn2+, Cd2+, Ag+, NH4+) NO llevan número romano en Stock.',
+        'En la cátedra UCV, los elementos con número de oxidación constante (Grupos 1, 2, $\\mathrm{Al^{3+}}$, $\\mathrm{Zn^{2+}}$, $\\mathrm{Cd^{2+}}$, $\\mathrm{Ag^+}$, $\\mathrm{NH_4^+}$) NO llevan número romano en Stock.',
       steps: [
         '\\mathrm{Mg} \\in \\text{Grupo 2} \\Rightarrow \\text{n.o. constante } +2',
         '\\text{Nombre correcto: Óxido de magnesio (sin romano)}',

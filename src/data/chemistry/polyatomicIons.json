@@ -1,0 +1,454 @@
+[
+  {
+    "id": "oh",
+    "plainFormula": "OH-",
+    "tokens": [
+      { "type": "element", "symbol": "O", "oxidationState": -2, "role": "anion" },
+      { "type": "element", "symbol": "H", "oxidationState": 1, "charge": "-", "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "hidróxido",
+    "systematicName": "hidróxido",
+    "notes": "Ion característico de las bases o hidróxidos metálicos."
+  },
+  {
+    "id": "cn",
+    "plainFormula": "CN-",
+    "tokens": [
+      { "type": "element", "symbol": "C", "oxidationState": 2, "role": "anion" },
+      { "type": "element", "symbol": "N", "oxidationState": -3, "charge": "-", "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "cianuro",
+    "systematicName": "cianuro",
+    "originAcid": "HCN"
+  },
+  {
+    "id": "nh4",
+    "plainFormula": "NH4+",
+    "tokens": [
+      { "type": "element", "symbol": "N", "oxidationState": -3, "role": "cation" },
+      { "type": "element", "symbol": "H", "subscript": 4, "charge": "+", "oxidationState": 1, "role": "cation" }
+    ],
+    "charge": 1,
+    "kind": "cation",
+    "traditionalName": "amonio",
+    "systematicName": "azanio",
+    "notes": "Único catión poliatómico inorgánico común; actúa como metal alcalino (+1)."
+  },
+  {
+    "id": "o2_peroxide",
+    "plainFormula": "O2^2-",
+    "tokens": [
+      { "type": "element", "symbol": "O", "subscript": 2, "charge": "2-", "oxidationState": -1, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "peróxido",
+    "systematicName": "dióxido(2-)",
+    "notes": "Enlace O-O indivisible; nunca se simplifica el subíndice 2."
+  },
+  {
+    "id": "o2_superoxide",
+    "plainFormula": "O2-",
+    "tokens": [
+      { "type": "element", "symbol": "O", "subscript": 2, "charge": "-", "oxidationState": -0.5, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "superóxido",
+    "systematicName": "dióxido(1-)",
+    "notes": "El oxígeno actúa con estado de oxidación promedio -1/2."
+  },
+  {
+    "id": "no2",
+    "plainFormula": "NO2-",
+    "tokens": [
+      { "type": "element", "symbol": "N", "oxidationState": 3, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 2, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "nitrito",
+    "systematicName": "dioxidonitrato",
+    "originAcid": "HNO2",
+    "centralSymbol": "N",
+    "centralOxidation": 3
+  },
+  {
+    "id": "no3",
+    "plainFormula": "NO3-",
+    "tokens": [
+      { "type": "element", "symbol": "N", "oxidationState": 5, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "nitrato",
+    "systematicName": "trioxidonitrato",
+    "originAcid": "HNO3",
+    "centralSymbol": "N",
+    "centralOxidation": 5
+  },
+  {
+    "id": "so3",
+    "plainFormula": "SO3^2-",
+    "tokens": [
+      { "type": "element", "symbol": "S", "oxidationState": 4, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "sulfito",
+    "systematicName": "trioxidosulfato",
+    "originAcid": "H2SO3",
+    "centralSymbol": "S",
+    "centralOxidation": 4
+  },
+  {
+    "id": "so4",
+    "plainFormula": "SO4^2-",
+    "tokens": [
+      { "type": "element", "symbol": "S", "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "sulfato",
+    "systematicName": "tetraoxidosulfato",
+    "originAcid": "H2SO4",
+    "centralSymbol": "S",
+    "centralOxidation": 6
+  },
+  {
+    "id": "s2o3",
+    "plainFormula": "S2O3^2-",
+    "tokens": [
+      { "type": "element", "symbol": "S", "subscript": 2, "oxidationState": 2, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "tiosulfato",
+    "systematicName": "trioxidotiosulfato",
+    "originAcid": "H2S2O3",
+    "centralSymbol": "S",
+    "centralOxidation": 2,
+    "notes": "Un átomo de oxígeno del sulfato se reemplaza por un azufre."
+  },
+  {
+    "id": "so5",
+    "plainFormula": "SO5^2-",
+    "tokens": [
+      { "type": "element", "symbol": "S", "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 5, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "peroxosulfato",
+    "systematicName": "trioxidoperoxidosulfato",
+    "originAcid": "H2SO5",
+    "centralSymbol": "S",
+    "centralOxidation": 6
+  },
+  {
+    "id": "s2o8",
+    "plainFormula": "S2O8^2-",
+    "tokens": [
+      { "type": "element", "symbol": "S", "subscript": 2, "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 8, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "peroxodisulfato",
+    "systematicName": "hexaoxidoperoxodisulfato",
+    "originAcid": "H2S2O8",
+    "centralSymbol": "S",
+    "centralOxidation": 6
+  },
+  {
+    "id": "co3",
+    "plainFormula": "CO3^2-",
+    "tokens": [
+      { "type": "element", "symbol": "C", "oxidationState": 4, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "carbonato",
+    "systematicName": "trioxidocarbonato",
+    "originAcid": "H2CO3",
+    "centralSymbol": "C",
+    "centralOxidation": 4
+  },
+  {
+    "id": "hco3",
+    "plainFormula": "HCO3-",
+    "tokens": [
+      { "type": "element", "symbol": "H", "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "C", "oxidationState": 4, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "hidrogenocarbonato",
+    "systematicName": "hidrogenotrioxidocarbonato",
+    "originAcid": "H2CO3",
+    "centralSymbol": "C",
+    "centralOxidation": 4,
+    "isBiVariant": true,
+    "biTraditionalName": "bicarbonato"
+  },
+  {
+    "id": "hso4",
+    "plainFormula": "HSO4-",
+    "tokens": [
+      { "type": "element", "symbol": "H", "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "S", "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "hidrogenosulfato",
+    "systematicName": "hidrogenotetraoxidosulfato",
+    "originAcid": "H2SO4",
+    "centralSymbol": "S",
+    "centralOxidation": 6,
+    "isBiVariant": true,
+    "biTraditionalName": "bisulfato"
+  },
+  {
+    "id": "hs",
+    "plainFormula": "HS-",
+    "tokens": [
+      { "type": "element", "symbol": "H", "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "S", "oxidationState": -2, "charge": "-", "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "hidrogenosulfuro",
+    "systematicName": "hidrogenosulfuro",
+    "originAcid": "H2S",
+    "centralSymbol": "S",
+    "centralOxidation": -2,
+    "isBiVariant": true,
+    "biTraditionalName": "bisulfuro"
+  },
+  {
+    "id": "po4",
+    "plainFormula": "PO4^3-",
+    "tokens": [
+      { "type": "element", "symbol": "P", "oxidationState": 5, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "3-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -3,
+    "kind": "anion",
+    "traditionalName": "fosfato",
+    "systematicName": "tetraoxidofosfato",
+    "originAcid": "H3PO4",
+    "centralSymbol": "P",
+    "centralOxidation": 5
+  },
+  {
+    "id": "hpo4",
+    "plainFormula": "HPO4^2-",
+    "tokens": [
+      { "type": "element", "symbol": "H", "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "P", "oxidationState": 5, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "hidrogenofosfato",
+    "systematicName": "hidrogenotetraoxidofosfato",
+    "originAcid": "H3PO4",
+    "centralSymbol": "P",
+    "centralOxidation": 5
+  },
+  {
+    "id": "h2po4",
+    "plainFormula": "H2PO4-",
+    "tokens": [
+      { "type": "element", "symbol": "H", "subscript": 2, "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "P", "oxidationState": 5, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "dihidrogenofosfato",
+    "systematicName": "dihidrogenotetraoxidofosfato",
+    "originAcid": "H3PO4",
+    "centralSymbol": "P",
+    "centralOxidation": 5
+  },
+  {
+    "id": "clo",
+    "plainFormula": "ClO-",
+    "tokens": [
+      { "type": "element", "symbol": "Cl", "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "O", "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "hipoclorito",
+    "systematicName": "oxidoclorato",
+    "originAcid": "HClO",
+    "centralSymbol": "Cl",
+    "centralOxidation": 1
+  },
+  {
+    "id": "clo2",
+    "plainFormula": "ClO2-",
+    "tokens": [
+      { "type": "element", "symbol": "Cl", "oxidationState": 3, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 2, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "clorito",
+    "systematicName": "dioxidoclorato",
+    "originAcid": "HClO2",
+    "centralSymbol": "Cl",
+    "centralOxidation": 3
+  },
+  {
+    "id": "clo3",
+    "plainFormula": "ClO3-",
+    "tokens": [
+      { "type": "element", "symbol": "Cl", "oxidationState": 5, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "clorato",
+    "systematicName": "trioxidoclorato",
+    "originAcid": "HClO3",
+    "centralSymbol": "Cl",
+    "centralOxidation": 5
+  },
+  {
+    "id": "clo4",
+    "plainFormula": "ClO4-",
+    "tokens": [
+      { "type": "element", "symbol": "Cl", "oxidationState": 7, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "perclorato",
+    "systematicName": "tetraoxidoclorato",
+    "originAcid": "HClO4",
+    "centralSymbol": "Cl",
+    "centralOxidation": 7
+  },
+  {
+    "id": "mno4",
+    "plainFormula": "MnO4-",
+    "tokens": [
+      { "type": "element", "symbol": "Mn", "oxidationState": 7, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "permanganato",
+    "systematicName": "tetraoxidomanganato",
+    "originAcid": "HMnO4",
+    "centralSymbol": "Mn",
+    "centralOxidation": 7
+  },
+  {
+    "id": "mno4_2",
+    "plainFormula": "MnO4^2-",
+    "tokens": [
+      { "type": "element", "symbol": "Mn", "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "manganato",
+    "systematicName": "tetraoxidomanganato(2-)",
+    "originAcid": "H2MnO4",
+    "centralSymbol": "Mn",
+    "centralOxidation": 6
+  },
+  {
+    "id": "cro4",
+    "plainFormula": "CrO4^2-",
+    "tokens": [
+      { "type": "element", "symbol": "Cr", "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 4, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "cromato",
+    "systematicName": "tetraoxidocromato",
+    "originAcid": "H2CrO4",
+    "centralSymbol": "Cr",
+    "centralOxidation": 6
+  },
+  {
+    "id": "cr2o7",
+    "plainFormula": "Cr2O7^2-",
+    "tokens": [
+      { "type": "element", "symbol": "Cr", "subscript": 2, "oxidationState": 6, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 7, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "dicromato",
+    "systematicName": "heptaoxidodicromato",
+    "originAcid": "H2Cr2O7",
+    "centralSymbol": "Cr",
+    "centralOxidation": 6
+  },
+  {
+    "id": "ch3coo",
+    "plainFormula": "CH3COO-",
+    "tokens": [
+      { "type": "element", "symbol": "C", "oxidationState": -3, "role": "anion" },
+      { "type": "element", "symbol": "H", "subscript": 3, "oxidationState": 1, "role": "anion" },
+      { "type": "element", "symbol": "C", "oxidationState": 3, "role": "anion" },
+      { "type": "element", "symbol": "O", "oxidationState": -2, "role": "anion" },
+      { "type": "element", "symbol": "O", "charge": "-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -1,
+    "kind": "anion",
+    "traditionalName": "acetato",
+    "systematicName": "etanoato",
+    "originAcid": "CH3COOH",
+    "notes": "Anión orgánico de uso común en sales inorgánicas."
+  },
+  {
+    "id": "bo3",
+    "plainFormula": "BO3^3-",
+    "tokens": [
+      { "type": "element", "symbol": "B", "oxidationState": 3, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "3-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -3,
+    "kind": "anion",
+    "traditionalName": "ortoborato",
+    "systematicName": "trioxidoborato",
+    "originAcid": "H3BO3",
+    "centralSymbol": "B",
+    "centralOxidation": 3
+  },
+  {
+    "id": "sio3",
+    "plainFormula": "SiO3^2-",
+    "tokens": [
+      { "type": "element", "symbol": "Si", "oxidationState": 4, "role": "anion" },
+      { "type": "element", "symbol": "O", "subscript": 3, "charge": "2-", "oxidationState": -2, "role": "anion" }
+    ],
+    "charge": -2,
+    "kind": "anion",
+    "traditionalName": "metasilicato",
+    "systematicName": "trioxidosilicato",
+    "originAcid": "H2SiO3",
+    "centralSymbol": "Si",
+    "centralOxidation": 4
+  }
+]
+

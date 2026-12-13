@@ -37,6 +37,7 @@ const TAB_BREADCRUMBS: Record<string, string> = {
   CREATIVE_BOARD: 'Proyectos & Entregas',
   DESIGN_PALETTE: 'Laboratorio de Color & WCAG',
   MATH_LAB: 'Cálculo, Álgebra & Vectores',
+  PHYSICS_TRAINER: 'Entrenador Física · Cinemática & Vectores',
   SCIENCE_LAB: 'Laboratorio de Ciencias Naturales',
   HUMANITIES_LAB: 'Humanidades & Lenguaje',
   SETTINGS: 'Configuración & Sistema',

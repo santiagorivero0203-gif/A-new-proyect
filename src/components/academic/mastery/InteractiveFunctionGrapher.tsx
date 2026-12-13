@@ -10,8 +10,8 @@
  * ==============================================================================
  */
 
-import React, { useMemo, useState } from 'react';
-import { Compass, Eye, EyeOff, RotateCcw, TrendingUp } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Compass, Eye, EyeOff, Pause, Play, RotateCcw, TrendingUp } from 'lucide-react';
 import type { CartesianSceneSpec } from '../../../types/masteryEngine.types';
 import {
   buildCartesianSceneForSpec,
@@ -105,6 +105,46 @@ export const InteractiveFunctionGrapher: React.FC = () => {
   const [probeX, setProbeX] = useState<number>(2);
   const [showBaseRef, setShowBaseRef] = useState<boolean>(true);
   const [showTangent, setShowTangent] = useState<boolean>(true);
+  const [isAnimatingProbe, setIsAnimatingProbe] = useState<boolean>(false);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!isAnimatingProbe) {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      return;
+    }
+
+    let lastTime = performance.now();
+    let direction = 1;
+    let currentX = probeX;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      currentX += direction * 2.4 * dt;
+      if (currentX >= 5.5) {
+        currentX = 5.5;
+        direction = -1;
+      } else if (currentX <= -5.5) {
+        currentX = -5.5;
+        direction = 1;
+      }
+      setProbeX(round2(currentX));
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAnimatingProbe]);
 
   const probeInfo = useMemo(() => {
     const y0 = evaluateParametricFunction(spec, probeX);
@@ -177,6 +217,18 @@ export const InteractiveFunctionGrapher: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            onClick={() => setIsAnimatingProbe((prev) => !prev)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
+              isAnimatingProbe
+                ? 'bg-[#0F52BA] text-white border-[#0F52BA] shadow-soft-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            {isAnimatingProbe ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span>{isAnimatingProbe ? 'Pausar barrido' : 'Animar sonda x₀'}</span>
+          </button>
+
+          <button
             onClick={() => setShowBaseRef((prev) => !prev)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
               showBaseRef
@@ -202,6 +254,7 @@ export const InteractiveFunctionGrapher: React.FC = () => {
 
           <button
             onClick={() => {
+              setIsAnimatingProbe(false);
               setSpec({ family: 'QUADRATIC', a: 1, h: 1, k: -2, s: 1 });
               setProbeX(2);
             }}

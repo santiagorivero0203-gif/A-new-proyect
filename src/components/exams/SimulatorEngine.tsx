@@ -17,7 +17,7 @@ import {
 } from '../../data/writtenExams';
 import type { WrittenExamDocument } from '../../types/writtenExamDocument.types';
 import { WrittenExamDocumentModal } from './WrittenExamDocumentModal';
-import { exportWrittenExamToPdf, exportWrittenExamToWord } from '../../utils/writtenExamExporter';
+import { exportWrittenExamToPdf } from '../../utils/writtenExamExporter';
 import type { AcademicSubject, ExamConfig, Question } from '../../types/exam.types';
 import { MasteryPracticeStudio } from '../academic/mastery/MasteryPracticeStudio';
 import { masteryEngineService } from '../../services/masteryEngine/index';
@@ -53,26 +53,23 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
   } = useExam();
 
   const { academicProfile, user } = useAuth();
-  const isAndres =
-    academicProfile === 'andres_bachillerato_1' || user?.academic_profile === 'andres_bachillerato_1';
+  const currentProfileId:
+    | 'santiago_fisica_ucv'
+    | 'andres_bachillerato_1'
+    | 'mafe_diseno_ucab'
+    | 'prima_bachillerato_5' =
+    academicProfile || user?.academic_profile || 'santiago_fisica_ucv';
+  const isAndres = currentProfileId === 'andres_bachillerato_1';
+  const isMafe = currentProfileId === 'mafe_diseno_ucab';
+  const isSantiago = currentProfileId === 'santiago_fisica_ucv';
   const [selectedSubjectFilter, setSelectedSubjectFilter] = useState<AcademicSubject | 'TODAS'>('TODAS');
   const [selectedUcvModuleId, setSelectedUcvModuleId] = useState<string>(UCV_CURRICULUM_MODULES[0].id);
-  const [activeProfileTab, setActiveProfileTab] = useState<
-    'santiago_fisica_ucv' | 'andres_bachillerato_1' | 'mafe_diseno_ucab' | 'prima_bachillerato_5'
-  >(academicProfile || 'santiago_fisica_ucv');
   const [santiagoViewMode, setSantiagoViewMode] = useState<'PROCEDURAL_STUDIO' | 'EXAM_CATALOG'>(
     'PROCEDURAL_STUDIO'
   );
   const [customQuizCount, setCustomQuizCount] = useState<number>(15);
   const [tailoredQuestionLimit, setTailoredQuestionLimit] = useState<'FULL' | number>('FULL');
   const [selectedWrittenExamDoc, setSelectedWrittenExamDoc] = useState<WrittenExamDocument | null>(null);
-
-  // Sincronización reactiva de la pestaña activa cuando el usuario conmuta su perfil académico
-  useEffect(() => {
-    if (academicProfile) {
-      setActiveProfileTab(academicProfile);
-    }
-  }, [academicProfile]);
 
   useEffect(() => {
     if (initialConfig) {
@@ -120,6 +117,271 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
         }
         onNewExam={resetExam}
       />
+    );
+  }
+
+  // VISTA EXCLUSIVA Y AISLADA PARA MARÍA FERNANDA VALDERRAMA (DISEÑO INTEGRAL UCAB)
+  if (isMafe) {
+    const mafeExams = PROFILE_TAILORED_EXAMS.filter((ex) => ex.profileId === 'mafe_diseno_ucab');
+    const mafeWrittenDocs = getWrittenExamsForProfile('mafe_diseno_ucab');
+
+    return (
+      <div className="space-y-8 max-w-6xl mx-auto animate-fadeIn">
+        {/* Banner de Recuperación de Sesión */}
+        {recoverableSession && (
+          <div className="p-5 rounded-3xl bg-rose-50/70 border-2 border-rose-300 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <h3 className="text-sm font-bold text-slate-900 font-sans">
+                  Sesión de evaluación pendiente por finalizar
+                </h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed font-sans">
+                Tienes un quiz en pausa: <strong>{recoverableSession.config.title}</strong> con{' '}
+                <strong>{Object.keys(recoverableSession.userAnswers).length}</strong> de{' '}
+                <strong>{recoverableSession.questions.length}</strong> preguntas respondidas.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={discardRecoveredSession}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-rose-100 transition-colors cursor-pointer"
+              >
+                Descartar
+              </button>
+              <button
+                onClick={resumeRecoveredSession}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-soft-sm transition-all cursor-pointer"
+              >
+                Retomar Quiz →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Cabecera Editorial UCAB Diseño Integral */}
+        <div className="pb-4 border-b border-slate-200/80 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold mb-2">
+              Escuela de Diseño Integral UCAB · María Fernanda Valderrama
+            </span>
+            <h2 className="text-2xl font-bold text-slate-900 tracking-tight font-sans">
+              Quizzes &amp; Evaluaciones de Diseño (100% Aislado)
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Historia del Diseño Moderno (1890–1980), Teoría del Diseño, Color y Matemática Aplicada al Diseño, con link compartible y explicación completa al finalizar.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const effectiveCount = Math.min(customQuizCount, ALL_MAFE_QUESTIONS.length);
+              startExam(
+                {
+                  mode: 'UNIVERSITY_EXAM',
+                  title: `Simulacro General Diseño UCAB (${effectiveCount} Preguntas)`,
+                  totalQuestions: effectiveCount,
+                  timeLimitSeconds: Math.max(effectiveCount * 90, 20 * 60),
+                  allowPause: true,
+                  shuffleQuestions: true,
+                  subject: 'Diseño',
+                },
+                ALL_MAFE_QUESTIONS
+              );
+            }}
+            className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-soft flex items-center gap-2 transition-all active:scale-95 shrink-0 cursor-pointer"
+          >
+            <PlayIcon className="w-3.5 h-3.5 text-white" />
+            <span>Simulacro General Diseño ({Math.min(customQuizCount, ALL_MAFE_QUESTIONS.length)} Pregs)</span>
+          </button>
+        </div>
+
+        {/* Selector de Cantidad de Preguntas Personalizada */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-soft-xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-slate-900">
+              Cantidad de preguntas por evaluación / quiz
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Elige cuántas preguntas quieres practicar en cualquiera de tus cátedras o deja &quot;Completo&quot;.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(['FULL', 5, 10, 15, 20, 35] as const).map((opt) => (
+              <button
+                key={String(opt)}
+                type="button"
+                onClick={() => {
+                  setTailoredQuestionLimit(opt);
+                  if (typeof opt === 'number') setCustomQuizCount(opt);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
+                  tailoredQuestionLimit === opt
+                    ? 'bg-rose-600 text-white shadow-soft-xs'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {opt === 'FULL' ? 'Completo' : `${opt} Pregs`}
+              </button>
+            ))}
+            <input
+              type="number"
+              min={1}
+              max={ALL_MAFE_QUESTIONS.length}
+              value={customQuizCount}
+              onChange={(e) => {
+                const val = Math.max(1, Math.min(ALL_MAFE_QUESTIONS.length, Number(e.target.value) || 10));
+                setCustomQuizCount(val);
+                setTailoredQuestionLimit(val);
+              }}
+              aria-label="Cantidad personalizada de preguntas para Diseño"
+              className="w-16 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-mono font-bold text-center text-slate-900"
+            />
+          </div>
+        </div>
+
+        {/* Quizzes y Modelos Calibrados de Diseño UCAB */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {mafeExams.map((ex) => {
+            const effectiveLimit =
+              tailoredQuestionLimit === 'FULL'
+                ? ex.questionCount
+                : Math.min(tailoredQuestionLimit, ex.questionCount);
+            return (
+              <div
+                key={ex.id}
+                className="p-5 rounded-3xl bg-white border border-rose-200/80 hover:border-rose-400 transition-all shadow-soft flex flex-col justify-between space-y-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                      {ex.badge} · {ex.questionCount} Reactivos
+                    </span>
+                    <span className="text-xs text-slate-400 font-mono">⏱️ {ex.durationMinutes} min</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900 leading-snug">{ex.title}</h4>
+                  <p className="text-xs text-slate-500 leading-relaxed">{ex.description}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const questions = getQuestionsForTailoredExam(ex);
+                      startExam(
+                        {
+                          mode: 'UNIVERSITY_EXAM',
+                          title: ex.title,
+                          totalQuestions: Math.max(1, Math.min(effectiveLimit, questions.length)),
+                          timeLimitSeconds: ex.durationMinutes * 60,
+                          allowPause: true,
+                          shuffleQuestions: tailoredQuestionLimit !== 'FULL',
+                          subject: ex.targetSubject,
+                        },
+                        questions
+                      );
+                    }}
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-soft-xs active:scale-95 cursor-pointer"
+                  >
+                    <PlayIcon className="w-3 h-3 text-white" />
+                    <span>Iniciar Quiz ({effectiveLimit} Pregs)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const doc = getWrittenExamForTailoredExam(ex.id, ex.title, 'mafe_diseno_ucab');
+                      if (doc) setSelectedWrittenExamDoc(doc);
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer"
+                    title="Ver Hoja Escrita en Blanco o Solucionario (100 pts)"
+                  >
+                    📄 100 pts
+                  </button>
+
+                  <ShareQuizButton
+                    descriptor={{
+                      kind: 'TAILORED',
+                      examId: ex.id,
+                      count: tailoredQuestionLimit === 'FULL' ? undefined : effectiveLimit,
+                    }}
+                    shareTitle={ex.title}
+                    variant="light"
+                    compact
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Hojas de Evaluación Escrita Exclusivas de Mafe (Solo PDF) */}
+        {mafeWrittenDocs.length > 0 && (
+          <div className="app-card p-6 rounded-3xl bg-white border border-rose-200/80 shadow-soft-sm space-y-4">
+            <div className="space-y-1 border-b border-slate-100 pb-3">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 font-mono">
+                Hojas de Evaluación Escrita · 5 Partes · 100 Puntos (Solo PDF)
+              </span>
+              <h3 className="text-base font-bold text-slate-900">
+                Guías Previas y Modelos Escritos de Diseño UCAB
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {mafeWrittenDocs.map((doc) => {
+                const totalItems = doc.parts.reduce((acc, p) => acc + p.items.length, 0);
+                return (
+                  <div
+                    key={doc.id}
+                    className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 hover:border-rose-300 transition-all flex flex-col justify-between space-y-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                          {doc.subject}
+                        </span>
+                        <span className="text-xs font-mono font-bold text-emerald-700">
+                          {totalItems} Ejercicios · 100 Pts
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-slate-900 leading-snug">{doc.unitTitle}</h4>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedWrittenExamDoc(doc)}
+                        className="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all text-center cursor-pointer"
+                      >
+                        👁️ Ver Hoja / Solucionario
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => exportWrittenExamToPdf(doc, false)}
+                        className="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#0F52BA] text-xs font-bold transition-all cursor-pointer"
+                        title="Imprimir o Guardar como PDF"
+                      >
+                        PDF Examen
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {selectedWrittenExamDoc && (
+          <WrittenExamDocumentModal
+            document={selectedWrittenExamDoc}
+            availableDocuments={mafeWrittenDocs}
+            onSelectDocument={(doc) => setSelectedWrittenExamDoc(doc)}
+            onClose={() => setSelectedWrittenExamDoc(null)}
+          />
+        )}
+      </div>
     );
   }
 
@@ -352,14 +614,6 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                     >
                       PDF
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => exportWrittenExamToWord(doc, false)}
-                      className="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition-all cursor-pointer"
-                      title="Descargar en Word (.doc)"
-                    >
-                      Word
-                    </button>
                   </div>
                 </div>
               );
@@ -516,7 +770,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
           </p>
         </div>
 
-        {activeProfileTab === 'santiago_fisica_ucv' && (
+        {isSantiago && (
           <div className="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto shrink-0">
             <button
               onClick={() => setSantiagoViewMode('PROCEDURAL_STUDIO')}
@@ -543,7 +797,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
       </div>
 
       {/* ESTUDIO PROCEDURAL UNIFICADO INTEGRADO PARA SANTIAGO (5,014 VARIANTES + LABS + QUIZ CONFIGURABLE) */}
-      {activeProfileTab === 'santiago_fisica_ucv' && santiagoViewMode === 'PROCEDURAL_STUDIO' ? (
+      {isSantiago && santiagoViewMode === 'PROCEDURAL_STUDIO' ? (
         <MasteryPracticeStudio initialFocus="ALL" defaultMode="QUIZ_EXAM" />
       ) : (
         <>
@@ -554,39 +808,24 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-rose-200 border border-white/15 text-xs font-bold font-sans">
               <span>🎯</span>
-              <span>Evaluaciones Individuales Calibradas por Estudiante</span>
+              <span>
+                {isSantiago
+                  ? 'Evaluaciones Oficiales · Ciencias UCV'
+                  : 'Evaluaciones Calibradas · Admisión Universitaria'}
+              </span>
             </div>
             <h3 className="text-lg font-bold text-white tracking-tight font-sans">
               Pruebas Calibradas para tu Nivel Real
             </h3>
             <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-              Exámenes diseñados para cada estudiante: Nivel 1er año básico para Andrés (0 física universitaria), diseño y WCAG para Mafe, admisión universitaria para Prima, y cálculo/física UCV para Santiago.
+              {isSantiago
+                ? 'Simulacros calibrados para Matemática I (Alson), Principios de Química I (3401) y Física General I (2106).'
+                : 'Simulacros de admisión y razonamiento pre-universitario ajustados exclusivamente a tu perfil.'}
             </p>
           </div>
 
-          {/* Selector de Perfil y Cantidad de Preguntas */}
+          {/* Selector de Cantidad de Preguntas */}
           <div className="flex flex-col items-start sm:items-end gap-2">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/10 rounded-2xl border border-white/10">
-              {[
-                { id: 'santiago_fisica_ucv', label: 'Santiago (UCV)' },
-                { id: 'andres_bachillerato_1', label: 'Andrés (1er Año)' },
-                { id: 'mafe_diseno_ucab', label: 'Mafe (Diseño)' },
-                { id: 'prima_bachillerato_5', label: 'Prima (Admisión)' },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => setActiveProfileTab(p.id as any)}
-                  className={`px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
-                    activeProfileTab === p.id
-                      ? 'bg-white text-slate-900 shadow-soft-xs'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
             <div className="flex flex-wrap items-center gap-1 text-[11px] text-slate-300">
               <span className="font-semibold mr-1">Preguntas por quiz:</span>
               {(['FULL', 10, 15, 20, 30] as const).map((opt) => (
@@ -608,7 +847,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
 
         {/* Tarjetas de Exámenes del Perfil Activo */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {PROFILE_TAILORED_EXAMS.filter((ex) => ex.profileId === activeProfileTab).map((ex) => (
+          {PROFILE_TAILORED_EXAMS.filter((ex) => ex.profileId === currentProfileId).map((ex) => (
             <div
               key={ex.id}
               className="p-5 rounded-2xl bg-white/5 border border-white/10 flex flex-col justify-between space-y-4 hover:bg-white/[0.08] transition-all"
@@ -635,11 +874,11 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                   onClick={() => {
                     // Resuelve modelos fijos (fixedQuestionIds) o filtra por materia/palabra clave
                     let questions = getQuestionsForTailoredExam(ex);
-                    if (
-                      activeProfileTab === 'santiago_fisica_ucv' &&
-                      !ex.fixedQuestionIds?.length &&
-                      tailoredQuestionLimit !== 'FULL'
-                    ) {
+                    if (isSantiago && !ex.fixedQuestionIds?.length) {
+                      const proceduralLimit =
+                        tailoredQuestionLimit === 'FULL'
+                          ? ex.questionCount
+                          : tailoredQuestionLimit;
                       const proceduralPool = masteryEngineService.toExamSimulatorQuestions(
                         masteryEngineService.getAdaptiveBatch(user?.id || 'santiago_fisica_ucv', {
                           subject:
@@ -648,8 +887,8 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                             ex.targetSubject === 'Química'
                               ? ex.targetSubject
                               : undefined,
-                          limit: tailoredQuestionLimit,
-                          sessionSeed: Date.now(),
+                          limit: proceduralLimit,
+                          sessionSeed: Math.floor(Math.random() * 9_000_000) + 1,
                         })
                       );
                       if (proceduralPool.length > 0) {
@@ -734,7 +973,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {getWrittenExamsForProfile(activeProfileTab).map((doc) => {
+          {getWrittenExamsForProfile(currentProfileId).map((doc) => {
             const totalItems = doc.parts.reduce((acc, p) => acc + p.items.length, 0);
             return (
               <div
@@ -774,14 +1013,6 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                   >
                     PDF
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => exportWrittenExamToWord(doc, false)}
-                    className="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer"
-                    title="Descargar archivo Word (.doc)"
-                  >
-                    Word
-                  </button>
                 </div>
               </div>
             );
@@ -790,7 +1021,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
       </div>
 
       {/* SECCIÓN ESPECÍFICA: CURSO INTRODUCTORIO FACULTAD DE CIENCIAS UCV (Solo visible para Santiago) */}
-      {activeProfileTab === 'santiago_fisica_ucv' && (
+      {isSantiago && (
         <div className="app-card p-6 sm:p-7 rounded-3xl bg-white border-2 border-blue-200/90 shadow-soft-sm space-y-5 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3">
             <div className="space-y-1">
@@ -981,14 +1212,10 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
               <span className="text-xs text-slate-400 font-mono">60 Minutos</span>
             </div>
             <h3 className="text-base font-bold text-slate-900 leading-snug">
-              {activeProfileTab === 'mafe_diseno_ucab'
-                ? 'Examen de Carrera: Teoría del Diseño & Color'
-                : 'Examen de Carrera (Física & Matemática)'}
+              Examen de Carrera (Física & Matemática)
             </h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              {activeProfileTab === 'mafe_diseno_ucab'
-                ? 'Semiótica visual, niveles emocionales de Norman, leyes de Gestalt, usabilidad y contraste WCAG 2.1.'
-                : 'Cálculo diferencial e integral, vectores tridimensionales en ℝ³, dinámica newtoniana y conservación de la energía.'}
+              Cálculo diferencial e integral, vectores tridimensionales en ℝ³, dinámica newtoniana y conservación de la energía.
             </p>
           </div>
 
@@ -996,15 +1223,12 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
             onClick={() =>
               startExam({
                 mode: 'UNIVERSITY_EXAM',
-                title:
-                  activeProfileTab === 'mafe_diseno_ucab'
-                    ? 'Examen de Carrera: Teoría del Diseño & Color'
-                    : 'Examen de Carrera: Física & Matemática Analítica',
+                title: 'Examen de Carrera: Física & Matemática Analítica',
                 totalQuestions: 6,
                 timeLimitSeconds: 60 * 60,
                 allowPause: true,
                 shuffleQuestions: true,
-                subject: activeProfileTab === 'mafe_diseno_ucab' ? 'Diseño' : 'Física',
+                subject: 'Física',
               })
             }
             className="btn-brand w-full text-xs py-2.5 flex items-center justify-center gap-2"
@@ -1014,40 +1238,42 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
           </button>
         </div>
 
-        {/* Modelo 2: Examen de Bachillerato Diversificado */}
-        <div className="app-card p-6 flex flex-col justify-between hover:border-slate-300 transition-all space-y-4 bg-white border border-slate-200/80 shadow-soft">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Bachillerato
-              </span>
-              <span className="text-xs text-slate-400 font-mono">45 Minutos</span>
+        {/* Modelo 2: Examen de Bachillerato Diversificado (solo perfiles preuniversitarios) */}
+        {!isSantiago && (
+          <div className="app-card p-6 flex flex-col justify-between hover:border-slate-300 transition-all space-y-4 bg-white border border-slate-200/80 shadow-soft">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Bachillerato
+                </span>
+                <span className="text-xs text-slate-400 font-mono">45 Minutos</span>
+              </div>
+              <h3 className="text-base font-bold text-slate-900 leading-snug">
+                Examen de Bachillerato (Ciencias & Lenguaje)
+              </h3>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Álgebra, cinemática, enlaces químicos, biología celular, genética y morfosintaxis de la oración.
+              </p>
             </div>
-            <h3 className="text-base font-bold text-slate-900 leading-snug">
-              Examen de Bachillerato (Ciencias & Lenguaje)
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Álgebra, cinemática, enlaces químicos, biología celular, genética y morfosintaxis de la oración.
-            </p>
-          </div>
 
-          <button
-            onClick={() =>
-              startExam({
-                mode: 'HIGH_SCHOOL_EXAM',
-                title: 'Examen de Bachillerato: Ciencias & Lenguaje',
-                totalQuestions: 6,
-                timeLimitSeconds: 45 * 60,
-                allowPause: true,
-                shuffleQuestions: true,
-              })
-            }
-            className="btn-brand w-full text-xs py-2.5 flex items-center justify-center gap-2"
-          >
-            <PlayIcon className="w-3.5 h-3.5" />
-            <span>Iniciar Examen de Bachillerato</span>
-          </button>
-        </div>
+            <button
+              onClick={() =>
+                startExam({
+                  mode: 'HIGH_SCHOOL_EXAM',
+                  title: 'Examen de Bachillerato: Ciencias & Lenguaje',
+                  totalQuestions: 6,
+                  timeLimitSeconds: 45 * 60,
+                  allowPause: true,
+                  shuffleQuestions: true,
+                })
+              }
+              className="btn-brand w-full text-xs py-2.5 flex items-center justify-center gap-2"
+            >
+              <PlayIcon className="w-3.5 h-3.5" />
+              <span>Iniciar Examen de Bachillerato</span>
+            </button>
+          </div>
+        )}
 
         {/* Modelo 3: Evaluación Diagnóstica Integral */}
         <div className="app-card p-6 flex flex-col justify-between hover:border-slate-300 transition-all space-y-4 bg-white border border-slate-200/80 shadow-soft">
@@ -1170,7 +1396,10 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
 
         {/* Selector de Materias */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          {(['TODAS', 'Matemática', 'Física', 'Química', 'Biología', 'Castellano', 'Diseño'] as const).map(
+          {(isSantiago
+            ? (['TODAS', 'Matemática', 'Física', 'Química'] as const)
+            : (['TODAS', 'Matemática', 'Física', 'Química', 'Biología', 'Castellano'] as const)
+          ).map(
             (subj) => (
               <button
                 key={subj}
@@ -1231,7 +1460,7 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
                 descriptor={{
                   kind: 'SUBJECT',
                   subject: selectedSubjectFilter,
-                  profileId: activeProfileTab,
+                  profileId: currentProfileId,
                   count: customQuizCount,
                 }}
                 shareTitle={`Quiz de ${selectedSubjectFilter} (${customQuizCount} preguntas)`}
@@ -1241,10 +1470,8 @@ export const SimulatorEngine: React.FC<SimulatorEngineProps> = ({
               <button
                 onClick={() => {
                   let customPool: Question[] | undefined;
-                  if (activeProfileTab === 'mafe_diseno_ucab') {
-                    customPool = ALL_MAFE_QUESTIONS;
-                  } else if (
-                    activeProfileTab === 'santiago_fisica_ucv' &&
+                  if (
+                    isSantiago &&
                     (selectedSubjectFilter === 'TODAS' ||
                       selectedSubjectFilter === 'Matemática' ||
                       selectedSubjectFilter === 'Física' ||
