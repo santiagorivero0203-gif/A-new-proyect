@@ -10,13 +10,18 @@ import { createPortal } from 'react-dom';
 import {
   Activity,
   Award,
+  Calculator,
   CheckCircle2,
   Compass,
   Flame,
   Layers,
+  Maximize2,
+  Minimize2,
+  Shuffle,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { ScientificCalculator } from '../../../components/dashboards/ScientificCalculator.tsx';
 import { useAuth } from '../../../context/AuthContext.tsx';
 import {
   CLEAN_EXAM_MASTERY_THRESHOLD,
@@ -55,6 +60,8 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
   const session = usePhysicsSession({ initialTab });
   const [showMasteryMap, setShowMasteryMap] = useState<boolean>(false);
   const [showVectorLab, setShowVectorLab] = useState<boolean>(false);
+  const [showCalculator, setShowCalculator] = useState<boolean>(false);
+  const [isCalcMinimized, setIsCalcMinimized] = useState<boolean>(false);
 
   // Bloquear scroll y habilitar Escape únicamente cuando se abre como Portal pantalla completa
   useEffect(() => {
@@ -62,8 +69,9 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && onClose) {
-        onClose();
+      if (ev.key === 'Escape') {
+        if (showCalculator) setShowCalculator(false);
+        else if (onClose) onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -71,7 +79,7 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isFullscreenPortal, onClose]);
+  }, [isFullscreenPortal, showCalculator, onClose]);
 
   const handleSubmitAttempt = (isCorrect: boolean, elapsedSeconds: number) => {
     session.registerSubmissionOutcome(isCorrect);
@@ -129,8 +137,25 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
 
             <button
               type="button"
+              onClick={() => {
+                setIsCalcMinimized(false);
+                setShowCalculator((prev) => !prev);
+              }}
+              className={`min-h-[40px] px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                showCalculator
+                  ? 'bg-[#0F52BA] text-white shadow-soft-xs'
+                  : 'bg-blue-50 hover:bg-blue-100 text-[#0F52BA] border border-blue-200/80'
+              }`}
+              title="Abrir o cerrar Calculadora Científica (permitida en todos los modos)"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Calculadora</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowMasteryMap((prev) => !prev)}
-              className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Arquetipos</span>
@@ -254,6 +279,23 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
                 <X className="w-3 h-3" />
               </button>
             )}
+
+            {!session.selectedArchetypeId && (
+              <div className="ml-auto flex items-center gap-2">
+                <span className="hidden sm:inline text-[11px] font-mono text-slate-500 tabular-nums">
+                  Mazo desordenado · {session.deckRemaining + 1}/{session.deckSize}
+                </span>
+                <button
+                  type="button"
+                  onClick={session.handleReshuffleDeck}
+                  className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Barajar todos los temas en un orden completamente nuevo"
+                >
+                  <Shuffle className="w-3 h-3 text-[#0F52BA]" />
+                  <span>Barajar en desorden</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -356,6 +398,72 @@ export const PhysicsTrainerShell: React.FC<PhysicsTrainerShellProps> = ({
           onNextProblem={session.handleNextProblem}
           onLoadProblemById={session.handleLoadProblemById}
         />
+      )}
+
+      {/* Botón flotante persistente y panel de Calculadora Científica (permitida en Examen Limpio) */}
+      {session.activeTab !== 'flashcards' && (
+        <div className="fixed bottom-5 right-5 z-[70] flex flex-col items-end gap-2 print:hidden">
+          {showCalculator && (
+            <div
+              className={`bg-white rounded-3xl border border-slate-200/90 shadow-soft-lg overflow-hidden transition-all duration-200 ${
+                isCalcMinimized
+                  ? 'w-72 max-w-[calc(100vw-2.5rem)]'
+                  : 'w-[calc(100vw-2.5rem)] max-w-sm sm:w-96 shadow-2xl'
+              }`}
+            >
+              <div className="px-4 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-lg bg-blue-50 text-[#0F52BA] flex items-center justify-center">
+                    <Calculator className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-800">
+                    Calculadora Científica (DEG)
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsCalcMinimized((v) => !v)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
+                    aria-label={isCalcMinimized ? 'Expandir calculadora' : 'Minimizar calculadora'}
+                  >
+                    {isCalcMinimized ? (
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    ) : (
+                      <Minimize2 className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCalculator(false)}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    aria-label="Cerrar calculadora"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              {!isCalcMinimized && (
+                <div className="p-3 max-h-[520px] overflow-y-auto">
+                  <ScientificCalculator isEmbedded={true} defaultAngleMode="DEG" />
+                </div>
+              )}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsCalcMinimized(false);
+              setShowCalculator((v) => !v);
+            }}
+            className="min-h-[44px] px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-soft-lg flex items-center gap-2 active:scale-95 transition-all cursor-pointer"
+            title="Abrir o cerrar Calculadora Científica sin perder tu ejercicio actual"
+          >
+            <Calculator className="w-4 h-4 text-blue-400" />
+            <span>{showCalculator ? 'Ocultar Calculadora' : 'Calculadora Científica'}</span>
+          </button>
+        </div>
       )}
     </div>
   );

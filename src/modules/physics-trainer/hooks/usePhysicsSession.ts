@@ -2,13 +2,14 @@
  * @file usePhysicsSession.ts
  * @description Hook coordinador de sesión para `physics-trainer`.
  * Controla pestaña activa (`kinematics` | `vectors` | `flashcards`), subfiltros de
- * dominio/dificultad, Modo Dual (`guided` | `data-only` | `exam`), historial anti-repetición
- * y seguimiento estricto de si el estudiante consultó ayudas antes de cambiar a Examen.
+ * dominio/dificultad, barajado antirracha por mazo de arquetipos, Modo Dual
+ * (`guided` | `data-only` | `exam`) y seguimiento estricto de dominio limpio.
  */
 
 import { useCallback, useState } from 'react';
 import { KINEMATICS_SUBFILTERS } from '../constants.ts';
 import {
+  buildShuffledArchetypeDeck,
   generateProblem,
   generateProblemById,
 } from '../engine/problemGenerator.ts';
@@ -26,8 +27,29 @@ export interface UsePhysicsSessionOptions {
   initialTab?: TrainerTabId;
 }
 
+interface InitialDrawState {
+  problem: GeneratedProblem;
+  remainingDeck: string[];
+  deckTotal: number;
+}
+
+function createInitialDraw(initialTab?: TrainerTabId): InitialDrawState {
+  const section = initialTab === 'vectors' ? 'vectors' : 'kinematics';
+  const deck = buildShuffledArchetypeDeck({ section });
+  const [firstArchId, ...rest] = deck;
+  const problem = generateProblem({
+    section,
+    archetypeId: firstArchId,
+  });
+  return {
+    problem,
+    remainingDeck: rest,
+    deckTotal: deck.length,
+  };
+}
+
 /**
- * Administra el problema activo, filtros y elegibilidad de dominio limpio.
+ * Administra el problema activo, barajado desordenado sin rachas, filtros y modo limpio.
  */
 export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
   const [activeTab, setActiveTab] = useState<TrainerTabId>(
@@ -47,13 +69,20 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
   const [displayScope, setDisplayScope] =
     useState<FormulaDisplayScope>('all-topic');
 
-  const [recentProblemIds, setRecentProblemIds] = useState<string[]>([]);
-
-  const [currentProblem, setCurrentProblem] = useState<GeneratedProblem>(() =>
-    generateProblem({
-      section: options.initialTab === 'vectors' ? 'vectors' : 'kinematics',
-    })
+  const [initialState] = useState<InitialDrawState>(() =>
+    createInitialDraw(options.initialTab)
   );
+  const [currentProblem, setCurrentProblem] = useState<GeneratedProblem>(
+    initialState.problem
+  );
+  const [deckQueue, setDeckQueue] = useState<string[]>(initialState.remainingDeck);
+  const [deckSize, setDeckSize] = useState<number>(initialState.deckTotal);
+  const [lastVariantByArch, setLastVariantByArch] = useState<Record<string, number>>(() => ({
+    [initialState.problem.archetypeId]: initialState.problem.variantIndex,
+  }));
+  const [recentProblemIds, setRecentProblemIds] = useState<string[]>(() => [
+    initialState.problem.id,
+  ]);
 
   // Seguimiento estricto por problema para validar "Modo Examen Limpio" real
   const [hintsRevealed, setHintsRevealed] = useState<number>(0);
@@ -69,6 +98,7 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
       archetypeId?: string | null;
       difficulty?: 'all' | DifficultyLevel;
       mode?: StudyAssistMode;
+      forceReshuffle?: boolean;
     }) => {
       const targetTab = overrides?.tab ?? activeTab;
       if (targetTab === 'flashcards') return;
@@ -87,19 +117,48 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
           ? filterDef?.domains
           : undefined;
 
+      let chosenArchId: string | undefined = targetArch ?? undefined;
+      if (!chosenArchId) {
+        const mustRebuildDeck =
+          Boolean(overrides?.forceReshuffle) ||
+          (overrides && ('tab' in overrides || 'subfilter' in overrides || 'difficulty' in overrides || 'archetypeId' in overrides)) ||
+          deckQueue.length === 0;
+
+        if (mustRebuildDeck) {
+          const freshDeck = buildShuffledArchetypeDeck({
+            section: targetTab,
+            domains: nextDomains,
+            difficulty: targetDiff === 'all' ? undefined : targetDiff,
+            avoidFirstArchetypeId: currentProblem.archetypeId,
+            avoidFirstDomain: currentProblem.domain,
+          });
+          chosenArchId = freshDeck[0];
+          setDeckQueue(freshDeck.slice(1));
+          setDeckSize(freshDeck.length);
+        } else {
+          chosenArchId = deckQueue[0];
+          setDeckQueue((prev) => prev.slice(1));
+        }
+      }
+
+      const prevVariantForArch = chosenArchId ? lastVariantByArch[chosenArchId] : undefined;
       const nextProblem = generateProblem({
         section: targetTab,
         domains: nextDomains,
-        archetypeId: targetArch ?? undefined,
+        archetypeId: chosenArchId,
         difficulty: targetDiff === 'all' ? undefined : targetDiff,
+        excludeVariantIndex: prevVariantForArch,
         excludeProblemIds: recentProblemIds,
       });
 
       setCurrentProblem(nextProblem);
+      setLastVariantByArch((prev) => ({
+        ...prev,
+        [nextProblem.archetypeId]: nextProblem.variantIndex,
+      }));
       setRecentProblemIds((prev) => [...prev, nextProblem.id].slice(-40));
       setHintsRevealed(0);
       setUsedVectorBridge(false);
-      // Si inicia en modo exam limpio desde el segundo 0, es elegible; si inicia en guided/data-only no
       setConsultedAssistOnCurrent(targetMode !== 'exam');
     },
     [
@@ -108,6 +167,10 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
       selectedArchetypeId,
       difficultyFilter,
       assistMode,
+      deckQueue,
+      currentProblem.archetypeId,
+      currentProblem.domain,
+      lastVariantByArch,
       recentProblemIds,
     ]
   );
@@ -117,7 +180,7 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
       setActiveTab(nextTab);
       if (nextTab !== 'flashcards') {
         setSelectedArchetypeId(null);
-        drawNewProblem({ tab: nextTab, archetypeId: null });
+        drawNewProblem({ tab: nextTab, archetypeId: null, forceReshuffle: true });
       }
     },
     [drawNewProblem]
@@ -131,6 +194,7 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
         tab: 'kinematics',
         subfilter: sub,
         archetypeId: null,
+        forceReshuffle: true,
       });
     },
     [drawNewProblem]
@@ -139,7 +203,7 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
   const handleSelectArchetype = useCallback(
     (archId: string | null) => {
       setSelectedArchetypeId(archId);
-      drawNewProblem({ archetypeId: archId });
+      drawNewProblem({ archetypeId: archId, forceReshuffle: archId === null });
     },
     [drawNewProblem]
   );
@@ -147,10 +211,14 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
   const handleSelectDifficulty = useCallback(
     (diff: 'all' | DifficultyLevel) => {
       setDifficultyFilter(diff);
-      drawNewProblem({ difficulty: diff });
+      drawNewProblem({ difficulty: diff, forceReshuffle: true });
     },
     [drawNewProblem]
   );
+
+  const handleReshuffleDeck = useCallback(() => {
+    drawNewProblem({ forceReshuffle: true });
+  }, [drawNewProblem]);
 
   const handleChangeAssistMode = useCallback((nextMode: StudyAssistMode) => {
     setAssistMode(nextMode);
@@ -169,16 +237,19 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
     setConsultedAssistOnCurrent(true);
   }, []);
 
-  const handleLoadProblemById = useCallback((rawId: string): boolean => {
-    const rebuilt = generateProblemById(rawId);
-    if (!rebuilt) return false;
-    setActiveTab(rebuilt.section);
-    setCurrentProblem(rebuilt);
-    setHintsRevealed(0);
-    setUsedVectorBridge(false);
-    setConsultedAssistOnCurrent(assistMode !== 'exam');
-    return true;
-  }, [assistMode]);
+  const handleLoadProblemById = useCallback(
+    (rawId: string): boolean => {
+      const rebuilt = generateProblemById(rawId);
+      if (!rebuilt) return false;
+      setActiveTab(rebuilt.section);
+      setCurrentProblem(rebuilt);
+      setHintsRevealed(0);
+      setUsedVectorBridge(false);
+      setConsultedAssistOnCurrent(assistMode !== 'exam');
+      return true;
+    },
+    [assistMode]
+  );
 
   const registerSubmissionOutcome = useCallback((isCorrect: boolean) => {
     setSessionStreak((prev) => (isCorrect ? prev + 1 : 0));
@@ -192,6 +263,8 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
     assistMode,
     displayScope,
     currentProblem,
+    deckRemaining: deckQueue.length,
+    deckSize,
     hintsRevealed,
     usedVectorBridge,
     isCleanAttemptEligible: assistMode === 'exam' && !consultedAssistOnCurrent,
@@ -201,6 +274,7 @@ export function usePhysicsSession(options: UsePhysicsSessionOptions = {}) {
     handleSelectKinematicsSubfilter,
     handleSelectArchetype,
     handleSelectDifficulty,
+    handleReshuffleDeck,
     handleChangeAssistMode,
     handleRevealHint,
     handleUsedVectorBridge,

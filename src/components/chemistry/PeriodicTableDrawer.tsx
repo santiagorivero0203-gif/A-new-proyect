@@ -19,11 +19,21 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { getAtomicProperties } from '../../data/chemistry/atomicProperties';
 import { EXCEPTIONS_REGISTRY } from '../../data/chemistry/exceptionsRegistry';
+import {
+  ELEMENT_CATEGORY_LABELS,
+  getElectronConfiguration,
+  getElementBlock,
+  IUPAC_GROUPS,
+} from '../../lib/chemistry/electronConfig';
 import { ELEMENTS_LIST } from '../../lib/chemistry/NameSynthesizer';
-import type { ChemicalElement, ElementCategory } from '../../lib/chemistry/types';
+import {
+  PeriodicTableGrid,
+  type PeriodicTableLayerMode,
+} from './PeriodicTableGrid';
 
-export type PeriodicLayerMode = 'classification' | 'oxidation' | 'electronegativity';
+export type PeriodicLayerMode = PeriodicTableLayerMode;
 
 export interface PeriodicTableDrawerProps {
   isOpen: boolean;
@@ -34,51 +44,6 @@ export interface PeriodicTableDrawerProps {
   onInsertSymbol?: (symbol: string) => void;
   /** Salta al Simulador Infinito enfocado en compuestos del elemento seleccionado. */
   onPracticeElement?: (symbol: string) => void;
-}
-
-const CATEGORY_LABELS: Record<ElementCategory, string> = {
-  alkali_metal: 'Alcalinos (G1)',
-  alkaline_earth: 'Alcalinotérreos (G2)',
-  transition_metal: 'Metales de transición',
-  post_transition: 'Post-transición',
-  metalloid: 'Metaloides',
-  reactive_nonmetal: 'No metales',
-  halogen: 'Halógenos (G17)',
-  noble_gas: 'Gases nobles (G18)',
-  lanthanide: 'Lantánidos',
-  actinide: 'Actínidos',
-};
-
-const CATEGORY_STYLES: Record<ElementCategory, string> = {
-  alkali_metal: 'bg-rose-50/80 border-rose-200/80 text-rose-900',
-  alkaline_earth: 'bg-amber-50/80 border-amber-200/80 text-amber-900',
-  transition_metal: 'bg-blue-50/70 border-blue-200/80 text-slate-900',
-  post_transition: 'bg-slate-100 border-slate-300/80 text-slate-900',
-  metalloid: 'bg-teal-50/80 border-teal-200/80 text-teal-900',
-  reactive_nonmetal: 'bg-emerald-50/80 border-emerald-200/80 text-emerald-900',
-  halogen: 'bg-indigo-50/80 border-indigo-200/80 text-indigo-900',
-  noble_gas: 'bg-purple-50/70 border-purple-200/80 text-purple-900',
-  lanthanide: 'bg-sky-50/70 border-sky-200/80 text-sky-900',
-  actinide: 'bg-stone-100 border-stone-300/80 text-stone-900',
-};
-
-function getElectronegativityCellStyle(en: number | null): string {
-  if (en === null) return 'bg-slate-50 border-slate-200/70 text-slate-400';
-  if (en >= 3.0) return 'bg-[#0F52BA] border-[#0F52BA] text-white';
-  if (en >= 2.4) return 'bg-blue-500 border-blue-500 text-white';
-  if (en >= 1.9) return 'bg-blue-200 border-blue-300 text-slate-900';
-  if (en >= 1.3) return 'bg-blue-100 border-blue-200 text-slate-900';
-  return 'bg-slate-100 border-slate-200 text-slate-800';
-}
-
-function getGridPlacement(el: ChemicalElement): { row: number; col: number } {
-  if (el.atomicNumber >= 57 && el.atomicNumber <= 71) {
-    return { row: 9, col: el.atomicNumber - 57 + 4 };
-  }
-  if (el.atomicNumber >= 89 && el.atomicNumber <= 103) {
-    return { row: 10, col: el.atomicNumber - 89 + 4 };
-  }
-  return { row: el.period, col: el.group };
 }
 
 /**
@@ -115,6 +80,22 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
     );
   }, [query, isExamMode]);
 
+  const matchingAtomicNumbers = useMemo(
+    () => new Set(filteredElements.map((el) => el.atomicNumber)),
+    [filteredElements]
+  );
+
+  const selectedGroupMeta = useMemo(
+    () => IUPAC_GROUPS.find((g) => g.number === selectedElement.group),
+    [selectedElement.group]
+  );
+  const selectedBlock = getElementBlock(selectedElement);
+  const selectedElectronConfig = getElectronConfiguration(selectedElement.atomicNumber);
+  const selectedAtomicProps = useMemo(
+    () => getAtomicProperties(selectedElement.atomicNumber),
+    [selectedElement.atomicNumber]
+  );
+
   const elementExceptions = useMemo(
     () =>
       EXCEPTIONS_REGISTRY.filter(
@@ -135,7 +116,7 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-4xl h-[88dvh] sm:h-full bg-[#f8fafc] rounded-t-3xl sm:rounded-t-none sm:rounded-l-3xl shadow-soft-lg border-t sm:border-l border-slate-200/90 flex flex-col overflow-hidden"
+        className="w-full sm:max-w-5xl xl:max-w-6xl h-[88dvh] sm:h-full bg-[#f8fafc] rounded-t-3xl sm:rounded-t-none sm:rounded-l-3xl shadow-soft-lg border-t sm:border-l border-slate-200/90 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Barra superior */}
@@ -212,6 +193,9 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
                   { id: 'classification', label: 'Clasificación' },
                   { id: 'oxidation', label: 'Estados de Oxidación' },
                   { id: 'electronegativity', label: 'Electronegatividad' },
+                  { id: 'block', label: 'Bloques s/p/d/f' },
+                  { id: 'radius', label: 'Radio atómico' },
+                  { id: 'ionization', label: '1ª Ionización' },
                 ] as const
               ).map((chip) => (
                 <button
@@ -256,66 +240,15 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
         {/* Cuerpo scrolleable */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
           {viewMode === 'grid' ? (
-            <div className="overflow-x-auto pb-2">
-              <div
-                className="grid gap-1 min-w-[740px]"
-                style={{ gridTemplateColumns: 'repeat(18, minmax(38px, 1fr))' }}
-              >
-                {ELEMENTS_LIST.map((el) => {
-                  const pos = getGridPlacement(el);
-                  const matches = filteredElements.some((m) => m.atomicNumber === el.atomicNumber);
-                  const isSelected = el.symbol === selectedElement.symbol;
-                  const isAmphoteric = el.oxidationStates.some((s) => s.role === 'amphoteric');
-                  const hasExceptions = el.exceptionIds.length > 0;
-
-                  const cellClass = isExamMode
-                    ? 'bg-white border-slate-200 text-slate-900'
-                    : layer === 'electronegativity'
-                    ? getElectronegativityCellStyle(el.electronegativity)
-                    : CATEGORY_STYLES[el.category];
-
-                  const commonStates = el.oxidationStates
-                    .filter((s) => s.frequency === 'common')
-                    .slice(0, 3)
-                    .map((s) => (s.value > 0 ? `+${s.value}` : `${s.value}`))
-                    .join(',');
-
-                  return (
-                    <button
-                      key={el.atomicNumber}
-                      type="button"
-                      onClick={() => setSelectedSymbol(el.symbol)}
-                      style={{ gridColumn: pos.col, gridRow: pos.row }}
-                      className={`relative p-1 rounded-lg border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between min-h-[46px] ${cellClass} ${
-                        isSelected ? 'ring-2 ring-[#0F52BA] scale-[1.04] z-10 shadow-soft-md' : 'hover:scale-[1.03]'
-                      } ${!matches && query.trim() ? 'opacity-20' : 'opacity-100'}`}
-                    >
-                      <div className="flex items-center justify-between text-[8px] font-mono tabular-nums opacity-75 leading-none">
-                        <span>{el.atomicNumber}</span>
-                        {!isExamMode && (isAmphoteric || hasExceptions) && (
-                          <span
-                            className="w-1.5 h-1.5 rounded-full bg-[#0F52BA]"
-                            title="Elemento anfótero o con excepción clave"
-                          />
-                        )}
-                      </div>
-                      <span className="text-xs font-extrabold leading-none text-center my-0.5">
-                        {el.symbol}
-                      </span>
-                      {!isExamMode && (
-                        <span className="text-[7px] font-mono truncate text-center leading-none opacity-80">
-                          {layer === 'electronegativity'
-                            ? el.electronegativity ?? '—'
-                            : layer === 'oxidation'
-                            ? commonStates || '0'
-                            : el.name.slice(0, 6)}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            <PeriodicTableGrid
+              elements={ELEMENTS_LIST}
+              selectedSymbol={selectedElement.symbol}
+              onSelectElement={(el) => setSelectedSymbol(el.symbol)}
+              layer={layer}
+              isExamMode={isExamMode}
+              matchingAtomicNumbers={matchingAtomicNumbers}
+              hasActiveSearch={query.trim().length > 0}
+            />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
               {filteredElements.map((el) => {
@@ -362,9 +295,19 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
                   </h4>
                   <p className="text-xs text-slate-500 font-mono tabular-nums">
                     {isExamMode
-                      ? `Grupo ${selectedElement.group} · Periodo ${selectedElement.period}`
-                      : `${CATEGORY_LABELS[selectedElement.category]} · Masa ${selectedElement.atomicMass} u · χ = ${selectedElement.electronegativity ?? '—'}`}
+                      ? `Masa atómica: ${selectedElement.atomicMass} u · Grupo ${selectedElement.group} · Periodo ${selectedElement.period}`
+                      : `${ELEMENT_CATEGORY_LABELS[selectedElement.category]} · Grupo ${selectedElement.group}${selectedGroupMeta ? ` (${selectedGroupMeta.roman})` : ''} · Periodo ${selectedElement.period} · Bloque ${selectedBlock} · Masa ${selectedElement.atomicMass} u · χ = ${selectedElement.electronegativity ?? '—'}`}
                   </p>
+                  {!isExamMode && (
+                    <p className="text-[11px] font-mono text-[#0F52BA] font-semibold mt-0.5">
+                      Config. electrónica: {selectedElectronConfig}
+                      {selectedAtomicProps.isConfigAnomaly && (
+                        <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
+                          Anomalía Aufbau
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -441,20 +384,38 @@ export const PeriodicTableDrawer: React.FC<PeriodicTableDrawerProps> = ({
                     </div>
                   </div>
 
-                  {/* Raíz latina */}
+                  {/* Raíz latina y Propiedades cuánticas / periódicas */}
                   <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
-                      Raíz en Nomenclatura Tradicional
+                      Raíz Tradicional y Propiedades M3–M4
                     </span>
                     <p className="text-sm font-bold text-slate-900">
                       {selectedElement.latinRoot ? (
                         <>
-                          Raíz latina obligatoria: <span className="text-[#0F52BA] font-mono">{selectedElement.latinRoot}-</span>
+                          Raíz latina: <span className="text-[#0F52BA] font-mono">{selectedElement.latinRoot}-</span>
                         </>
                       ) : (
-                        'Usa raíz castellana directa del elemento'
+                        'Raíz castellana directa'
                       )}
                     </p>
+                    <p className="text-[11px] font-mono text-slate-600 tabular-nums">
+                      Radio: {selectedAtomicProps.atomicRadiusPm} pm · IE₁:{' '}
+                      {selectedAtomicProps.ionizationEnergiesKj[0] ?? '—'} kJ/mol · IE₂:{' '}
+                      {selectedAtomicProps.ionizationEnergiesKj[1] ?? '—'} kJ/mol
+                    </p>
+                    <p className="text-[11px] text-slate-600">
+                      Magnetismo neutro:{' '}
+                      <strong className="text-slate-900">
+                        {selectedAtomicProps.unpairedElectrons > 0
+                          ? `Paramagnético (${selectedAtomicProps.unpairedElectrons} e⁻ desapareados)`
+                          : 'Diamagnético (0 desapareados)'}
+                      </strong>
+                    </p>
+                    {selectedAtomicProps.anomalyReason && (
+                      <p className="text-[11px] text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-xl px-2.5 py-1.5 mt-1">
+                        {selectedAtomicProps.anomalyReason}
+                      </p>
+                    )}
                   </div>
                 </div>
 

@@ -5,9 +5,18 @@
  * el lexer de fórmulas y el normalizador estricto.
  */
 
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import elementsJson from '../../../data/chemistry/elements.json';
 import ionsJson from '../../../data/chemistry/polyatomicIons.json';
+import {
+  getElectronConfiguration,
+  getElementBlock,
+  getPeriodicGridPosition,
+  IUPAC_GROUPS,
+} from '../electronConfig';
+import { InteractivePeriodicTable } from '../../../components/tools/InteractivePeriodicTable';
 import { EXCEPTIONS_REGISTRY } from '../../../data/chemistry/exceptionsRegistry';
 import {
   MONOATOMIC_IONS_CATALOG,
@@ -563,6 +572,59 @@ describe('Renderizado Limpio de Fórmulas y Explicaciones Pedagógicas en Exáme
     expect(specBd.elementsOrigin.map((e) => e.symbol)).toEqual(expect.arrayContaining(['Ag', 'N', 'O']));
     expect(specBd.elementsOriginSummary).toMatch(/argentum/i);
     expect(specBd.compactExamParagraphLatex).toContain('Origen de cada elemento:');
+  });
+
+  it('organiza los 118 elementos IUPAC sin solapamientos en 18 grupos y 7 periodos + bloque f y configura electrones', () => {
+    expect(IUPAC_GROUPS).toHaveLength(18);
+
+    const occupied = new Map<string, number>();
+    for (const el of elementsJson as Array<(typeof elementsJson)[number] & { category: 'alkali_metal' }>) {
+      const pos = getPeriodicGridPosition(el as unknown as import('../types').ChemicalElement);
+      expect(pos.col).toBeGreaterThanOrEqual(2);
+      expect(pos.col).toBeLessThanOrEqual(19);
+      if (el.atomicNumber >= 57 && el.atomicNumber <= 71) {
+        expect(pos.row).toBe(10);
+        expect(pos.col).toBeGreaterThanOrEqual(5);
+        expect(pos.block).toBe('f');
+      } else if (el.atomicNumber >= 89 && el.atomicNumber <= 103) {
+        expect(pos.row).toBe(11);
+        expect(pos.col).toBeGreaterThanOrEqual(5);
+        expect(pos.block).toBe('f');
+      } else {
+        expect(pos.row).toBeGreaterThanOrEqual(2);
+        expect(pos.row).toBeLessThanOrEqual(8);
+        expect(pos.row).toBe(el.period + 1);
+        expect(pos.col).toBe(el.group + 1);
+      }
+      const key = `${pos.row}:${pos.col}`;
+      expect(occupied.has(key), `Colisión en ${key} entre Z=${occupied.get(key)} y Z=${el.atomicNumber}`).toBe(false);
+      occupied.set(key, el.atomicNumber);
+
+      const cfg = getElectronConfiguration(el.atomicNumber);
+      expect(cfg).not.toBe('—');
+      expect(cfg.length).toBeGreaterThanOrEqual(3);
+    }
+
+    expect(occupied.size).toBe(118);
+    expect(getElectronConfiguration(1)).toBe('1s¹');
+    expect(getElectronConfiguration(2)).toBe('1s²');
+    expect(getElectronConfiguration(24)).toBe('[Ar] 3d⁵ 4s¹');
+    expect(getElectronConfiguration(26)).toBe('[Ar] 3d⁶ 4s²');
+    expect(getElectronConfiguration(29)).toBe('[Ar] 3d¹⁰ 4s¹');
+    expect(getElectronConfiguration(47)).toBe('[Kr] 4d¹⁰ 5s¹');
+    expect(getElectronConfiguration(79)).toBe('[Xe] 4f¹⁴ 5d¹⁰ 6s¹');
+    expect(getElectronConfiguration(118)).toBe('[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶');
+    expect(getElementBlock({ atomicNumber: 2, group: 18 } as unknown as import('../types').ChemicalElement)).toBe('s');
+
+    const html = renderToStaticMarkup(React.createElement(InteractivePeriodicTable));
+    expect(html).toContain('18');
+    expect(html).toContain('57–71');
+    expect(html).toContain('89–103');
+    expect(html).toContain('Lantánidos (57–71)');
+    expect(html).toContain('Actínidos (89–103)');
+    expect(html).toContain('Og');
+    expect(html).toContain('Lu');
+    expect(html).toContain('Lr');
   });
 });
 

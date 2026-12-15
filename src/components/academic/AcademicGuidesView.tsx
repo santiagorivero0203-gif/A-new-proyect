@@ -68,6 +68,11 @@ import {
   NomenclatureMasterHub,
   type NomenclatureHubTab,
 } from '../chemistry/NomenclatureMasterHub';
+import type { ModuleWorkspaceTab } from '../chemistry/shared/ModuleWorkspaceShell';
+import {
+  CHEMISTRY_MODULES_CATALOG,
+  type ChemistryModuleId,
+} from '../../engines/chemistry/core/types';
 import { PhysicsTrainerShell } from '../../modules/physics-trainer/components/PhysicsTrainerShell';
 import type { TrainerTabId } from '../../modules/physics-trainer/hooks/usePhysicsSession';
 
@@ -142,8 +147,12 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
     });
   const [selectedWrittenExamDoc, setSelectedWrittenExamDoc] =
     useState<WrittenExamDocument | null>(null);
-  const [nomenclatureHubTab, setNomenclatureHubTab] =
-    useState<NomenclatureHubTab | null>(null);
+  const [chemistryHubLaunch, setChemistryHubLaunch] = useState<{
+    moduleId: ChemistryModuleId;
+    tab: NomenclatureHubTab;
+    workspaceTab: ModuleWorkspaceTab;
+    openFirstPartial?: boolean;
+  } | null>(null);
   const [physicsTrainerTab, setPhysicsTrainerTab] =
     useState<TrainerTabId | null>(null);
 
@@ -212,56 +221,171 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
   };
 
   /**
-   * Tarjeta de lanzamiento de la Guía Interactiva Especial de Nomenclatura Química Total.
+   * Tarjeta principal de Nomenclatura Química Total (M2B) + catálogo completo de Entrenadores
+   * Especiales Interactivos y Guías Descriptivas de Principios de Química I (M1–M8).
    * Nunca se muestra en perfiles exclusivos de Diseño (`isMafe`).
    */
-  const renderNomenclatureSpecialCard = () => (
-    <div className="p-5 rounded-3xl bg-white border border-blue-200/90 shadow-soft-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0F52BA] border border-blue-200 text-[10px] font-mono font-bold uppercase">
-            Guía Interactiva Especial · AST + 118 Elementos
-          </span>
+  const renderNomenclatureSpecialCard = () => {
+    const otherChemModules = CHEMISTRY_MODULES_CATALOG.filter(
+      (m) => m.id !== 'm2b_nomenclature'
+    );
+    return (
+      <div className="space-y-4">
+        <div className="p-5 rounded-3xl bg-white border border-blue-200/90 shadow-soft-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0F52BA] border border-blue-200 text-[10px] font-mono font-bold uppercase">
+                M2B · Guía Interactiva Especial · AST + 118 Elementos
+              </span>
+            </div>
+            <h4 className="text-base font-extrabold text-slate-900">
+              Nomenclatura Química Total: Aprender, Excepciones y Simulador Infinito
+            </h4>
+            <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
+              Domina los 3 sistemas (IUPAC, Stock, Tradicional), Modo Rayos X, Tabla Periódica con Modo Examen, Balanceador de Cargas, Cazador de Trampas y ChemPad móvil.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() =>
+                setChemistryHubLaunch({
+                  moduleId: 'm2b_nomenclature',
+                  tab: 'learn',
+                  workspaceTab: 'learn',
+                })
+              }
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold cursor-pointer transition-all"
+            >
+              📘 Aprender
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setChemistryHubLaunch({
+                  moduleId: 'm2b_nomenclature',
+                  tab: 'simulator',
+                  workspaceTab: 'learn',
+                })
+              }
+              className="px-3.5 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-xs font-bold shadow-soft cursor-pointer transition-all"
+            >
+              ♾️ Simulador Infinito
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setChemistryHubLaunch({
+                  moduleId: 'm2b_nomenclature',
+                  tab: 'exceptions',
+                  workspaceTab: 'learn',
+                })
+              }
+              className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition-all"
+            >
+              ⚠️ Excepciones
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setChemistryHubLaunch({
+                  moduleId: 'm2b_nomenclature',
+                  tab: 'progress',
+                  workspaceTab: 'learn',
+                })
+              }
+              className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-all"
+            >
+              📊 Progreso
+            </button>
+          </div>
         </div>
-        <h4 className="text-base font-extrabold text-slate-900">
-          Nomenclatura Química Total: Aprender, Excepciones y Simulador Infinito
-        </h4>
-        <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
-          Domina los 3 sistemas (IUPAC, Stock, Tradicional), Modo Rayos X, Tabla Periódica con Modo Examen, Balanceador de Cargas, Cazador de Trampas y ChemPad móvil.
-        </p>
+
+        {/* Catálogo de Entrenadores Interactivos + Guías Descriptivas M1–M8 */}
+        <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-soft space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0F52BA]">
+                Entrenadores Especiales de Principios de Química I · Unidades I–IV
+              </span>
+              <h4 className="text-sm sm:text-base font-extrabold text-slate-900">
+                Guías Descriptivas Paso a Paso + Lienzos Interactivos de Cada Tema
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setChemistryHubLaunch({
+                  moduleId: 'm1_measurements',
+                  tab: 'learn',
+                  workspaceTab: 'learn',
+                  openFirstPartial: true,
+                })
+              }
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shrink-0 cursor-pointer transition-all"
+            >
+              🎓 Simulacro 1er Parcial (Temas 1–4)
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            {otherChemModules.map((mod) => (
+              <div
+                key={mod.id}
+                className="p-4 rounded-2xl bg-slate-50/85 border border-slate-200/80 flex flex-col justify-between gap-3 hover:border-[#0F52BA]/40 transition-all"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#0F52BA] border border-blue-200/70 text-[10px] font-mono font-bold">
+                      {mod.code}
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-400">
+                      {mod.evaluationTag}
+                    </span>
+                  </div>
+                  <h5 className="text-xs font-extrabold text-slate-900 leading-snug">
+                    {mod.title.replace(`${mod.code}. `, '')}
+                  </h5>
+                  <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-3">
+                    {mod.summary}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setChemistryHubLaunch({
+                        moduleId: mod.id,
+                        tab: 'learn',
+                        workspaceTab: 'learn',
+                      })
+                    }
+                    className="py-2 px-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-800 text-[11px] font-bold cursor-pointer transition-all"
+                  >
+                    📘 Guía
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setChemistryHubLaunch({
+                        moduleId: mod.id,
+                        tab: 'learn',
+                        workspaceTab: 'practice',
+                      })
+                    }
+                    className="py-2 px-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-[11px] font-bold cursor-pointer transition-all"
+                  >
+                    ⚡ Practicar
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={() => setNomenclatureHubTab('learn')}
-          className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold cursor-pointer transition-all"
-        >
-          📘 Aprender
-        </button>
-        <button
-          type="button"
-          onClick={() => setNomenclatureHubTab('simulator')}
-          className="px-3.5 py-2 rounded-xl bg-[#0F52BA] hover:bg-[#0d459d] text-white text-xs font-bold shadow-soft cursor-pointer transition-all"
-        >
-          ♾️ Simulador Infinito
-        </button>
-        <button
-          type="button"
-          onClick={() => setNomenclatureHubTab('exceptions')}
-          className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition-all"
-        >
-          ⚠️ Excepciones
-        </button>
-        <button
-          type="button"
-          onClick={() => setNomenclatureHubTab('progress')}
-          className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-all"
-        >
-          📊 Progreso
-        </button>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const renderPhysicsTrainerSpecialCard = () => (
     <div className="p-5 rounded-3xl bg-white border border-indigo-200/90 shadow-soft-md flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1800,10 +1924,13 @@ export const AcademicGuidesView: React.FC<AcademicGuidesViewProps> = ({
         />
       )}
 
-      {nomenclatureHubTab && !isMafe && (
+      {chemistryHubLaunch && !isMafe && (
         <NomenclatureMasterHub
-          initialTab={nomenclatureHubTab}
-          onClose={() => setNomenclatureHubTab(null)}
+          initialTab={chemistryHubLaunch.tab}
+          initialModuleId={chemistryHubLaunch.moduleId}
+          initialWorkspaceTab={chemistryHubLaunch.workspaceTab}
+          initialOpenFirstPartial={chemistryHubLaunch.openFirstPartial}
+          onClose={() => setChemistryHubLaunch(null)}
         />
       )}
 

@@ -276,6 +276,41 @@ export interface Database {
           last_practiced_at?: string;
         };
       };
+      chemistry_mastery: {
+        Row: {
+          id: string;
+          user_id: string;
+          module_id: string;
+          subtopic: string;
+          error_tag: string | null;
+          attempts: number;
+          correct_count: number;
+          streak: number;
+          last_practiced_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          module_id: string;
+          subtopic: string;
+          error_tag?: string | null;
+          attempts?: number;
+          correct_count?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          module_id?: string;
+          subtopic?: string;
+          error_tag?: string | null;
+          attempts?: number;
+          correct_count?: number;
+          streak?: number;
+          last_practiced_at?: string;
+        };
+      };
     };
   };
 }

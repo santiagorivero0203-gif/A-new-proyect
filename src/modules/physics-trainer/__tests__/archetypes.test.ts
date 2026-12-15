@@ -17,6 +17,7 @@ import {
   validateUnknown,
 } from '../engine/answerValidator.ts';
 import {
+  buildShuffledArchetypeDeck,
   generateProblem,
   generateProblemById,
   getCatalogCapacitySummary,
@@ -301,5 +302,37 @@ describe('physics-trainer — Desacoplamiento DOM en Modo Dual (Guiado / Solo Da
     expect(htmlGuided).toContain('Pistas Progresivas');
     expect(htmlGuided).toContain('Panel lateral de fórmulas');
     expect(htmlGuided).toContain('Puente Vectores');
+  });
+});
+
+describe('physics-trainer — Barajado Desordenado Antirracha de Cinemática', () => {
+  it('baraja los 19 arquetipos de Cinemática sin repetirse, intercalando dominios y respetando exclusiones iniciales', () => {
+    const deckA = buildShuffledArchetypeDeck({ section: 'kinematics', seed: 101 });
+    const deckB = buildShuffledArchetypeDeck({ section: 'kinematics', seed: 999 });
+
+    expect(deckA).toHaveLength(19);
+    expect(new Set(deckA).size).toBe(19);
+    expect(deckA).not.toEqual(deckB);
+
+    // Verificar que al menos el 75% de transiciones consecutivas cambian de dominio (intercalado real)
+    let domainSwitches = 0;
+    for (let i = 1; i < deckA.length; i++) {
+      const prevDom = ARCHETYPES_BY_ID.get(deckA[i - 1])!.domain;
+      const curDom = ARCHETYPES_BY_ID.get(deckA[i])!.domain;
+      if (prevDom !== curDom) domainSwitches++;
+    }
+    expect(domainSwitches).toBeGreaterThanOrEqual(14);
+
+    // Respetar avoidFirstArchetypeId y avoidFirstDomain al rebarajar
+    const firstId = deckA[0];
+    const firstDom = ARCHETYPES_BY_ID.get(firstId)!.domain;
+    const deckNext = buildShuffledArchetypeDeck({
+      section: 'kinematics',
+      seed: 202,
+      avoidFirstArchetypeId: firstId,
+      avoidFirstDomain: firstDom,
+    });
+    expect(deckNext[0]).not.toBe(firstId);
+    expect(ARCHETYPES_BY_ID.get(deckNext[0])!.domain).not.toBe(firstDom);
   });
 });

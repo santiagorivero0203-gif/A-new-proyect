@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
 import { CalculatorIcon, RotateCcwIcon } from '../common/Icons';
 
-export const ScientificCalculator: React.FC<{ isEmbedded?: boolean }> = ({ isEmbedded = false }) => {
+export interface ScientificCalculatorProps {
+  isEmbedded?: boolean;
+  defaultAngleMode?: 'RAD' | 'DEG';
+}
+
+export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({
+  isEmbedded = false,
+  defaultAngleMode = 'RAD',
+}) => {
   const [display, setDisplay] = useState('0');
   const [memoryVal, setMemoryVal] = useState<number | null>(null);
-  const [angleMode, setAngleMode] = useState<'RAD' | 'DEG'>('RAD');
+  const [angleMode, setAngleMode] = useState<'RAD' | 'DEG'>(defaultAngleMode);
   const [history, setHistory] = useState<string>('');
 
   const appendToDisplay = (value: string) => {
